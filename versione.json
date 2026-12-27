@@ -1,12 +1,13 @@
 {
  "id": "plugin.video.kodicinemaitalia",
- "versione": "2.1.1",
- "file": "versioni/Kodi-Cinema-Italia-2.1.1.zip",
- "sha256": "f7f9bf6b0856f12a19b282176a8a74e5b35e330210aff22707538121b2562e12",
- "byte": 298089,
+ "versione": "2.2.0",
+ "file": "versioni/Kodi-Cinema-Italia-2.2.0.zip",
+ "sha256": "43cea41b92195f890d6d288bd941703709cadd85478e6bb62bd305acb9702fe0",
+ "byte": 303347,
  "kodi": 19,
  "novita": [
-  "I film di YouTube non si bloccano più dopo pochi secondi",
-  "Se uno si ferma lo stesso, propone di aprirlo nella app YouTube"
+  "13 canali nuovi con i diritti sui film",
+  "I film di Film&Clips si aprono nella app YouTube, dove non si bloccano",
+  "Netflix, Prime Video, Disney+ e Infinity nel menu e nella ricerca"
  ]
 }
