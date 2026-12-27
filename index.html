@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kodi Cinema Italia</title>
+<meta name="description" content="Film completi in italiano, gratis, dentro Kodi. Per telefono Android, Fire Stick e PC.">
+<link rel="icon" href="icona.png">
+<style>
+@font-face{font-family:Insegna;src:url(anton.woff2) format("woff2");font-display:swap}
+:root{--velluto:#5e1f3d;--notte:#3a1026;--lampada:#ffc83d;--pannello:#fdfcff;--rosa:#f5edf1;--testo:#2a0d1c;--tenue:#6d4a5a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--rosa);color:var(--testo);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.largo{max-width:46rem;margin:0 auto;padding:0 1.25rem}
+.facciata{background:var(--velluto);color:#fff;padding:2.25rem 0 2.75rem}
+h1{font:400 clamp(2.5rem,11vw,4.75rem)/1.02 Insegna,Impact,sans-serif;margin:0}
+.facciata p{margin:.75rem 0 0;max-width:34rem}
+.insegna{margin:1.75rem 0 0;padding:.5rem;background:var(--lampada);border-radius:4px}
+.insegna div{background-color:var(--pannello);background-image:repeating-linear-gradient(transparent 0,transparent calc(1.32em - 2px),#d9d2d8 calc(1.32em - 2px),#d9d2d8 1.32em);
+ color:#1c0a14;font:400 clamp(1.45rem,7.4vw,2.9rem)/1.32 Insegna,Impact,sans-serif;letter-spacing:.035em;padding:0 .4em}
+.insegna span{display:block;white-space:nowrap}
+.nota{color:#f0dbe5;font-size:1rem}
+.azioni{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;margin-top:1.75rem}
+.bottone{display:inline-block;background:#fff;color:var(--notte);font-weight:700;text-decoration:none;padding:.85rem 1.4rem;border-radius:4px}
+.bottone:hover{background:var(--lampada)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--lampada);outline-offset:3px}
+main.largo{padding-top:2.25rem;padding-bottom:3rem}
+h2{font-size:1.5rem;line-height:1.25;margin:2.5rem 0 .75rem}
+main h2:first-child{margin-top:0}
+h3{font-size:1.0625rem;margin:1.5rem 0 .25rem}
+details{border-top:2px solid var(--velluto)}
+details:last-of-type{border-bottom:2px solid var(--velluto)}
+summary{cursor:pointer;font-size:1.25rem;font-weight:700;padding:.9rem 0;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"Apri";font-size:1rem;font-weight:400;color:var(--velluto);text-decoration:underline;text-underline-offset:.2em}
+details[open] summary::after{content:"Chiudi"}
+details>div{padding:0 0 1.5rem}
+details>div>:first-child{margin-top:0}
+ol{margin:.25rem 0 0;padding-left:1.5rem}
+li{margin:.45rem 0;padding-left:.25rem}
+li::marker{font-weight:700;color:var(--velluto)}
+.avviso{border-left:4px solid var(--lampada);padding:.1rem 0 .1rem 1rem;margin:1rem 0}
+a{color:#7c2850}
+ul{list-style:none;padding:0;margin:.25rem 0}
+ul li{padding:0}
+footer{color:var(--tenue);font-size:1rem;margin-top:2.5rem}
+</style>
+</head>
+<body>
+<header class="facciata"><div class="largo">
+<h1>Kodi Cinema Italia</h1>
+<p>Film completi in italiano, gratis, dentro Kodi: RaiPlay, LA7, Moviedome, Film&amp;Clips e altri, in un solo elenco. Per telefono Android, Fire Stick e PC.</p>
+<div class="insegna"><div><span>https://</span><span>mariorascato-create</span><span>.github.io/RascatoAI/</span></div></div>
+<p class="nota">È l'indirizzo da scrivere in Kodi sulla TV, tutto attaccato. Le maiuscole contano: R, A e I di RascatoAI.</p>
+<div class="azioni"><a class="bottone" href="Kodi-Cinema-Italia.zip" download>Scarica lo zip</a><span>Versione 2.1.0, 289 KB</span></div>
+</div></header>
+<main class="largo">
+<h2>Come si installa</h2>
+<details open>
+<summary>Telefono Android</summary>
+<div>
+<ol>
+<li>Tocca «Scarica lo zip» qui sopra.</li>
+<li>Apri Kodi, tocca «Add-on» e poi la scatola in alto a sinistra.</li>
+<li>Tocca «Installa da file zip», apri la cartella Download e scegli il file. Se hai già una versione precedente, va sopra quella.</li>
+<li>Apri «Kodi Cinema Italia» da «Add-on video». La prima volta tocca «Installa» e poi «Sì»: aggiunge a Kodi i componenti YouTube e LA7 Play.</li>
+</ol>
+</div>
+</details>
+<details>
+<summary>Fire Stick</summary>
+<div>
+<p class="avviso">Prima guarda in Impostazioni, La mia Fire TV, Informazioni. Se c'è scritto Vega OS, Kodi non si può installare. Se c'è scritto Fire OS, vai avanti.</p>
+<h3>Metti Kodi</h3>
+<ol>
+<li>Sempre in Informazioni, premi OK 7 volte sul nome della Fire Stick: compaiono le Opzioni sviluppatore.</li>
+<li>Installa «Downloader» dal negozio della Fire Stick.</li>
+<li>In La mia Fire TV, Opzioni sviluppatore, Installa app sconosciute, metti Downloader su ON.</li>
+<li>Apri Downloader, scrivi kodi.tv/download, scegli Android e poi ARMV7A (32-BIT).</li>
+<li>Premi Installa e poi Apri.</li>
+</ol>
+<h3>Metti il programma</h3>
+<ol>
+<li>In Kodi apri l'ingranaggio, poi «Sistema», «Add-on», e attiva «Sorgenti sconosciute».</li>
+<li>Torna all'ingranaggio, apri «Gestore file» e premi «Aggiungi sorgente».</li>
+<li>Premi «&lt;Nessuno&gt;», scrivi l'indirizzo dell'insegna qui sopra e premi OK. Sotto scrivi un nome, per esempio Mario, e premi OK.</li>
+<li>Torna alla prima pagina di Kodi: «Add-on», la scatola in alto a sinistra, «Installa da file zip», «Mario», «Kodi-Cinema-Italia.zip».</li>
+<li>Aprilo da «Add-on video». La prima volta scegli «Installa» e poi «Sì».</li>
+</ol>
+</div>
+</details>
+<details>
+<summary>PC</summary>
+<div>
+<ol>
+<li>Installa Kodi da <a class="fuori" href="https://kodi.tv/download">kodi.tv/download</a>.</li>
+<li>Scarica lo zip da questa pagina.</li>
+<li>In Kodi apri l'ingranaggio, poi «Sistema», «Add-on», e attiva «Sorgenti sconosciute».</li>
+<li>Vai in «Add-on», la scatola in alto a sinistra, «Installa da file zip», e scegli il file nella cartella Download.</li>
+</ol>
+</div>
+</details>
+<h2>Gli aggiornamenti</h2>
+<p>Dalla versione 2.1.0 il programma si aggiorna da solo mentre Kodi è aperto. Chi ha la 2.0.0 installa questa sopra, una volta sola: i preferiti restano.</p>
+<h2>I file</h2>
+<ul>
+<li><a href="Kodi-Cinema-Italia.zip">Kodi-Cinema-Italia.zip</a> versione 2.1.0, 289 KB</li>
+<li><a class="tutte" href="versioni/">Tutte le versioni</a></li>
+</ul>
+<footer>Programma indipendente e gratuito, non legato alle emittenti e ai canali citati. Usa solo film messi a disposizione gratis da chi ne ha i diritti. Licenza MIT.</footer>
+</main>
+</body>
+</html>

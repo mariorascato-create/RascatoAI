@@ -1,0 +1,11 @@
+{
+ "id": "plugin.video.kodicinemaitalia",
+ "versione": "2.1.0",
+ "file": "versioni/Kodi-Cinema-Italia-2.1.0.zip",
+ "sha256": "1604dd51f853e5bc83cff0b1db2db38f8f36b2bdbb47c3517cfb7538f5295ade",
+ "byte": 296256,
+ "kodi": 19,
+ "novita": [
+  "Il programma si aggiorna da solo"
+ ]
+}
