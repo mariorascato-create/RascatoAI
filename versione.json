@@ -1,11 +1,12 @@
 {
  "id": "plugin.video.kodicinemaitalia",
- "versione": "2.1.0",
- "file": "versioni/Kodi-Cinema-Italia-2.1.0.zip",
- "sha256": "1604dd51f853e5bc83cff0b1db2db38f8f36b2bdbb47c3517cfb7538f5295ade",
- "byte": 296256,
+ "versione": "2.1.1",
+ "file": "versioni/Kodi-Cinema-Italia-2.1.1.zip",
+ "sha256": "f7f9bf6b0856f12a19b282176a8a74e5b35e330210aff22707538121b2562e12",
+ "byte": 298089,
  "kodi": 19,
  "novita": [
-  "Il programma si aggiorna da solo"
+  "I film di YouTube non si bloccano più dopo pochi secondi",
+  "Se uno si ferma lo stesso, propone di aprirlo nella app YouTube"
  ]
 }
