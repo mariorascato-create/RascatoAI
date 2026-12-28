@@ -8,8 +8,8 @@ class ConfigTests(unittest.TestCase):
         addon=MagicMock()
         addon.getSetting.return_value=' '
         result=tmdb_config.configura(addon)
-        self.assertRegex(result,r'^[0-9a-f]{32}$')
-        addon.setSetting.assert_called_once_with('tmdb_key',result)
+        self.assertEqual(result,'')
+        addon.setSetting.assert_not_called()
     def test_preserves_existing(self):
         addon=MagicMock()
         addon.getSetting.return_value='personal-key'

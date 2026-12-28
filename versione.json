@@ -1,20 +1,11 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.0.11",
-  "file": "versioni/Kodi-Cinema-Italia-3.0.11.zip",
-  "sha256": "a552cb65078f463d8fe0e207810fddf0f1ae09cb639345ea4bb814c9d0858e5b",
-  "byte": 689205,
+  "versione": "3.2.0",
+  "file": "Kodi-Cinema-Italia-3.2.0.zip",
+  "sha256": "0a6781b15847495dd85468d8a0607c275479e47a78d87ad0369110f6b6f74a42",
+  "byte": 693861,
   "kodi": 19,
   "novita": [
-    "Solo film con video diretto verificato nel cinema. Ricerca video liberi recenti ogni 15 minuti; scansione RaiPlay ogni 30 minuti. App in abbonamento separate.",
-    "Correzione Fire TV: avvio nativo delle app ufficiali, separazione offerte TMDB/JustWatch dai video diretti controllati.",
-    "App ufficiali Prime Video, Netflix e Infinity con account personale; ricerca globale per anno e per attore/genere; ponte Alexa sperimentale da configurare.",
-    "Ricerca dettata dal telefono tramite browser locale e codice temporaneo; riconoscitore Kodi opzionale.",
-    "Controllo dei file video anche in Internet Archive esteso, alternative e verifica al click; tutte le fonti originali.",
-    "TMDB preconfigurato; conserva una chiave personale già configurata.",
-    "Ricerca vocale: comando nativo VoiceRecognizer su Kodi Android quando supportato",
-    "Ricerca per titolo, attore e genere su fonti locali e TMDB in tutti gli anni",
-    "Sorgenti video controllate al primo posto; piattaforme esterne separate",
-    "Tastiera e dettatura tramite telecomando-app come alternativa"
+    "Catalogo unico con anno, genere e attori. Ricerca periodica di video e nuove fonti approvate. Verifica prima della visione. Voce Android e alternativa dal telefono."
   ]
 }
