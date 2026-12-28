@@ -1,11 +1,12 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.0.7",
-  "file": "versioni/Kodi-Cinema-Italia-3.0.7.zip",
-  "sha256": "7f803a0091ec0dff3785f5232d8c458cd2480876f9a217e5236b664c355c5db8",
-  "byte": 679311,
+  "versione": "3.0.8",
+  "file": "versioni/Kodi-Cinema-Italia-3.0.8.zip",
+  "sha256": "8486a108c029319bc37452364acdffc043e475a9ad87d9f7470670ea96aa448f",
+  "byte": 682354,
   "kodi": 19,
   "novita": [
+    "Ricerca dettata dal telefono tramite browser locale e codice temporaneo; riconoscitore Kodi opzionale.",
     "Controllo dei file video anche in Internet Archive esteso, alternative e verifica al click; tutte le fonti originali.",
     "TMDB preconfigurato; conserva una chiave personale già configurata.",
     "Ricerca vocale: comando nativo VoiceRecognizer su Kodi Android quando supportato",
