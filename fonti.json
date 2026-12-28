@@ -1,1 +1,263 @@
-{"version":1,"sources":[{"publisher":"Blender Foundation","title":"Tears of Steel","year":2012,"genres":["fantascienza"],"url":"https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov","host":"download.blender.org","type":"file","license":"CC-BY","rights":"https://mango.blender.org/download/"}]}
+{
+  "version": 1,
+  "sources": [
+    {
+      "publisher": "Blender Foundation",
+      "title": "Tears of Steel",
+      "year": 2012,
+      "genres": [
+        "fantascienza"
+      ],
+      "url": "https://download.blender.org/demo/movies/ToS/tears_of_steel_720p.mov",
+      "host": "download.blender.org",
+      "type": "file",
+      "license": "CC-BY",
+      "rights": "https://mango.blender.org/download/"
+    },
+    {
+      "title": "La moglie di Claudio",
+      "year": 1918,
+      "genres": [
+        "drammatico",
+        "muto"
+      ],
+      "publisher": "Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/07/La_moglie_di_Claudio_%281918%29.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "Public Domain",
+      "rights": "https://commons.wikimedia.org/wiki/File:La_moglie_di_Claudio_%281918%29.webm"
+    },
+    {
+      "title": "L'Inferno",
+      "year": 1911,
+      "genres": [
+        "fantascienza",
+        "muto"
+      ],
+      "publisher": "Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a1/L%27Inferno_%281911%29.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "Public Domain",
+      "rights": "https://commons.wikimedia.org/wiki/File:L%27Inferno_%281911%29.webm"
+    },
+    {
+      "title": "Wing It!",
+      "year": 2023,
+      "genres": [
+        "commedia"
+      ],
+      "publisher": "Blender Studio",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/38/WING_IT%21_-_Blender_Open_Movie-full_movie.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "CC-BY",
+      "rights": "https://commons.wikimedia.org/wiki/File:WING_IT%21_-_Blender_Open_Movie-full_movie.webm"
+    },
+    {
+      "title": "Sprite Fright",
+      "year": 2021,
+      "genres": [
+        "horror"
+      ],
+      "publisher": "Blender Studio",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/74/Sprite_Fright_-_Open_Movie_by_Blender_Studio.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "CC-BY",
+      "rights": "https://commons.wikimedia.org/wiki/File:Sprite_Fright_-_Open_Movie_by_Blender_Studio.webm"
+    },
+    {
+      "title": "Charge",
+      "year": 2022,
+      "genres": [
+        "fantascienza"
+      ],
+      "publisher": "Blender Studio",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/7/7a/Charge_-_Blender_Open_Movie-full_movie.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "CC-BY",
+      "rights": "https://commons.wikimedia.org/wiki/File:Charge_-_Blender_Open_Movie-full_movie.webm"
+    },
+    {
+      "title": "Singularity",
+      "year": 2026,
+      "genres": [
+        "fantascienza"
+      ],
+      "publisher": "Blender Studio",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/f2/SINGULARITY_-_Blender_Open_Movie-full_movie.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "CC-BY",
+      "rights": "https://commons.wikimedia.org/wiki/File:SINGULARITY_-_Blender_Open_Movie-full_movie.webm"
+    },
+    {
+      "title": "Spring",
+      "year": 2019,
+      "genres": [
+        "fantascienza"
+      ],
+      "publisher": "Blender Studio",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/a/a5/Spring_-_Blender_Open_Movie.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "CC-BY",
+      "rights": "https://commons.wikimedia.org/wiki/File:Spring_-_Blender_Open_Movie.webm"
+    },
+    {
+      "title": "Coffee Run",
+      "year": 2020,
+      "genres": [
+        "commedia"
+      ],
+      "publisher": "Blender Studio",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Coffee_Run_-_Blender_Open_Movie-full_movie.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "CC-BY",
+      "rights": "https://commons.wikimedia.org/wiki/File:Coffee_Run_-_Blender_Open_Movie-full_movie.webm"
+    },
+    {
+      "title": "Ma l'amor mio non muore!",
+      "year": 1913,
+      "genres": [
+        "romantico",
+        "muto"
+      ],
+      "publisher": "Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/8/86/Ma_il_amor_mio_non_muore_%281913%29.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "Public Domain",
+      "rights": "https://commons.wikimedia.org/wiki/File:Ma_il_amor_mio_non_muore_%281913%29.webm"
+    },
+    {
+      "title": "Spartaco, il gladiatore della Tracia",
+      "year": 1913,
+      "genres": [
+        "storico",
+        "muto"
+      ],
+      "publisher": "Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/be/Spartaco%2C_Il_gladiatore_della_Tracia_%281913%29.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "Public Domain",
+      "rights": "https://commons.wikimedia.org/wiki/File:Spartaco%2C_Il_gladiatore_della_Tracia_%281913%29.webm"
+    },
+    {
+      "title": "Il circolo nero",
+      "year": 1913,
+      "genres": [
+        "thriller",
+        "muto"
+      ],
+      "publisher": "Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/0/08/Il_circolo_nero_%281913%29.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "Public Domain",
+      "rights": "https://commons.wikimedia.org/wiki/File:Il_circolo_nero_%281913%29.webm"
+    },
+    {
+      "title": "L'emigrante",
+      "year": 1915,
+      "genres": [
+        "drammatico",
+        "muto"
+      ],
+      "publisher": "Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/2/22/L%27emigrante_%281915%29.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "Public Domain",
+      "rights": "https://commons.wikimedia.org/wiki/File:L%27emigrante_%281915%29.webm"
+    },
+    {
+      "title": "Rapsodia satanica",
+      "year": 1917,
+      "genres": [
+        "fantascienza",
+        "muto"
+      ],
+      "publisher": "Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/b4/Rapsodia_satanica_%281917%29.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "Public Domain",
+      "rights": "https://commons.wikimedia.org/wiki/File:Rapsodia_satanica_%281917%29.webm"
+    },
+    {
+      "title": "Cenere",
+      "year": 1916,
+      "genres": [
+        "drammatico",
+        "muto"
+      ],
+      "publisher": "Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Cenere_%281916%29.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "Public Domain",
+      "rights": "https://commons.wikimedia.org/wiki/File:Cenere_%281916%29.webm"
+    },
+    {
+      "title": "Christus",
+      "year": 1916,
+      "genres": [
+        "storico",
+        "muto"
+      ],
+      "publisher": "Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Christus_%281916%29.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "Public Domain",
+      "rights": "https://commons.wikimedia.org/wiki/File:Christus_%281916%29.webm"
+    },
+    {
+      "title": "La meridiana del convento",
+      "year": 1916,
+      "genres": [
+        "drammatico",
+        "muto"
+      ],
+      "publisher": "Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/La_meridiana_del_convento_%281916%29.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "Public Domain",
+      "rights": "https://commons.wikimedia.org/wiki/File:La_meridiana_del_convento_%281916%29.webm"
+    },
+    {
+      "title": "Papà",
+      "year": 1915,
+      "genres": [
+        "drammatico",
+        "muto"
+      ],
+      "publisher": "Wikimedia Commons",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Pap%C3%A0_%281915%29.webm",
+      "host": "upload.wikimedia.org",
+      "type": "file",
+      "license": "Public Domain",
+      "rights": "https://commons.wikimedia.org/wiki/File:Pap%C3%A0_%281915%29.webm"
+    },
+    {
+      "title": "Astronomia dal pianeta Terra (italiano)",
+      "year": 2009,
+      "genres": [
+        "documentario"
+      ],
+      "publisher": "ESO",
+      "url": "https://eso.org/public/archives/videos/large_qt/esoitalian.mov",
+      "host": "eso.org",
+      "type": "file",
+      "license": "CC-BY",
+      "rights": "https://eso.org/public/videos/esoitalian/"
+    }
+  ]
+}
