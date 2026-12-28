@@ -1,11 +1,12 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.0.1",
-  "file": "versioni/Kodi-Cinema-Italia-3.0.1.zip",
-  "sha256": "da3ce69989e8cc641b351cbfbaecb8c7f3f980b123a403025055a2a302142821",
-  "byte": 460163,
+  "versione": "3.0.2",
+  "file": "versioni/Kodi-Cinema-Italia-3.0.2.zip",
+  "sha256": "ae4550db092b17485ce82125b224567c4cb91c9420721e1cb9684027c3ed8db4",
+  "byte": 668979,
   "kodi": 19,
   "novita": [
+    "Nuova icona Rascato TV & Cinema approvata da Mario",
     "Menu semplice con otto voci e opzioni avanzate raggruppate",
     "Rascato TV & Cinema: TV, cinema gratuito e TMDB in un solo addon",
     "Film recenti, prime visioni digitali italiane, anni e generi",
