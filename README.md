@@ -1,4 +1,4 @@
-# Rascato TV & Cinema 3.0.6
+# Rascato TV & Cinema 3.0.7
 Indice verticale su Estuary. Nuova icona. Menu semplificato: otto voci principali. Addon unico per Kodi 19+, Fire TV Stick e PC. Il download stabile è Kodi-Cinema-Italia.zip e l’aggiornamento usa versione.json. Il codice Python è contenuto interamente nello ZIP installabile; i test sono disponibili in questo ramo.
 - Catalogo TMDB / JustWatch: tutte le piattaforme note in Italia (scansione fino a tre pagine per provider, navigazione paginata), titolo, anno, genere, data recente, lingua originale e produzione italiana, tipo di offerta.
 - Catalogo TV, M3U personali, cinema gratuito, anime, preferiti, scansioni.
@@ -17,3 +17,6 @@ Usa il riconoscimento nativo di Kodi Android sulla tastiera quando disponibile. 
 
 ## TMDB preconfigurato
 La chiave fornita dal proprietario è inclusa, con autorizzazione alla pubblicazione. Se nelle impostazioni è già presente una chiave, viene conservata. 39 test simulati; nessuna verifica dal vivo della validità della chiave.
+
+## Video controllati in più fonti
+Conservati i portali, feed e raccolte dei due addon. Internet Archive esteso: licenza dichiarata e campione audiovisivo verificati prima del risultato, con alternative e ricontrollo alla riproduzione. RaiPlay non protetto: verifica alla riproduzione. YouTube/LA7: controllo della presenza nel servizio, non del flusso; Pluto e altre app esterne separate. Aggiunto un file del produttore Blender da controllare quando aperto. 46 test simulati. Non testato su Fire Stick reale o con le reti dei portali.
