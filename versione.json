@@ -1,14 +1,14 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.0.4",
-  "file": "versioni/Kodi-Cinema-Italia-3.0.4.zip",
-  "sha256": "d968c52b0887472ae1daf8bb51dcd817d92130cfb1c7f56df88f390bb7cf63fb",
-  "byte": 673573,
+  "versione": "3.0.5",
+  "file": "versioni/Kodi-Cinema-Italia-3.0.5.zip",
+  "sha256": "a14ceed830b0d46d63c9168c8190072f30627979cfcf79b669449aa961046c4f",
+  "byte": 677579,
   "kodi": 19,
   "novita": [
-    "Guarda film: verifica della risposta video e di un segmento HLS dal dispositivo",
-    "Ricerca per titolo, anno e genere delle sorgenti controllate",
-    "TMDB separato: offerte regionali ricontrollate, schede senza fonte escluse di default",
-    "Fonti esterne e trailer distinti dalla visione diretta"
+    "Ricerca vocale: comando nativo VoiceRecognizer su Kodi Android quando supportato",
+    "Ricerca per titolo, attore e genere su fonti locali e TMDB in tutti gli anni",
+    "Sorgenti video controllate al primo posto; piattaforme esterne separate",
+    "Tastiera e dettatura tramite telecomando-app come alternativa"
   ]
 }
