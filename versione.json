@@ -1,11 +1,12 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.0.10",
-  "file": "versioni/Kodi-Cinema-Italia-3.0.10.zip",
-  "sha256": "30da75ed234b107ea4096b29f4912fe07172532d899b5f4b3c816d619a011a77",
-  "byte": 691741,
+  "versione": "3.0.11",
+  "file": "versioni/Kodi-Cinema-Italia-3.0.11.zip",
+  "sha256": "a552cb65078f463d8fe0e207810fddf0f1ae09cb639345ea4bb814c9d0858e5b",
+  "byte": 689205,
   "kodi": 19,
   "novita": [
+    "Solo film con video diretto verificato nel cinema. Ricerca video liberi recenti ogni 15 minuti; scansione RaiPlay ogni 30 minuti. App in abbonamento separate.",
     "Correzione Fire TV: avvio nativo delle app ufficiali, separazione offerte TMDB/JustWatch dai video diretti controllati.",
     "App ufficiali Prime Video, Netflix e Infinity con account personale; ricerca globale per anno e per attore/genere; ponte Alexa sperimentale da configurare.",
     "Ricerca dettata dal telefono tramite browser locale e codice temporaneo; riconoscitore Kodi opzionale.",
