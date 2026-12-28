@@ -1,11 +1,12 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.0.5",
-  "file": "versioni/Kodi-Cinema-Italia-3.0.5.zip",
-  "sha256": "a14ceed830b0d46d63c9168c8190072f30627979cfcf79b669449aa961046c4f",
-  "byte": 677579,
+  "versione": "3.0.6",
+  "file": "versioni/Kodi-Cinema-Italia-3.0.6.zip",
+  "sha256": "fc1f7d0b00cbe490656aa81d1519fd5909030dfb415648d5f25b24674cae23a7",
+  "byte": 677338,
   "kodi": 19,
   "novita": [
+    "TMDB preconfigurato; conserva una chiave personale già configurata.",
     "Ricerca vocale: comando nativo VoiceRecognizer su Kodi Android quando supportato",
     "Ricerca per titolo, attore e genere su fonti locali e TMDB in tutti gli anni",
     "Sorgenti video controllate al primo posto; piattaforme esterne separate",
