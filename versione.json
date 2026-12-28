@@ -1,11 +1,12 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.0.2",
-  "file": "versioni/Kodi-Cinema-Italia-3.0.2.zip",
-  "sha256": "ae4550db092b17485ce82125b224567c4cb91c9420721e1cb9684027c3ed8db4",
-  "byte": 668979,
+  "versione": "3.0.3",
+  "file": "versioni/Kodi-Cinema-Italia-3.0.3.zip",
+  "sha256": "82a5de007f883aa96f8fa8ed83ccd5ed12271ff30f4120d2e029479f06dbed35",
+  "byte": 669478,
   "kodi": 19,
   "novita": [
+    "Menu verticale su Kodi Estuary; navigazione con il telecomando",
     "Nuova icona Rascato TV & Cinema approvata da Mario",
     "Menu semplice con otto voci e opzioni avanzate raggruppate",
     "Rascato TV & Cinema: TV, cinema gratuito e TMDB in un solo addon",
