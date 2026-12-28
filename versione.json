@@ -1,11 +1,11 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.2.0",
-  "file": "Kodi-Cinema-Italia-3.2.0.zip",
-  "sha256": "0a6781b15847495dd85468d8a0607c275479e47a78d87ad0369110f6b6f74a42",
-  "byte": 693861,
+  "versione": "3.2.1",
+  "file": "Kodi-Cinema-Italia-3.2.1.zip",
+  "sha256": "66ab322be85b1d5c15f779ebecb31d3e104cc850f1777926ee629d220e598aa7",
+  "byte": 693891,
   "kodi": 19,
   "novita": [
-    "Catalogo unico con anno, genere e attori. Ricerca periodica di video e nuove fonti approvate. Verifica prima della visione. Voce Android e alternativa dal telefono."
+    "Scansione automatica di fonti e video con Kodi aperto. Pausa durante la visione e nuovi tentativi in caso di errore."
   ]
 }

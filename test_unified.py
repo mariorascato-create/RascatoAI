@@ -29,7 +29,7 @@ class IntegrationTests(unittest.TestCase):
     self.assertTrue(all(v['url'].startswith('https://') for v in openfilms.FILMS.values()))
  def test_one_addon_settings(self):
     a=ET.parse(ROOT/'addon.xml').getroot()
-    self.assertEqual((a.get('id'),a.get('version')),('plugin.video.kodicinemaitalia','3.2.0'))
+    self.assertEqual((a.get('id'),a.get('version')),('plugin.video.kodicinemaitalia','3.2.1'))
     self.assertEqual(len([v for v in a.findall('extension') if v.get('point')=='xbmc.service']),1)
     ids=[v.get('id') for v in ET.parse(ROOT/'resources/settings.xml').iter('setting')]
     self.assertEqual(len(ids),len(set(ids)))
