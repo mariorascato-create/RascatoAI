@@ -1,13 +1,13 @@
 {
- "id": "plugin.video.kodicinemaitalia",
- "versione": "2.2.0",
- "file": "versioni/Kodi-Cinema-Italia-2.2.0.zip",
- "sha256": "43cea41b92195f890d6d288bd941703709cadd85478e6bb62bd305acb9702fe0",
- "byte": 303347,
- "kodi": 19,
- "novita": [
-  "13 canali nuovi con i diritti sui film",
-  "I film di Film&Clips si aprono nella app YouTube, dove non si bloccano",
-  "Netflix, Prime Video, Disney+ e Infinity nel menu e nella ricerca"
- ]
+  "id": "plugin.video.kodicinemaitalia",
+  "versione": "2.3.0",
+  "file": "versioni/Kodi-Cinema-Italia-2.3.0.zip",
+  "sha256": "b2bf3a3b39d2cccf66d0ff430d4f7cf2787844ed2638128b46c0c2d65baa5a1a",
+  "byte": 307847,
+  "kodi": 19,
+  "novita": [
+    "Catalogo TMDB e ultime uscite",
+    "Ricerca per anno, titolo e genere",
+    "Disponibilità sulle piattaforme italiane tramite JustWatch"
+  ]
 }
