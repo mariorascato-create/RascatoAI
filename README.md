@@ -1,4 +1,4 @@
-# Rascato TV & Cinema 3.0.3
+# Rascato TV & Cinema 3.0.4
 Indice verticale su Estuary. Nuova icona. Menu semplificato: otto voci principali. Addon unico per Kodi 19+, Fire TV Stick e PC. Il download stabile è Kodi-Cinema-Italia.zip e l’aggiornamento usa versione.json. Il codice Python è contenuto interamente nello ZIP installabile; i test sono disponibili in questo ramo.
 - Catalogo TMDB / JustWatch: tutte le piattaforme note in Italia (scansione fino a tre pagine per provider, navigazione paginata), titolo, anno, genere, data recente, lingua originale e produzione italiana, tipo di offerta.
 - Catalogo TV, M3U personali, cinema gratuito, anime, preferiti, scansioni.
@@ -6,3 +6,7 @@ Indice verticale su Estuary. Nuova icona. Menu semplificato: otto voci principal
 - Identificativo originale Kodi Cinema Italia conservato. L’installazione TV e Film Liberi precedente resta intatta; preferiti TV importati localmente se presenti.
 - Test: 22 unit test con API e Kodi simulati, compilazione Python, XML e archivio ZIP. Non testato su dispositivo Fire TV né tramite chiave reale.
 
+
+
+## Visione controllata
+La voce Guarda film mostra solo fonti RaiPlay/Internet Archive con un campione video o segmento HLS valido al momento del controllo dal dispositivo. Non garantisce l'intera riproduzione; YouTube, LA7 e servizi con DRM sono separati. Test simulati: 30.
