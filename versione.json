@@ -1,11 +1,11 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.2.1",
-  "file": "Kodi-Cinema-Italia-3.2.1.zip",
-  "sha256": "66ab322be85b1d5c15f779ebecb31d3e104cc850f1777926ee629d220e598aa7",
-  "byte": 693891,
+  "versione": "3.2.2",
+  "file": "Kodi-Cinema-Italia-3.2.2.zip",
+  "sha256": "d1b649e2c7c08f37d128cfd1afdfdb9afaeb60c7e432649ebb01769d89e55d82",
+  "byte": 697703,
   "kodi": 19,
   "novita": [
-    "Scansione automatica di fonti e video con Kodi aperto. Pausa durante la visione e nuovi tentativi in caso di errore."
+    "TV in diretta include Mediaset. Rilevamento dei moduli Stream4Me installati e ricerca su tre portali PeerTube."
   ]
 }
