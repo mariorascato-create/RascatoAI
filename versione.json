@@ -1,11 +1,12 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.0.8",
-  "file": "versioni/Kodi-Cinema-Italia-3.0.8.zip",
-  "sha256": "8486a108c029319bc37452364acdffc043e475a9ad87d9f7470670ea96aa448f",
-  "byte": 682354,
+  "versione": "3.0.9",
+  "file": "versioni/Kodi-Cinema-Italia-3.0.9.zip",
+  "sha256": "c04e80d7065b1b66ba02187833dc34c0c2c496b7879cc24889503563204d3d24",
+  "byte": 689966,
   "kodi": 19,
   "novita": [
+    "App ufficiali Prime Video, Netflix e Infinity con account personale; ricerca globale per anno e per attore/genere; ponte Alexa sperimentale da configurare.",
     "Ricerca dettata dal telefono tramite browser locale e codice temporaneo; riconoscitore Kodi opzionale.",
     "Controllo dei file video anche in Internet Archive esteso, alternative e verifica al click; tutte le fonti originali.",
     "TMDB preconfigurato; conserva una chiave personale già configurata.",
