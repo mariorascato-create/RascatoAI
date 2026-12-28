@@ -1,11 +1,11 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.2.2",
-  "file": "Kodi-Cinema-Italia-3.2.2.zip",
-  "sha256": "d1b649e2c7c08f37d128cfd1afdfdb9afaeb60c7e432649ebb01769d89e55d82",
-  "byte": 697703,
+  "versione": "3.2.3",
+  "file": "Kodi-Cinema-Italia-3.2.3.zip",
+  "sha256": "2a4f8d14241df87fecf6a60dc6db13e612eca11213df3871a2b6bdcdf1bd6098",
+  "byte": 700905,
   "kodi": 19,
   "novita": [
-    "TV in diretta include Mediaset. Rilevamento dei moduli Stream4Me installati e ricerca su tre portali PeerTube."
+    "Cerca film per titolo, attore, genere o anno nel catalogo verificato. SepiaSearch lavora in sottofondo."
   ]
 }

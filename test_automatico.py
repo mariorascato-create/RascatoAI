@@ -64,7 +64,7 @@ class Automatico(unittest.TestCase):
     catalog.carica.return_value={}
     base.ADDON.getSetting.return_value=''
     data={}
-    with patch('resources.lib.videoaperti.discover',return_value={}),patch.object(lib,'base',base,create=True),patch.object(lib,'catalogo',catalog,create=True),patch.object(cinema,'state',return_value=data),patch.object(cinema,'registry',return_value={'feed:123':{'t':'Prova2','a':2020}}) as feed,patch.object(cinema,'commons',return_value={}),patch.object(sources,'ia_search',return_value=([],0)),patch.object(cinema,'verify',return_value=True),patch.object(cinema.time,'time') as now:
+    with patch('resources.lib.sepia.discover',return_value={}),patch('resources.lib.videoaperti.discover',return_value={}),patch.object(lib,'base',base,create=True),patch.object(lib,'catalogo',catalog,create=True),patch.object(cinema,'state',return_value=data),patch.object(cinema,'registry',return_value={'feed:123':{'t':'Prova2','a':2020}}) as feed,patch.object(cinema,'commons',return_value={}),patch.object(sources,'ia_search',return_value=([],0)),patch.object(cinema,'verify',return_value=True),patch.object(cinema.time,'time') as now:
         now.return_value=10000
         cinema.scan()
         self.assertEqual(set(data['checks']),{'archive:testfilm','feed:123'})
