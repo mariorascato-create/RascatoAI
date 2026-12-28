@@ -1,4 +1,4 @@
-# Rascato TV & Cinema 3.0.9
+# Rascato TV & Cinema 3.0.10
 Indice verticale su Estuary. Nuova icona. Menu semplificato: otto voci principali. Addon unico per Kodi 19+, Fire TV Stick e PC. Il download stabile è Kodi-Cinema-Italia.zip e l’aggiornamento usa versione.json. Il codice Python è contenuto interamente nello ZIP installabile; i test sono disponibili in questo ramo.
 - Catalogo TMDB / JustWatch: tutte le piattaforme note in Italia (scansione fino a tre pagine per provider, navigazione paginata), titolo, anno, genere, data recente, lingua originale e produzione italiana, tipo di offerta.
 - Catalogo TV, M3U personali, cinema gratuito, anime, preferiti, scansioni.
@@ -26,3 +26,6 @@ Alternativa al servizio vocale nativo mancante: ricevitore HTTP locale attivo so
 
 ## Alexa e piattaforme personali
 61 test software superati, tra cui simulazione del percorso autorizzato Alexa -> ponte -> ricerca globale. L’integrazione Alexa è un prototipo, da attivare con skill privata e AWS; non è stata distribuita su AWS, né testata sul telecomando. Guida e codice in resources/alexa. Apertura delle app ufficiali Prime Video, Netflix, Infinity con account del cliente: non vengono salvate password né aggirati DRM.
+
+## Correzione 3.0.10
+Catalogo offerte distinto dalla riproduzione video; avvio app native Fire TV e ricerca del titolo nell’app. 64 test software superati, non collaudato su Fire TV fisica.
