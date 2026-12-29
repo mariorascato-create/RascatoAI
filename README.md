@@ -1,8 +1,8 @@
-# Rascato TV & Cinema 3.2.6
-Catalogo vuoto? Apri Guarda film. Kodi controlla subito le prime fonti e mostra i risultati disponibili. Con Cerca film verifica anche i titoli ancora in attesa di controllo. Scansione di nuovi server PeerTube e della Cineteca di Bologna. Per i video PeerTube tieni premuto OK e scegli Scarica se autorizzato. Il download richiede licenza libera e permesso della fonte. Nuove ricerche automatiche su PeerTube Uno, Framatube, Ploud Video, Wikidata, ARTE e National Screening Room. TV in diretta include Mediaset. Rilevamento dei moduli Stream4Me installati e ricerca su tre portali PeerTube. Scansione automatica di fonti e video con Kodi aperto. Pausa durante la visione e nuovi tentativi in caso di errore. Verifica prima della visione. Voce Android e alternativa dal telefono.
+# Rascato TV & Cinema 3.2.7
+Apri Guarda film. Se il primo controllo fallisce, per i file diretti inclusi viene provata anche la lettura nativa di Kodi. Se il catalogo resta vuoto, trovi sullo schermo la versione e gli esiti per fonte. Scansione di nuovi server PeerTube e della Cineteca di Bologna. Per i video PeerTube tieni premuto OK e scegli Scarica se autorizzato. Il download richiede licenza libera e permesso della fonte. Nuove ricerche automatiche su PeerTube Uno, Framatube, Ploud Video, Wikidata, ARTE e National Screening Room. TV in diretta include Mediaset. Rilevamento dei moduli Stream4Me installati e ricerca su tre portali PeerTube. Scansione automatica di fonti e video con Kodi aperto. Pausa durante la visione e nuovi tentativi in caso di errore. Verifica prima della visione. Voce Android e alternativa dal telefono.
 Con Kodi aperto e scansione automatica attiva, verifica a gruppi ogni 2 minuti e ricerca ogni 15 minuti. Le nuove fonti sono curate tramite fonti.json. Il tasto Alexa richiede la skill configurata. Per il telefono esterno usa lo stesso Wi-Fi e la dettatura della tastiera.
 
-113 test software. Verifiche di rete simulate, nessun collaudo su Fire TV fisica.
+115 test software. Verifiche di rete simulate, nessun collaudo su Fire TV fisica.
 
 TMDB usa la chiave nelle impostazioni locali. Per una nuova installazione inserire una chiave personale.
 

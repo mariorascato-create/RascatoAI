@@ -1,11 +1,11 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.2.6",
-  "file": "Kodi-Cinema-Italia-3.2.6.zip",
-  "sha256": "e59d1fc0f0a0cb5a7f009b296d4885677480888f56fa0cdf0c502bbf77318150",
-  "byte": 710810,
+  "versione": "3.2.7",
+  "file": "Kodi-Cinema-Italia-3.2.7.zip",
+  "sha256": "9ec3fb037f5c613620d5842625fe56d371a64500b64f75dafae2ff2619e46640",
+  "byte": 711702,
   "kodi": 19,
   "novita": [
-    "Catalogo vuoto? Apri Guarda film. Kodi controlla subito le prime fonti e mostra i risultati disponibili. Con Cerca film verifica anche i titoli ancora in attesa di controllo."
+    "Apri Guarda film. Se il primo controllo fallisce, per i file diretti inclusi viene provata anche la lettura nativa di Kodi. Se il catalogo resta vuoto, trovi sullo schermo la versione e gli esiti per fonte."
   ]
 }

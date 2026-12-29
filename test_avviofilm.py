@@ -18,7 +18,7 @@ class Avvio(unittest.TestCase):
     self.addCleanup(sys.path.pop,0)
     mocks['xbmcvfs'].translatePath.side_effect=lambda s:s
     addon=mocks['xbmcaddon'].Addon.return_value
-    addon.getAddonInfo.side_effect=lambda s:{'path':str(root),'profile':tmp.name,'version':'3.2.6'}.get(s,'')
+    addon.getAddonInfo.side_effect=lambda s:{'path':str(root),'profile':tmp.name,'version':'3.2.7'}.get(s,'')
     addon.getSetting.return_value=''
     mocks['xbmc'].getInfoLabel.return_value='21.0'
     mocks['xbmcgui'].Window.return_value.getProperty.return_value=''
@@ -56,3 +56,23 @@ class Avvio(unittest.TestCase):
         self.m.Pagine(1,{'q':'Elf Me'}).film_visione()
         self.assertIn('rai:elfme',self.c.catalog())
         self.assertEqual(test.call_args.args[0],'rai:elfme')
+ def test_native_video(self):
+    from resources.lib import streamcheck
+    row=next(iter(self.a.bundled().values()))
+    f=sys.modules['xbmcvfs'].File.return_value
+    f.size.return_value=2000000
+    f.readBytes.return_value=(Path(os.environ['TEST_VIDEO']).read_bytes()[:131072] if os.environ.get('TEST_VIDEO') else b'0000ftyp'+b'a'*65528+b'b'*65536)
+    with patch.object(streamcheck,'steady',side_effect=TimeoutError()):
+        self.assertTrue(streamcheck.public_file({'tipo':'file','url':row['url']}))
+        f.close.assert_called_once()
+        f.readBytes.return_value=b'<html>'+bytes(131066)
+        self.assertFalse(streamcheck.public_file({'tipo':'file','url':row['url']}))
+        self.assertFalse(streamcheck.public_file({'tipo':'file','url':'https://example.org/a'}))
+        self.assertEqual(f.close.call_count,2)
+ def test_diagnose(self):
+    from urllib.error import HTTPError
+    with patch('urllib.request.urlopen',side_effect=HTTPError('https://example.org/?secret',403,'Forbidden',{},None)):
+        self.m.Pagine(1,{}).film_visione()
+    self.assertIn('HTTP 403',self.a.summary())
+    self.assertNotIn('secret',self.a.summary())
+    self.assertFalse(self.c.catalog())
