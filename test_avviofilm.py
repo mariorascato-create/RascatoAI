@@ -1,0 +1,58 @@
+import os,sys,unittest,tempfile,io
+from pathlib import Path
+from unittest.mock import patch,MagicMock
+from urllib.parse import urlsplit,parse_qs
+root=Path(__file__).resolve().parent/'plugin.video.kodicinemaitalia'
+
+class Avvio(unittest.TestCase):
+ def setUp(self):
+    tmp=tempfile.TemporaryDirectory()
+    self.addCleanup(tmp.cleanup)
+    mocks={name:MagicMock() for name in ('xbmc','xbmcaddon','xbmcgui','xbmcvfs','xbmcplugin')}
+    ctx=patch.dict(sys.modules,mocks)
+    ctx.start()
+    self.addCleanup(ctx.stop)
+    for name in list(sys.modules):
+        if name=='resources' or name.startswith('resources.'): del sys.modules[name]
+    sys.path.insert(0,str(root))
+    self.addCleanup(sys.path.pop,0)
+    mocks['xbmcvfs'].translatePath.side_effect=lambda s:s
+    addon=mocks['xbmcaddon'].Addon.return_value
+    addon.getAddonInfo.side_effect=lambda s:{'path':str(root),'profile':tmp.name,'version':'3.2.6'}.get(s,'')
+    addon.getSetting.return_value=''
+    mocks['xbmc'].getInfoLabel.return_value='21.0'
+    mocks['xbmcgui'].Window.return_value.getProperty.return_value=''
+    mocks['xbmcgui'].DialogProgress.return_value.iscanceled.return_value=False
+    self.plugin=mocks['xbmcplugin']
+    from resources.lib import avviofilm,cinema,menu,riproduci
+    self.a,self.c,self.m,self.r=avviofilm,cinema,menu,riproduci
+ def test_empty(self):
+    self.assertFalse(self.c.catalog())
+    self.assertEqual(len(self.a.bundled()),19)
+    self.assertGreaterEqual(len(self.a.candidates()),327)
+ def test_fail(self):
+    rows=list(self.a.candidates().items())
+    self.assertEqual(self.a.run(rows,lambda:False,lambda *a:None,lambda *a:False),({},9))
+    self.assertFalse(self.c.catalog())
+ def test_cancel(self):
+    self.assertEqual(self.a.run(list(self.a.candidates().items()),lambda:True,lambda *a:None),({},0))
+ def test_open(self):
+    video=Path(os.environ['TEST_VIDEO']).read_bytes() if os.environ.get('TEST_VIDEO') else b'0000ftyp'+b'a'*65000+b'b'*70000
+    class Reply(io.BytesIO):
+        status=206
+        def geturl(self):return 'https://example.org/film.mp4'
+    def read(request,**kwargs):
+        if 'wikimedia.org' not in request.full_url: raise OSError()
+        return Reply(video)
+    with patch('urllib.request.urlopen',side_effect=read):
+        self.m.Pagine(1,{}).film_visione()
+        rows=self.plugin.addDirectoryItems.call_args.args[1]
+        k=parse_qs(urlsplit(rows[0][0]).query)['id'][0]
+        self.assertIn(k,self.c.catalog())
+        self.r.guarda(1,k)
+        self.assertTrue(self.plugin.setResolvedUrl.call_args.args[1])
+ def test_query(self):
+    with patch.object(self.c,'verify',return_value=True) as test:
+        self.m.Pagine(1,{'q':'Elf Me'}).film_visione()
+        self.assertIn('rai:elfme',self.c.catalog())
+        self.assertEqual(test.call_args.args[0],'rai:elfme')

@@ -1,8 +1,8 @@
-# Rascato TV & Cinema 3.2.5
-Cerca film è la prima voce. Prova “commedia Bisio 2024”. Scansione di nuovi server PeerTube e della Cineteca di Bologna. Per i video PeerTube tieni premuto OK e scegli Scarica se autorizzato. Il download richiede licenza libera e permesso della fonte. Nuove ricerche automatiche su PeerTube Uno, Framatube, Ploud Video, Wikidata, ARTE e National Screening Room. TV in diretta include Mediaset. Rilevamento dei moduli Stream4Me installati e ricerca su tre portali PeerTube. Scansione automatica di fonti e video con Kodi aperto. Pausa durante la visione e nuovi tentativi in caso di errore. Verifica prima della visione. Voce Android e alternativa dal telefono.
+# Rascato TV & Cinema 3.2.6
+Catalogo vuoto? Apri Guarda film. Kodi controlla subito le prime fonti e mostra i risultati disponibili. Con Cerca film verifica anche i titoli ancora in attesa di controllo. Scansione di nuovi server PeerTube e della Cineteca di Bologna. Per i video PeerTube tieni premuto OK e scegli Scarica se autorizzato. Il download richiede licenza libera e permesso della fonte. Nuove ricerche automatiche su PeerTube Uno, Framatube, Ploud Video, Wikidata, ARTE e National Screening Room. TV in diretta include Mediaset. Rilevamento dei moduli Stream4Me installati e ricerca su tre portali PeerTube. Scansione automatica di fonti e video con Kodi aperto. Pausa durante la visione e nuovi tentativi in caso di errore. Verifica prima della visione. Voce Android e alternativa dal telefono.
 Con Kodi aperto e scansione automatica attiva, verifica a gruppi ogni 2 minuti e ricerca ogni 15 minuti. Le nuove fonti sono curate tramite fonti.json. Il tasto Alexa richiede la skill configurata. Per il telefono esterno usa lo stesso Wi-Fi e la dettatura della tastiera.
 
-108 test software. Verifiche di rete simulate, nessun collaudo su Fire TV fisica.
+113 test software. Verifiche di rete simulate, nessun collaudo su Fire TV fisica.
 
 TMDB usa la chiave nelle impostazioni locali. Per una nuova installazione inserire una chiave personale.
 
@@ -25,4 +25,5 @@ Il catalogo principale mostra solo risultati con controllo positivo nelle ultime
 ## Altri indici e cataloghi
 
 Ogni 15 minuti circa, con Kodi aperto e scansione abilitata, viene interrogata a rotazione una coppia di fonti. PeerTube Uno, Framatube e Ploud Video restituiscono i film che conoscono, anche di altri server se presenti nei rispettivi indici. I contenuti possono coincidere con quelli di SepiaSearch. Wikidata individua riferimenti a Internet Archive, che deve indicare una licenza aperta e un file idoneo. Per ARTE sono ammesse solo versioni che indicano audio o sottotitoli italiani e superano la prova HLS. Per la National Screening Room sono ammessi MP4 con indicazione di pubblico dominio o assenza di restrizioni note. I film storici possono essere in lingua originale. Le prove sono effettuate dal dispositivo e non garantiscono la riproduzione integrale.
+
 

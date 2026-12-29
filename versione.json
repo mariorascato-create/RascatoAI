@@ -1,11 +1,11 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.2.5",
-  "file": "Kodi-Cinema-Italia-3.2.5.zip",
-  "sha256": "3bf35981ed236fd804913b9c824a1bb93f83a1b6ffdb8f355ed1cef96b8e7b4b",
-  "byte": 707727,
+  "versione": "3.2.6",
+  "file": "Kodi-Cinema-Italia-3.2.6.zip",
+  "sha256": "e59d1fc0f0a0cb5a7f009b296d4885677480888f56fa0cdf0c502bbf77318150",
+  "byte": 710810,
   "kodi": 19,
   "novita": [
-    "Cerca film è la prima voce. Prova “commedia Bisio 2024”. Scansione di nuovi server PeerTube e della Cineteca di Bologna. Per i video PeerTube tieni premuto OK e scegli Scarica se autorizzato. Il download richiede licenza libera e permesso della fonte."
+    "Catalogo vuoto? Apri Guarda film. Kodi controlla subito le prime fonti e mostra i risultati disponibili. Con Cerca film verifica anche i titoli ancora in attesa di controllo."
   ]
 }
