@@ -18,7 +18,7 @@ class Avvio(unittest.TestCase):
     self.addCleanup(sys.path.pop,0)
     mocks['xbmcvfs'].translatePath.side_effect=lambda s:s
     addon=mocks['xbmcaddon'].Addon.return_value
-    addon.getAddonInfo.side_effect=lambda s:{'path':str(root),'profile':tmp.name,'version':'3.2.8'}.get(s,'')
+    addon.getAddonInfo.side_effect=lambda s:{'path':str(root),'profile':tmp.name,'version':'3.2.10'}.get(s,'')
     addon.getSetting.return_value=''
     mocks['xbmc'].getInfoLabel.return_value='21.0'
     mocks['xbmcgui'].Window.return_value.getProperty.return_value=''

@@ -1,11 +1,11 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.2.8",
-  "file": "Kodi-Cinema-Italia-3.2.8.zip",
-  "sha256": "ba3bd8546ece6620aaf5a22b920a6035295423d37f533506ff858d8514b3017a",
-  "byte": 712639,
+  "versione": "3.2.10",
+  "file": "Kodi-Cinema-Italia-3.2.10.zip",
+  "sha256": "cb353640193498c9c472da0c9a38c18570b294eae71497d757aa04cad8980494",
+  "byte": 949853,
   "kodi": 19,
   "novita": [
-    "Guarda film continua i controlli quando ci sono pochi risultati. La scansione automatica controlla fino a 24 schede aggiuntive per giro. Stato del catalogo riunisce i controlli del menu e quelli in sottofondo."
+    "Controlli a Kodi chiuso su Android TV. In Impostazioni scegli Salva APK Catalogo TV, installa l’app e attiva i controlli. Poi scegli Collega Catalogo TV. Aggiunte cinque fonti PeerTube."
   ]
 }
