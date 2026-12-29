@@ -1,11 +1,11 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.2.4",
-  "file": "Kodi-Cinema-Italia-3.2.4.zip",
-  "sha256": "862a654691079600d7dae38c4844291fdb611a42f5e26160410657f2216509f0",
-  "byte": 704332,
+  "versione": "3.2.5",
+  "file": "Kodi-Cinema-Italia-3.2.5.zip",
+  "sha256": "3bf35981ed236fd804913b9c824a1bb93f83a1b6ffdb8f355ed1cef96b8e7b4b",
+  "byte": 707727,
   "kodi": 19,
   "novita": [
-    "Nuove ricerche automatiche su PeerTube Uno, Framatube, Ploud Video, Wikidata, ARTE e National Screening Room."
+    "Cerca film è la prima voce. Prova “commedia Bisio 2024”. Scansione di nuovi server PeerTube e della Cineteca di Bologna. Per i video PeerTube tieni premuto OK e scegli Scarica se autorizzato. Il download richiede licenza libera e permesso della fonte."
   ]
 }
