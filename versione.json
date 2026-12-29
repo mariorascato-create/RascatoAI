@@ -1,11 +1,11 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.2.7",
-  "file": "Kodi-Cinema-Italia-3.2.7.zip",
-  "sha256": "9ec3fb037f5c613620d5842625fe56d371a64500b64f75dafae2ff2619e46640",
-  "byte": 711702,
+  "versione": "3.2.8",
+  "file": "Kodi-Cinema-Italia-3.2.8.zip",
+  "sha256": "ba3bd8546ece6620aaf5a22b920a6035295423d37f533506ff858d8514b3017a",
+  "byte": 712639,
   "kodi": 19,
   "novita": [
-    "Apri Guarda film. Se il primo controllo fallisce, per i file diretti inclusi viene provata anche la lettura nativa di Kodi. Se il catalogo resta vuoto, trovi sullo schermo la versione e gli esiti per fonte."
+    "Guarda film continua i controlli quando ci sono pochi risultati. La scansione automatica controlla fino a 24 schede aggiuntive per giro. Stato del catalogo riunisce i controlli del menu e quelli in sottofondo."
   ]
 }

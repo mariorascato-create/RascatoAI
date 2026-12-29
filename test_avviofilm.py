@@ -18,7 +18,7 @@ class Avvio(unittest.TestCase):
     self.addCleanup(sys.path.pop,0)
     mocks['xbmcvfs'].translatePath.side_effect=lambda s:s
     addon=mocks['xbmcaddon'].Addon.return_value
-    addon.getAddonInfo.side_effect=lambda s:{'path':str(root),'profile':tmp.name,'version':'3.2.7'}.get(s,'')
+    addon.getAddonInfo.side_effect=lambda s:{'path':str(root),'profile':tmp.name,'version':'3.2.8'}.get(s,'')
     addon.getSetting.return_value=''
     mocks['xbmc'].getInfoLabel.return_value='21.0'
     mocks['xbmcgui'].Window.return_value.getProperty.return_value=''
@@ -76,3 +76,44 @@ class Avvio(unittest.TestCase):
     self.assertIn('HTTP 403',self.a.summary())
     self.assertNotIn('secret',self.a.summary())
     self.assertFalse(self.c.catalog())
+ def test_second_open(self):
+    with patch.object(self.c,'verify',return_value=True) as calls:
+        self.m.Pagine(1,{}).film_visione()
+        first=set(self.c.catalog())
+        self.assertEqual(len(first),12)
+        self.m.Pagine(1,{'continua':'1'}).film_visione()
+        self.assertEqual(len(self.c.catalog()),36)
+        self.assertEqual(calls.call_count,36)
+        self.assertIn('Schede controllate: 36 su 327',self.a.report())
+ def test_small_catalog(self):
+    called=[]
+    def probe(k,row):
+        called.append(k)
+        return len(called)==1
+    with patch.object(self.c,'verify',side_effect=probe):
+        self.m.Pagine(1,{}).film_visione()
+    self.assertEqual(len(self.c.catalog()),1)
+    with patch.object(self.c,'verify',return_value=True) as more:
+        self.m.Pagine(1,{}).film_visione()
+        self.assertEqual(len(self.c.catalog()),7)
+        self.assertFalse(set(called)&{x.args[0] for x in more.call_args_list})
+ def test_progress(self):
+    with patch.object(self.c,'verify',return_value=True):
+        self.a.advance({},lambda:False)
+        self.assertEqual(len(self.c.catalog()),24)
+        self.a.advance(self.c.state(),lambda:False)
+        self.assertEqual(len(self.c.catalog()),48)
+        self.m.comando('stato_video',{})
+        text=sys.modules['xbmcgui'].Dialog.return_value.textviewer.call_args.args[1]
+        self.assertIn('Schede controllate: 48 su 327',text)
+        self.assertIn('Ancora da controllare: 279',text)
+ def test_mixed_checks(self):
+    with patch.object(self.c,'verify',return_value=True):
+        self.m.Pagine(1,{}).film_visione()
+        self.a.advance({},lambda:False)
+        self.assertEqual(len(self.c.catalog()),36)
+        self.assertIn('Schede controllate: 36 su 327',self.a.report())
+ def test_stop_service(self):
+    with patch.object(self.c,'verify',return_value=True) as probe:
+        self.a.advance({},lambda:probe.call_count>=3)
+        self.assertEqual(len(self.c.catalog()),3)
