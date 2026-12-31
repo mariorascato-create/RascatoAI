@@ -511,7 +511,9 @@ def componi(tutti, raccolte, problemi, vecchio, dizionario):
         if len(dentro) >= 4:
             pulite.append({'nome': r['nome'], 'film': dentro})
     conto = collections.Counter(i.split(':')[0] for i in film)
-    elenco = {'formato': FORMATO, 'creato': ORA, 'conto': dict(conto), 'raccolte': pulite[:16], 'film': film}
+    usati = {s.get('f') for s in film.values()}
+    canali = {codice: dati[0] for codice, dati in riconosci.CANALI.items() if codice in usati}
+    elenco = {'formato': FORMATO, 'creato': ORA, 'conto': dict(conto), 'canali': canali, 'raccolte': pulite[:16], 'film': film}
     return elenco, {'formato': FORMATO, 'creato': ORA, 'film': len(film), 'conto': dict(conto), 'nuovi': len(nuovi),
                     'titoli_nuovi': [film[i]['t'] for i in nuovi if not film[i].get('x')][:12], 'problemi': problemi}
 
