@@ -310,7 +310,8 @@ def momento(data):
 
 def _raccolta(codice):
     """Tutti i video di una raccolta: identificativo, titolo e durata."""
-    comando = [sys.executable, '-m', 'yt_dlp', '--flat-playlist', '-J', '--no-warnings', 'https://www.youtube.com/playlist?list=' + codice]
+    comando = [sys.executable, '-m', 'yt_dlp', '--flat-playlist', '-J', '--no-warnings', '--extractor-args', 'youtube:lang=it',
+               'https://www.youtube.com/playlist?list=' + codice]
     for _ in range(2):
         try:
             esito = subprocess.run(comando, capture_output=True, text=True, timeout=300)
