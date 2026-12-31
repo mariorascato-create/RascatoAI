@@ -72,13 +72,19 @@ def arte():
     f = next((m for m in lunghi if 'film' in m['_zona'].lower() or 'ArteKino' in m['_zona']), m); c = j('https://api.arte.tv/api/player/v2/config/it/' + f['programId']); salva('arte_player', c)
     print('   flussi', [(s.get('url', '')[:90], [v.get('label') for v in s.get('versions') or []]) for s in c['data']['attributes']['streams']][:6]); return len(tot)
 def mediaset():
-    f = 'https://feed.entertainment.tv.theplatform.eu/f/PR1GhC/'
-    for nome, u in (('v2 film', f + 'mediaset-prod-all-programs-v2?byProgramType=movie&range=1-3&count=true'), ('v1 film', f + 'mediaset-prod-all-programs?byProgramType=movie&range=1-3&count=true'), ('stazioni', f + 'mediaset-prod-all-stations?range=1-3&count=true'),
-                    ('v2 cinema', f + 'mediaset-prod-all-programs-v2?byTags=category:Cinema&range=1-3&count=true')):
-        try: d = j(u); print('   ', nome, 'totale', d.get('totalResults'), 'voci', len(d.get('entries') or []), json.dumps((d.get('entries') or [d])[0], ensure_ascii=False)[:2300])
-        except urllib.error.HTTPError as k: print('   ', nome, 'HTTP', k.code, k.read()[:200])
-        except Exception as k: print('   ', nome, type(k).__name__, str(k)[:200])
-    h = leggi('https://mediasetinfinity.mediaset.it/film')[0].decode('utf-8', 'replace'); print('    pagina film', len(h), 'byte ·', sorted(set(re.findall(r'https://[\w.-]*(?:api|graph)[\w.-]*mediaset[\w./-]*', h)))[:12], '· schede', len(set(re.findall(r'href="(/(?:video|movie|film)[^"]+)"', h)))); open('dati/mediaset_film.html', 'w').write(h); return 'fatto'
+    f = 'https://feed.entertainment.tv.theplatform.eu/f/PR1GhC/mediaset-prod-all-programs-v2'
+    e = []
+    for n in range(1, 8002, 500):
+        for giro in (1, 2, 3):
+            try: d = j(f + '?byProgramType=movie&range=%d-%d' % (n, n + 499), attesa=60); break
+            except Exception as k: d = {}; time.sleep(3)
+        v = d.get('entries') or []; e += v
+        if not v: break
+    print('   letti', len(e)); x = e[0]; print('   campi', sorted(x)); print('   esempio', json.dumps({k: v for k, v in x.items() if k not in ('credits', 'thumbnails', 'longDescription', 'tags')}, ensure_ascii=False)[:2400])
+    r = collections.Counter(); 
+    for m in e: r.update([tuple(sorted(m.get('mediasetprogram$channelsRights') or m.get('channelsRights') or ['-']))])
+    print('   diritti', r.most_common(25)); print('   con media', sum(bool(m.get('media')) for m in e))
+    salva('mediaset', e); return len(e)
 def la7():
     h = leggi('https://www.la7play.it/film')[0].decode('utf-8', 'replace'); t = ''.join(json.loads('"' + m + '"') for m in re.findall(r'self\.__next_f\.push\(\[1,"((?:[^"\\]|\\.)*)"\]\)', h)); f = {}
     for m in re.finditer(r'\{"__typename":"NodeEventoSingolo"', t): x = json.JSONDecoder().raw_decode(t, m.start())[0]; f[x['id']] = x

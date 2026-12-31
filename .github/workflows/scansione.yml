@@ -18,8 +18,9 @@ jobs:
           python-version: '3.12'
       - run: pip install --quiet yt-dlp
       - run: python scansione/prova_fonti.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dati
-          path: dati
-          retention-days: 1
+      - name: Dati di prova in un ramo temporaneo
+        if: ${{ inputs.cosa == 'prova_fonti' }}
+        run: |
+          cd dati && git init -q && git checkout -q -b dati-prova && git add -A
+          git -c user.name=scansione -c user.email=scansione@users.noreply.github.com commit -q -m "Dati di prova, da cancellare"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dati-prova
