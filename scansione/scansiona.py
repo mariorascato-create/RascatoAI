@@ -375,6 +375,12 @@ def titolo_vero(video, grezzi, dizionario):
         migliore = max(elenco, key=lambda p: (forza(p), -elenco.index(p)), default='')
         if migliore and forza(migliore) > attuale and (attuale <= 0 or forza(migliore) >= attuale + 3) and 2 < len(migliore) < 70:
             s['t'] = migliore
+    noti = attori | {chiave(n) for grezzo in grezzi.values() for n in titoli.nomi(grezzo)}
+    for codice in pezzi:
+        titolo, chi = titoli.senza_attore(video[codice]['t'], noti)
+        if chi:
+            video[codice]['t'] = titolo
+            video[codice].setdefault('c', chi)
 
 
 # --- un solo elenco --------------------------------------------------------
