@@ -105,6 +105,8 @@ def _urlato(pezzo):
         prima = pezzo[:m.start()].rstrip().lower()
         if re.search(r'\b(?:con|di|by|with|starring|regia di|e)$', prima):
             continue
+        if re.match(r'\s+in[:…]?\s', pezzo[m.end():]):  # «MATT DILLON in BLINDATO»: è l'attore
+            continue
         if re.match(r'\s+[a-zà-ÿ]', pezzo[m.end():]):  # la frase continua: «D-WAR – I draghi stanno tornando»
             testo = re.sub(r"\s*[-–—:]?\s*\b(?:I|IL|LO|LA|GLI|LE|E|UN|UNA|DI|CON|L['’])$", '', testo).strip(' -–—:,.')
         if _SOLO_PAROLE.match(testo):
