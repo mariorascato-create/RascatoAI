@@ -108,7 +108,7 @@ _ITALIANO = re.compile(r'\bital|\bita\b', re.I)
 # «ITA - HD - Tesla - con Ethan Hawke»: le sigle in testa non fanno parte del titolo.
 _SIGLE = re.compile(r'^\s*(?:(?:SUB\s?ITA|ITA/\w{3}|ENG/ITA|ITA|ENG|FULL HD|HD|SD|4K|UHD)\s*[-–|]\s*)+', re.I)
 _SOTTOTITOLI = re.compile(r'\bsub\.?\s*(?:ita|in italiano)\b|sottotitol', re.I)
-_ADULTI = re.compile(r'\berotic|\bsexy\b|\bhot\b|v\.?m\.?\s?18|sexploitation|\bnud[aeio]\b|\bsoft ?core\b|\bosé\b', re.I)
+_ADULTI = re.compile(r'\berotic|\berotom|\bsesso\b|\bdecameron|\bporno|\blicenzios|\bescort\b|\bprostitut|\bvogliose?\b|\bsexy\b|\bhot\b|v\.?m\.?\s?18|sexploitation|\bnud[aeio]\b|\bsoft ?core\b|\bosé\b', re.I)
 _ANNO = re.compile(r'[\(\[]\s*(19\d\d|20[0-4]\d)\s*[\)\]]')
 _CODA = re.compile(r'Film\s?&\s?Clips|Azione\s?360|Iscriviti|Buona visione|https?://|#\w|►|▶|➡|COPYRIGHT|©|Selezionato da', re.I)
 

@@ -11,7 +11,7 @@ _PRIMA_DI_I = re.compile(r'\b(?:con|e|ed|di|che|per|tra|fra|su|ma|o|a|da|tutti|s
 _GENERI = (r'(?:film\s+d[i\'’]\s*)?(?:azione|action|avventur\w*|commedi\w+(?:\s+\w+)?|comedy|drammatic\w*|dramma|drama|thriller(?:\s+\w+)?|'
            r'giall\w+|noir|crime|horror(?:\s+\w+)?|fantascien\w*|fantasy|fantastic\w*|western|guerra|storic\w*|biografic\w*|'
            r'romantic\w*|sentimental\w*|amore|erotic\w*|cult(?:\s+\w+)?|poliziesc\w*|poliziott\w*|animazione|documentari\w*|'
-           r'natale|family|famiglia|musicale|peplum|sci-?fi|spionaggio|arti marziali|suspense|mistero|catastrofic\w*)')
+           r'natale|family|famiglia|musicale|peplum|sci-?fi|spionaggio|arti marziali|suspense|mistero|myster\w*|catastrofic\w*)')
 # Parole che da sole fanno un'etichetta: «Una Commedia Cult», «Spaghetti Western Completo», «Cult Anni '70».
 _SOLO_PAROLE = re.compile(r"^\*?(?:(?:film|movie|un|una|il|la|in|di|d['’]|cult|classic[oi]|grande|super|spaghetti|sottotitol\w+|sub|ita|multi\s?subs?|complet[oiae]|inter[oi]|italian[oiae]|censurat[oi]|slasher|restaurat[oi]|alta definizione|"
                           r"psicologic\w+|sentimentale|all['’]italiana|epic[oa]|indie|asiatic[oa]|anni\s+['’]?(?:19)?\d0|hd|4k|%s)\b[\s,/&+-]*)+$" % _GENERI, re.I)
