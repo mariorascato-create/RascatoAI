@@ -1,0 +1,37 @@
+RASCATO TV & CINEMA
+
+CHE COSA FA
+Mette in un solo elenco i film completi, gratuiti e in italiano offerti da chi ne ha i diritti, e te li fa vedere dalla Fire Stick, dal telefono o dal PC.
+
+COME SI USA
+- Freccia destra e sinistra: scorri i film di una fila. Freccia giù: passi alla fila dopo.
+- OK su un film: si apre la sua scheda. Da lì premi «Guarda».
+- Freccia a sinistra dal primo film: si apre il menu con Cerca, Generi, Preferiti, Visti e Impostazioni.
+- Cerca: scrivi titolo, attore, regista, genere o anni. Vale anche «western anni 60».
+- Tieni premuto OK su un film (o premi il tasto menu) per metterlo tra i preferiti o nasconderlo.
+- Indietro: torni in cima alla pagina, poi alla pagina di prima.
+
+DOVE SI APRONO I FILM
+Dentro Kodi: RaiPlay, LA7, ARTE, Internet Archive e i film di Mediaset senza protezione.
+Nella app YouTube: i film dei canali ufficiali su YouTube. Sul PC si vedono dentro Kodi. Si cambia in Impostazioni, Opzioni, Visione.
+Nella app Mediaset Infinity: i film di Mediaset protetti. Serve il tuo account gratuito.
+Nella app Pluto TV: i film di Pluto TV.
+Netflix, Prime Video, Disney+ e Mediaset Infinity compaiono in cima a ogni ricerca e si aprono nelle loro app, con il tuo abbonamento.
+
+L'ELENCO DEI FILM
+Ogni notte un programma su GitHub legge tutte le fonti, aggiunge i film nuovi e toglie quelli spariti. La Fire Stick scarica l'elenco già pronto, solo quando è cambiato. Il flusso di un film si prova quando premi «Guarda»: nessun film viene nascosto prima.
+Se per quattro giorni l'elenco non arriva, il programma legge RaiPlay e LA7 da solo.
+
+GLI AGGIORNAMENTI DEL PROGRAMMA
+Due volte al giorno, con Kodi aperto, controlla se c'è una versione nuova e la installa da solo. La scarica da https://mariorascato-create.github.io/RascatoAI/
+Se non vuoi, spegni «Aggiorna il programma da solo» in Impostazioni, Opzioni. Per controllare subito usa Impostazioni, Aggiorna il programma.
+
+CHE COSA SERVE
+Per i film di LA7 serve il componente gratuito «LA7 Play» del catalogo ufficiale di Kodi. Il programma lo installa per te, chiedendo conferma, al primo film di LA7.
+Alcuni film si vedono solo dall'Italia: se usi una VPN, spegnila.
+
+SE QUALCOSA NON VA
+Apri Impostazioni, poi Controllo funzionamento: prova tutte le fonti e dice quale risponde e quale no.
+Se la grafica cinema non ti piace, spegnila in Impostazioni, Opzioni, Film: resta l'elenco normale di Kodi.
+
+Icone: Pictogrammers Material Design Icons, licenza Apache 2.0.

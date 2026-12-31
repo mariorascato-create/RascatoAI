@@ -1,0 +1,134 @@
+# Kodi Media Center language file
+# Addon Name: Rascato TV & Cinema
+# Addon id: plugin.video.kodicinemaitalia
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: it_IT\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "#30001"
+msgid "Films"
+msgstr "Film"
+
+msgctxt "#30002"
+msgid "Cinema look"
+msgstr "Grafica cinema"
+
+msgctxt "#30003"
+msgid "Posters, rows of films and full details. Switch it off for the normal Kodi lists."
+msgstr "Locandine, file di film e scheda completa. Se la spegni resta l'elenco normale di Kodi."
+
+msgctxt "#30004"
+msgid "Look of the normal lists"
+msgstr "Aspetto dell'elenco normale"
+
+msgctxt "#30005"
+msgid "Only used when the cinema look is off."
+msgstr "Vale solo con la grafica cinema spenta."
+
+msgctxt "#30006"
+msgid "Pictures"
+msgstr "Locandine"
+
+msgctxt "#30007"
+msgid "List with plot"
+msgstr "Elenco con la trama"
+
+msgctxt "#30008"
+msgid "Let Kodi decide"
+msgstr "Lascia decidere a Kodi"
+
+msgctxt "#30009"
+msgid "Show Pluto TV"
+msgstr "Mostra Pluto TV"
+
+msgctxt "#30010"
+msgid "Its films open in the Pluto TV app or website."
+msgstr "I suoi film si aprono nella app o nel sito di Pluto TV."
+
+msgctxt "#30011"
+msgid "Hide erotic films"
+msgstr "Nascondi i film erotici"
+
+msgctxt "#30012"
+msgid "Leaves erotic titles out of lists and search."
+msgstr "Tiene i titoli erotici fuori dagli elenchi e dalla ricerca."
+
+msgctxt "#30013"
+msgid "Playback"
+msgstr "Visione"
+
+msgctxt "#30014"
+msgid "YouTube films open"
+msgstr "I film di YouTube si aprono"
+
+msgctxt "#30015"
+msgid "Automatic: in the YouTube app on Fire Stick, TV and phone; inside Kodi on a PC."
+msgstr "Automatico: nella app YouTube su Fire Stick, TV e telefono; dentro Kodi sul PC."
+
+msgctxt "#30016"
+msgid "Automatic"
+msgstr "Automatico"
+
+msgctxt "#30017"
+msgid "In the YouTube app"
+msgstr "Nella app YouTube"
+
+msgctxt "#30018"
+msgid "Inside Kodi"
+msgstr "Dentro Kodi"
+
+msgctxt "#30019"
+msgid "RaiPlay subtitles"
+msgstr "Sottotitoli di RaiPlay"
+
+msgctxt "#30020"
+msgid "Shown when the film has them."
+msgstr "Compaiono se il film li ha."
+
+msgctxt "#30021"
+msgid "Updates"
+msgstr "Aggiornamenti"
+
+msgctxt "#30022"
+msgid "Tell me when new films arrive"
+msgstr "Avvisami quando arrivano film nuovi"
+
+msgctxt "#30023"
+msgid "A short message in the corner with the titles found."
+msgstr "Un breve messaggio in un angolo con i titoli trovati."
+
+msgctxt "#30024"
+msgid "Update the program by itself"
+msgstr "Aggiorna il programma da solo"
+
+msgctxt "#30025"
+msgid "Looks for a new version twice a day and installs it."
+msgstr "Controlla due volte al giorno se c'è una versione nuova e la installa."
+
+msgctxt "#30026"
+msgid "Platforms"
+msgstr "Piattaforme"
+
+msgctxt "#30027"
+msgid "Netflix"
+msgstr "Netflix"
+
+msgctxt "#30028"
+msgid "Shows it at the top of the search."
+msgstr "La mostra in cima alla ricerca."
+
+msgctxt "#30029"
+msgid "Prime Video"
+msgstr "Prime Video"
+
+msgctxt "#30030"
+msgid "Disney+"
+msgstr "Disney+"
+
+msgctxt "#30031"
+msgid "Mediaset Infinity"
+msgstr "Mediaset Infinity"

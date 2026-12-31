@@ -1,0 +1,710 @@
+"""La grafica cinema: la prima pagina con le file di film, la griglia con i filtri e la scheda di ogni film.
+
+I disegni sono in resources/skins/Default; qui si decide che cosa mostrare e che cosa succede quando si preme.
+"""
+import json
+import os
+import threading
+import time
+
+import xbmc
+import xbmcgui
+
+from resources.lib import base, catalogo, elenco, generi, immagini, menu, misure, voci
+from resources.lib.fonti import piattaforme
+
+FIGURE = os.path.join(base.RADICE, 'resources', 'skins', 'Default', 'media')
+FIANCO, FILTRI, GRIGLIA, SIMILI, PRIMA_FILA, APPOGGIO = 50, 60, 500, 400, 1000, 9000
+GUARDA, PREFERITO, COPIA, NASCONDI, TRAMA = 301, 302, 303, 304, 305
+INDIETRO, INFO, MENU, PLAY = (9, 10, 92, 216), 11, 117, (79, 229)
+PEZZO = 60                 # quante schede si aggiungono alla volta in una griglia
+FERMO = 0.28               # secondi di sosta su un film prima di cambiare lo sfondo
+
+
+def figura(nome):
+    return os.path.join(FIGURE, nome)
+
+
+def _dati(scheda, quanti_generi=3):
+    """«1999 · 1 h 52 min · Commedia, Romantico»"""
+    parti = [str(scheda['a'])] if scheda.get('a') else []
+    if scheda.get('d'):
+        parti.append(voci.durata(scheda['d']))
+    nomi = [generi.NOMI[g] for g in scheda.get('g') or [] if g in generi.NOMI]
+    if nomi:
+        parti.append(', '.join(nomi[:quanti_generi]))
+    return '  ·  '.join(parti)
+
+
+def _fonte(ident, scheda):
+    testo = catalogo.nome_fonte(ident, scheda).upper()
+    if scheda.get('s'):
+        testo += '  ·  SOTTOTITOLI IN ITALIANO'
+    return testo
+
+
+def _voce(ident, scheda):
+    """Una scheda per le file e le griglie."""
+    voce = xbmcgui.ListItem(scheda.get('t') or 'Senza titolo', offscreen=True)
+    voce.setArt({'thumb': immagini.carta(ident, scheda)})
+    voce.setProperty('id', ident)
+    if not catalogo.dentro_kodi(ident):
+        voce.setProperty('dove', catalogo.FONTI[catalogo.tipo(ident)])
+    if catalogo.nuovo(scheda):
+        voce.setProperty('nuovo', '1')
+    return voce
+
+
+def _voce_pagina(testo, chiave, sotto=''):
+    voce = xbmcgui.ListItem(sotto, offscreen=True)
+    voce.setProperty('tutti', testo)
+    voce.setProperty('pagina', chiave)
+    return voce
+
+
+class Pagina(xbmcgui.WindowXML):
+    """Ciò che le tre pagine hanno in comune: il fianco, lo sfondo che segue il film scelto, le proprietà."""
+    FILE = ''
+    QUI = ''
+    TITOLO, RIGHE = 850, (780, 4)     # spazio per il titolo; larghezza e righe della trama
+
+    def __new__(cls, *args, **kwargs):
+        return super().__new__(cls, cls.FILE, base.RADICE, 'Default', '1080i')
+
+    def __init__(self, *args, **kwargs):
+        super().__init__()
+        self.film, self.viva, self.attiva, self.occhio, self.esci = {}, False, False, None, False
+        self.raccontato, self.avviata = None, False
+
+    # --- vita della pagina ---
+
+    def apri(self):
+        self.viva = True
+        self.doModal()
+        self.viva = False
+        if self.occhio:
+            self.occhio.join(2)
+        return self.esci
+
+    def onInit(self):
+        self.attiva = True
+        base.appunto('finestra', xbmcgui.getCurrentWindowId())  # serve a ritrovarla se si esce con il tasto Home di Kodi
+        if not self.avviata:
+            self.avviata = True
+            self._fianco()
+            self.prepara()
+            self.occhio = threading.Thread(target=self._guarda)
+            self.occhio.start()
+        else:
+            self.ritorno()
+
+    def prepara(self):
+        """La prima volta: riempie la pagina."""
+
+    def ritorno(self):
+        """Si torna qui da un'altra pagina o da un film."""
+
+    def _fianco(self):
+        lista = self.getControl(FIANCO)
+        if lista.size():
+            return
+        righe = []
+        for nome, disegno, chiave in (('Cerca', 'i_cerca.png', 'cerca'), ('Inizio', 'i_casa.png', 'casa'), ('Generi', 'i_generi.png', 'generi'),
+                                      ('Preferiti', 'i_preferiti.png', 'preferiti'), ('Visti', 'i_visti.png', 'visti'), ('Impostazioni', 'i_impostazioni.png', 'impostazioni')):
+            voce = xbmcgui.ListItem(nome, offscreen=True)
+            voce.setArt({'icon': figura(disegno)})
+            voce.setProperty('pagina', chiave)
+            if chiave == self.QUI:
+                voce.setProperty('qui', '1')
+            righe.append(voce)
+        lista.addItems(righe)
+        lista.selectItem(next((i for i, v in enumerate(righe) if v.getProperty('qui')), 1))
+
+    # --- il film su cui ci si ferma ---
+
+    def scelto(self):
+        """L'identificativo del film con il fuoco, oppure una stringa vuota."""
+        return ''
+
+    def _guarda(self):
+        """Segue il fuoco: i testi cambiano subito, lo sfondo solo quando ci si ferma."""
+        controllo, ultimo, da, dipinto, battito = xbmc.Monitor(), None, 0, None, 0
+        while self.viva and not controllo.abortRequested():
+            adesso = time.time()
+            if adesso - battito > 2:
+                battito = adesso
+                base.appunto('cinema', int(adesso))
+            if self.attiva:
+                try:
+                    ident = self.scelto()
+                except RuntimeError:  # nessun comando ha il fuoco in questo istante
+                    ident = ''
+                if ident and ident != ultimo:
+                    ultimo, da = ident, adesso
+                    self.racconta(ident)
+                if ultimo and ultimo != dipinto and adesso - da >= FERMO:
+                    dipinto = ultimo
+                    self.setProperty('sfondo', immagini.sfondo(ultimo, self.film.get(ultimo) or {}))
+                self.battito()
+            if controllo.waitForAbort(0.1):
+                break
+
+    def battito(self):
+        """Un lavoro leggero da fare di continuo."""
+
+    def racconta(self, ident):
+        scheda = self.film.get(ident) or {}
+        titolo, intera = misure.accorcia(scheda.get('t') or '', 52, self.TITOLO, 2, True), scheda.get('tr') or ''
+        breve = misure.accorcia(intera, 25, *self.RIGHE)
+        self.setProperty('due', '1' if len(misure.righe(titolo, 52, self.TITOLO, True)) > 1 else '')
+        self.setProperty('fonte', _fonte(ident, scheda))
+        self.setProperty('titolo', titolo)
+        self.setProperty('dati', _dati(scheda))
+        self.setProperty('trama', breve)
+        self.setProperty('lunga', '1' if breve.endswith('…') and len(breve) < len(intera) else '')
+        self.setProperty('cast', 'Con ' + scheda['c'] if scheda.get('c') else '')
+
+    # --- andare altrove ---
+
+    def _altra(self, pagina):
+        """Apre un'altra pagina sopra questa; al ritorno questa riprende."""
+        self.attiva = False
+        esci = pagina.apri()
+        self.attiva = True
+        if esci:
+            self.esci = esci
+            self.chiudi()
+
+    def chiudi(self):
+        self.viva = False
+        self.close()
+
+    def apri_film(self, ident):
+        if ident:
+            self._altra(Film(ident=ident, film=self.film))
+
+    def apri_pagina(self, chiave):
+        if chiave == 'cerca':
+            testo = menu.chiedi_ricerca()
+            if testo:
+                self._altra(Griglia(chiave='cerca:' + testo, film=self.film))
+        elif chiave == 'casa':
+            self.verso_casa()
+        elif chiave == 'impostazioni':
+            if menu.impostazioni():
+                catalogo.dimentica()
+                self.rileggi()
+        elif chiave:
+            self._altra(Griglia(chiave=chiave, film=self.film))
+
+    def verso_casa(self):
+        self.esci = 'casa'
+        self.chiudi()
+
+    def rileggi(self):
+        """Dopo un cambiamento delle impostazioni o dell'elenco."""
+
+    def menu_rapido(self, ident):
+        """Tenendo premuto OK, o con il tasto menu."""
+        if not ident:
+            return
+        scheda, nei_preferiti = self.film.get(ident) or {}, ident in catalogo.preferiti()
+        scelta = xbmcgui.Dialog().contextmenu(['Guarda', 'Togli dai preferiti' if nei_preferiti else 'Aggiungi ai preferiti', 'Apri fuori da Kodi', 'Nascondi questo film'])
+        if scelta == 0:
+            avvia_film(ident, self.film)
+        elif scelta == 1:
+            if nei_preferiti:
+                catalogo.scorda_preferito(ident)
+            else:
+                catalogo.segna_preferito(ident, scheda)
+            base.avvisa(('Tolto dai preferiti: ' if nei_preferiti else 'Aggiunto ai preferiti: ') + (scheda.get('t') or ''), durata=2500)
+        elif scelta == 2:
+            from resources.lib import riproduci
+            riproduci.apri_fuori(ident, scheda)
+        elif scelta == 3:
+            catalogo.togli(ident, 'mano')
+            base.avvisa('Nascosto: ' + (scheda.get('t') or ''), durata=2500)
+            self.nascosto(ident)
+
+    def nascosto(self, ident):
+        self.film.pop(ident, None)
+
+    def onAction(self, azione):
+        codice = azione.getId()
+        if codice in INDIETRO:
+            self.indietro()
+        elif codice in (MENU, INFO) or codice in PLAY and not xbmc.Player().isPlaying():
+            try:
+                ident = self.scelto()
+            except RuntimeError:
+                ident = ''
+            if codice in PLAY and ident:  # il tasto Play del telecomando salta la scheda
+                avvia_film(ident, self.film)
+            elif codice not in PLAY:
+                self.menu_rapido(ident)
+
+    def indietro(self):
+        self.chiudi()
+
+
+def avvia_film(ident, film):
+    """Passa a chi riproduce la scheda e le altre copie: così non deve rileggere tutto l'elenco."""
+    scheda = film.get(ident)
+    if scheda:
+        copie = [i for i in catalogo.altre_copie(film, ident, scheda) if i != ident][:4]
+        scelti = {ident: dict(scheda, alt=copie)}
+        scelti.update((i, film[i]) for i in copie if i in film)
+        base.appunto('scelto', json.dumps(scelti))
+    xbmc.executebuiltin('PlayMedia("%s")' % voci.indirizzo(azione='guarda', id=ident))
+
+
+class Casa(Pagina):
+    """La prima pagina."""
+    FILE = 'rascato-casa.xml'
+    QUI = 'casa'
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.file, self.fila = [], 0
+
+    def prepara(self):
+        self.setProperty('attesa', 'Preparo i film')
+        threading.Thread(target=self._riempi).start()
+
+    def _riempi(self):
+        try:
+            self._scarica_se_serve()
+            self.film = catalogo.carica()
+            self.film.update((i, s) for i, s in catalogo.i_preferiti() if i not in self.film)
+            self.file = catalogo.file_casa(self.film)
+            for posto, (nome, elenco_film, chiave, quanti) in enumerate(self.file):
+                if not self.viva:
+                    return
+                self._fila(posto, nome, elenco_film, chiave, quanti)
+                if posto == 1:
+                    self._mostra()
+            for posto in range(len(self.file), 22):
+                self.setProperty('fila%d' % posto, '')
+                self.getControl(PRIMA_FILA + posto).reset()
+            if len(self.file) < 2:
+                self._mostra()
+        except Exception as e:  # la pagina deve aprirsi comunque
+            base.registra('Grafica', 'prima pagina incompleta', e)
+            self.setProperty('attesa', '')
+            if not self.file:
+                xbmcgui.Dialog().ok(base.NOME, 'Non riesco a preparare la pagina.[CR][CR]%s: %s' % (type(e).__name__, e))
+                self.chiudi()
+
+    def _scarica_se_serve(self):
+        """La primissima volta aspetta l'elenco di oggi; dopo ci pensa il servizio."""
+        if not os.path.exists(elenco.FILE):
+            self.setProperty('attesa', 'Scarico l\'elenco dei film di oggi')
+            try:
+                elenco.aggiorna()
+            except elenco.ErroreElenco:
+                pass  # si parte con quello dentro il programma
+            catalogo.dimentica()
+
+    def _conta(self):
+        """Il contatore in alto a destra. Quello dei canali TV si accende quando il programma ne avrà."""
+        self.setProperty('conto_film', '%s film' % base.numero(len(self.film)))
+        canali = catalogo.canali_tv()
+        self.setProperty('conto_tv', '%s canali TV' % base.numero(canali) if canali else '')
+
+    def _mostra(self):
+        self._conta()
+        self.setProperty('attesa', '')
+        for _ in range(20):
+            if not self.viva:
+                return
+            self.setFocusId(PRIMA_FILA)
+            xbmc.sleep(40)
+            if self.getFocusId() == PRIMA_FILA:
+                return
+
+    def _fila(self, posto, nome, elenco_film, chiave, quanti):
+        lista = self.getControl(PRIMA_FILA + posto)
+        for ident, scheda in elenco_film:
+            self.film.setdefault(ident, scheda)
+        righe = [_voce(i, s) for i, s in elenco_film]
+        if quanti > len(elenco_film):
+            righe.append(_voce_pagina('Vedi tutti[CR]%s film' % base.numero(quanti), chiave))
+        lista.reset()
+        lista.addItems(righe)
+        self.setProperty('fila%d' % posto, nome)
+
+    def ritorno(self):
+        """Rientrando da un film: le file personali possono essere cambiate, le altre restano dove sono."""
+        if self.file and not self.getControl(PRIMA_FILA).size():
+            self._fianco()
+            for posto, f in enumerate(self.file):
+                self._fila(posto, *f)
+        self._personali()
+        self._conta()
+        self.setProperty('riga', str(self.fila))
+        self.setFocusId(PRIMA_FILA + self.fila)
+
+    def _personali(self):
+        """Aggiorna «Visti di recente» e «I miei preferiti» se compaiono già; altrimenti rifà la pagina."""
+        chiavi = [f[2] for f in self.file]
+        voluti = [('visti', catalogo.ultimi_visti(self.film)), ('preferiti', catalogo.i_preferiti())]
+        if any(bool(v) != (k in chiavi) for k, v in voluti):
+            prima = chiavi[self.fila] if self.fila < len(chiavi) else ''
+            self.file = catalogo.file_casa(self.film)
+            for posto, f in enumerate(self.file):
+                self._fila(posto, *f)
+            self.fila = next((i for i, f in enumerate(self.file) if f[2] == prima), 0)
+            return
+        for chiave, elenco_film in voluti:
+            if chiave in chiavi:
+                posto = chiavi.index(chiave)
+                nuova = (self.file[posto][0], elenco_film[:20], chiave, len(elenco_film))
+                if [i for i, _ in nuova[1]] != [i for i, _ in self.file[posto][1]]:
+                    self.file[posto] = nuova
+                    self._fila(posto, *nuova)
+
+    def rileggi(self):
+        self.setProperty('attesa', 'Preparo i film')
+        self.fila = 0
+        self.setProperty('riga', '0')
+        threading.Thread(target=self._riempi).start()
+
+    def nascosto(self, ident):
+        super().nascosto(ident)
+        for posto, (nome, elenco_film, chiave, quanti) in enumerate(self.file):
+            if any(i == ident for i, _ in elenco_film):
+                self.file[posto] = (nome, [v for v in elenco_film if v[0] != ident], chiave, max(0, quanti - 1))
+                lista = self.getControl(PRIMA_FILA + posto)
+                dove = lista.getSelectedPosition()
+                self._fila(posto, *self.file[posto])
+                lista.selectItem(max(0, min(dove, lista.size() - 1)))
+        self._conta()
+
+    def _lista(self):
+        codice = self.getFocusId()
+        return self.getControl(codice) if PRIMA_FILA <= codice < PRIMA_FILA + 22 else None
+
+    def scelto(self):
+        lista = self._lista()
+        if lista is None:
+            return ''
+        self.fila = lista.getId() - PRIMA_FILA
+        voce = lista.getSelectedItem()
+        return voce.getProperty('id') if voce else ''
+
+    def onFocus(self, codice):
+        if codice == APPOGGIO:
+            self.setFocusId(PRIMA_FILA + self.fila)
+
+    def onClick(self, codice):
+        if codice == FIANCO:
+            self.apri_pagina(self.getControl(FIANCO).getSelectedItem().getProperty('pagina'))
+        elif PRIMA_FILA <= codice < PRIMA_FILA + 22:
+            voce = self.getControl(codice).getSelectedItem()
+            if voce and voce.getProperty('pagina'):
+                self.apri_pagina(voce.getProperty('pagina'))
+            elif voce:
+                self.apri_film(voce.getProperty('id'))
+
+    def _altra(self, pagina):
+        super()._altra(pagina)
+        if self.esci == 'casa':  # chi ha chiesto «Inizio» da un'altra pagina torna qui
+            self.esci = False
+
+    def chiudi(self):
+        if self.esci != 'casa':
+            super().chiudi()
+
+    def verso_casa(self):
+        self.fila = 0
+        self.setProperty('riga', '0')
+        self.getControl(PRIMA_FILA).selectItem(0)
+        self.setFocusId(PRIMA_FILA)
+
+    def indietro(self):
+        """Dalle file più in basso si torna prima in cima."""
+        if self.fila > 0 and self.getFocusId() != FIANCO:
+            self.verso_casa()
+        else:
+            self.chiudi()
+
+
+class Griglia(Pagina):
+    """Una pagina intera di film con i filtri in alto."""
+    FILE = 'rascato-griglia.xml'
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.chiave, self.film = kwargs['chiave'], kwargs['film']
+        self.QUI = {'generi': 'generi', 'preferiti': 'preferiti', 'visti': 'visti'}.get(self.chiave.partition(':')[0], 'cerca' if self.chiave.startswith('cerca:') else '')
+        self.tutti, self.mostrati, self.filtro, self.messi, self.posto = [], [], '', 0, 0
+
+    def prepara(self):
+        if self.chiave == 'generi':
+            self._generi()
+            return
+        self.setProperty('attesa', 'Cerco' if self.chiave.startswith('cerca:') else 'Preparo i film')
+        titolo, self.tutti = catalogo.pagina(self.film, self.chiave)
+        self.setProperty('pagina', titolo)
+        self._filtri()
+        self.setProperty('attesa', '')
+        self._riempi()
+
+    def _generi(self):
+        """Le tessere dei generi; in alto i portali."""
+        self.setProperty('pagina', 'Generi e portali')
+        self.setProperty('quanti', '%s film in tutto' % base.numero(len(self.film)))
+        presenti, righe = set(catalogo.tipo(i) for i in self.film), []
+        for codice, nome in catalogo.FONTI.items():
+            if codice in presenti:
+                voce = xbmcgui.ListItem({'mds': 'Mediaset', 'ia': 'Muti'}.get(codice, nome), offscreen=True)
+                voce.setProperty('pagina', 'fonte:' + codice)
+                righe.append(voce)
+        self.getControl(FILTRI).reset()
+        self.getControl(FILTRI).addItems(righe)
+        righe = []
+        for codice, nome in tuple(generi.GENERI) + (('tutti', 'Tutti i film'),):
+            quanti = len(self.film) if codice == 'tutti' else len(catalogo.del_genere(self.film, codice))
+            if quanti:
+                voce = xbmcgui.ListItem('%s film' % base.numero(quanti), offscreen=True)
+                voce.setArt({'thumb': figura('genere_%s.jpg' % codice)})
+                due = misure.righe(nome, 30, 270, True)  # nelle griglie Kodi non va a capo da solo
+                voce.setProperty('genere2' if len(due) > 1 else 'genere', '[CR]'.join(due))
+                voce.setProperty('pagina', 'tutti' if codice == 'tutti' else 'genere:' + codice)
+                righe.append(voce)
+        self.getControl(GRIGLIA).addItems(righe)
+        self.setFocusId(GRIGLIA)
+
+    def _filtri(self):
+        """Da dove si vedono e di che anni sono. Nella ricerca ci sono anche le piattaforme in abbonamento."""
+        filtri = [('Tutti', '')]
+        dentro = sum(catalogo.dentro_kodi(i) for i, _ in self.tutti)
+        if 0 < dentro < len(self.tutti):
+            filtri.append(('Dentro Kodi', 'dentro'))
+        if self.chiave.startswith('cerca:'):
+            filtri += [('%s ›' % piattaforme.nome(c).replace('Mediaset ', ''), 'fuori:' + c) for c in piattaforme.attive()]
+        decenni = catalogo.periodi(self.tutti)
+        if len(decenni) > 1:
+            filtri += [(catalogo.nome_periodo(p), 'anni:' + p) for p, n in decenni]
+        righe = []
+        for nome, chiave in filtri:
+            voce = xbmcgui.ListItem(nome, offscreen=True)
+            voce.setProperty('filtro', chiave)
+            righe.append(voce)
+        righe[0].setProperty('scelta', '1')
+        lista = self.getControl(FILTRI)
+        lista.reset()
+        if len(righe) > 1:
+            lista.addItems(righe)
+
+    def _riempi(self):
+        filtro = self.filtro
+        self.mostrati = [v for v in self.tutti if not filtro or (catalogo.dentro_kodi(v[0]) if filtro == 'dentro' else catalogo.periodo(v[1]) == filtro[5:])]
+        self.film.update((i, s) for i, s in self.mostrati if i not in self.film)
+        self.messi = 0
+        griglia = self.getControl(GRIGLIA)
+        griglia.reset()
+        self._altri()
+        self.setProperty('quanti', '%s film' % base.numero(len(self.mostrati)) if self.mostrati else '')
+        vuoto = {'preferiti': 'Nessun preferito.[CR]Tieni premuto OK su un film per aggiungerlo.', 'visti': 'Non hai ancora aperto nessun film.'}.get(
+            self.chiave, 'Nessun film trovato.[CR]Qui sopra puoi cercarlo su Netflix, Prime Video e le altre.' if self.chiave.startswith('cerca:') else 'Qui non c\'è ancora nessun film.')
+        self.setProperty('vuoto', '' if self.mostrati else vuoto)
+        self.setFocusId(GRIGLIA if self.mostrati else FILTRI if self.getControl(FILTRI).size() else FIANCO)
+
+    def _altri(self):
+        """Aggiunge il pezzo successivo: una griglia da mille film si apre subito e cresce scorrendo."""
+        pezzo = self.mostrati[self.messi:self.messi + PEZZO]
+        if pezzo:
+            self.messi += len(pezzo)
+            self.getControl(GRIGLIA).addItems([_voce(i, s) for i, s in pezzo])
+
+    def battito(self):
+        if self.messi < len(self.mostrati) and self.getFocusId() == GRIGLIA and self.getControl(GRIGLIA).getSelectedPosition() > self.messi - 25:
+            self._altri()
+
+    def ritorno(self):
+        griglia = self.getControl(GRIGLIA)
+        self._fianco()
+        if not griglia.size():
+            if self.chiave == 'generi':
+                self._generi()
+            else:
+                self._filtri()
+                self._riempi()
+                while self.messi <= self.posto and self.messi < len(self.mostrati):
+                    self._altri()
+        elif self.chiave in ('preferiti', 'visti'):
+            nuovi = catalogo.pagina(self.film, self.chiave)[1]
+            if [i for i, _ in nuovi] != [i for i, _ in self.tutti]:
+                self.tutti = nuovi
+                self._riempi()
+        if griglia.size():
+            griglia.selectItem(min(self.posto, griglia.size() - 1))
+            self.setFocusId(GRIGLIA)
+
+    def rileggi(self):
+        self.film = catalogo.carica()
+        if self.chiave == 'generi':
+            self.getControl(GRIGLIA).reset()
+            self._generi()
+            return
+        self.tutti = catalogo.pagina(self.film, self.chiave)[1]
+        self.filtro = ''
+        self._filtri()
+        self._riempi()
+
+    def nascosto(self, ident):
+        super().nascosto(ident)
+        self.posto = max(0, self.getControl(GRIGLIA).getSelectedPosition())
+        self.tutti = [v for v in self.tutti if v[0] != ident]
+        self._riempi()
+        while self.messi <= self.posto and self.messi < len(self.mostrati):
+            self._altri()
+        self.getControl(GRIGLIA).selectItem(self.posto)
+
+    def scelto(self):
+        if self.getFocusId() != GRIGLIA:
+            return ''
+        voce = self.getControl(GRIGLIA).getSelectedItem()
+        return voce.getProperty('id') if voce else ''
+
+    def racconta(self, ident):
+        pass  # qui i titoli sono già sotto le schede
+
+    def onClick(self, codice):
+        if codice == FIANCO:
+            self.apri_pagina(self.getControl(FIANCO).getSelectedItem().getProperty('pagina'))
+        elif codice == GRIGLIA:
+            self.posto = self.getControl(GRIGLIA).getSelectedPosition()
+            voce = self.getControl(GRIGLIA).getSelectedItem()
+            if voce and voce.getProperty('pagina'):
+                self.apri_pagina(voce.getProperty('pagina'))
+            elif voce:
+                self.apri_film(voce.getProperty('id'))
+        elif codice == FILTRI:
+            self._filtra()
+
+    def _filtra(self):
+        lista = self.getControl(FILTRI)
+        if lista.getSelectedItem().getProperty('pagina'):
+            self.apri_pagina(lista.getSelectedItem().getProperty('pagina'))
+            return
+        scelta = lista.getSelectedItem().getProperty('filtro')
+        if scelta.startswith('fuori:'):
+            piattaforme.apri(scelta[6:], self.chiave.partition(':')[2])
+            return
+        for posto in range(lista.size()):
+            voce = lista.getListItem(posto)
+            voce.setProperty('scelta', '1' if voce.getProperty('filtro') == scelta else '')
+        self.filtro = scelta
+        self._riempi()
+
+    def indietro(self):
+        """Da una griglia lunga si torna prima in cima, poi alla pagina di prima."""
+        griglia = self.getControl(GRIGLIA)
+        if self.getFocusId() == GRIGLIA and griglia.getSelectedPosition() >= 10:
+            griglia.selectItem(0)
+        else:
+            self.chiudi()
+
+
+class Film(Pagina):
+    """La scheda di un film."""
+    FILE = 'rascato-film.xml'
+    TITOLO, RIGHE = 1190, (970, 5)
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.ident, self.film, self.passati = kwargs['ident'], kwargs['film'], []
+
+    def _fianco(self):
+        pass  # qui il fianco non c'è
+
+    def prepara(self):
+        self.mostra(self.ident)
+
+    def mostra(self, ident):
+        from resources.lib import riproduci
+        self.ident = ident
+        scheda = self.film.get(ident) or catalogo.preferiti().get(ident) or {}
+        self.setProperty('sfondo', immagini.sfondo(ident, scheda))
+        self.setProperty('locandina', immagini.locandina(ident, scheda))
+        self.setProperty('figura', immagini.carta(ident, scheda))
+        self.racconta(ident)
+        self.setProperty('dati', _dati(scheda, 5))
+        self.setProperty('regia', 'Regia di ' + scheda['r'] if scheda.get('r') else '')
+        nome, fuori = catalogo.FONTI.get(catalogo.tipo(ident), ''), riproduci.in_app(ident)
+        self.setProperty('guarda', 'Apri in %s' % nome if fuori else 'Guarda')
+        self.setProperty('nota', self._nota(ident, scheda, nome, fuori))
+        copie = [i for i in catalogo.altre_copie(self.film, ident, scheda) if i != ident]
+        self.copia = next((i for i in copie if catalogo.tipo(i) != catalogo.tipo(ident)), copie[0] if copie else '')
+        self.setProperty('copia', 'Copia su ' + catalogo.FONTI.get(catalogo.tipo(self.copia), '') if self.copia else '')
+        self._cuore()
+        lista = self.getControl(SIMILI)
+        lista.reset()
+        vicini = catalogo.simili(self.film, ident, scheda)
+        self.setProperty('simili', '1' if len(vicini) >= 4 else '')
+        if len(vicini) >= 4:
+            lista.addItems([_voce(i, s) for i, s in vicini])
+        self.setFocusId(GUARDA)
+
+    @staticmethod
+    def _nota(ident, scheda, nome, fuori):
+        if fuori:
+            return 'Il film si apre nella app %s. Per tornare qui premi il tasto Home e riapri Kodi.' % nome if base.su_android() else 'Il film si apre nel sito di %s.' % nome
+        tipo = catalogo.tipo(ident)
+        if tipo == 'mds':
+            return 'Se il film è protetto si apre nella app Mediaset Infinity, con il tuo account gratuito.'
+        if scheda.get('fin') and 0 < scheda['fin'] - time.time() < 10 * 86400:
+            return 'Disponibile fino al %s.' % time.strftime('%d/%m', time.localtime(scheda['fin']))
+        return 'Si vede dentro Kodi.'
+
+    def _cuore(self):
+        self.setProperty('preferito', 'Togli dai preferiti' if self.ident in catalogo.preferiti() else 'Aggiungi ai preferiti')
+
+    def scelto(self):
+        return ''
+
+    def ritorno(self):
+        self._cuore()
+        if not self.getControl(SIMILI).size():
+            self.mostra(self.ident)
+
+    def menu_rapido(self, ident):
+        pass
+
+    def onClick(self, codice):
+        if codice == GUARDA:
+            avvia_film(self.ident, self.film)
+        elif codice == TRAMA:
+            scheda = self.film.get(self.ident) or {}
+            xbmcgui.Dialog().textviewer(scheda.get('t') or '', scheda.get('tr') or '')
+        elif codice == COPIA and self.copia:
+            avvia_film(self.copia, self.film)
+        elif codice == PREFERITO:
+            if self.ident in catalogo.preferiti():
+                catalogo.scorda_preferito(self.ident)
+            else:
+                catalogo.segna_preferito(self.ident, self.film.get(self.ident) or {})
+            self._cuore()
+        elif codice == NASCONDI:
+            if xbmcgui.Dialog().yesno(base.NOME, 'Non mostro più questo film?[CR][CR]Lo rimetti quando vuoi da Impostazioni.', nolabel='No', yeslabel='Nascondi'):
+                catalogo.togli(self.ident, 'mano')
+                self.film.pop(self.ident, None)
+                self.chiudi()
+        elif codice == SIMILI:
+            voce = self.getControl(SIMILI).getSelectedItem()
+            if voce:
+                self.passati.append(self.ident)
+                self.mostra(voce.getProperty('id'))
+
+    def indietro(self):
+        if self.passati:
+            self.mostra(self.passati.pop())
+        else:
+            self.chiudi()
+
+
+def avvia():
+    """Apre la prima pagina e resta finché non si esce."""
+    Casa().apri()

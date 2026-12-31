@@ -1,0 +1,404 @@
+"""Il catalogo unico: l'elenco preparato di notte, i film trovati qui, preferiti, visti, ricerca e file della prima pagina."""
+import os
+import random
+import re
+import time
+
+from resources.lib import base, elenco, generi, titoli
+
+INIZIALE = os.path.join(base.RADICE, 'resources', 'dati', 'film.json')
+TROVATI = base.percorso('catalogo.json')    # lo scrive solo il servizio: Pluto TV e, se GitHub si ferma, RaiPlay e LA7
+TOLTI = base.percorso('tolti.json')
+PREFERITI = base.percorso('preferiti.json')
+VISTI = base.percorso('visti.json')
+VISTI_MASSIMI = 60
+NUOVO_PER = 7 * 86400
+
+FONTI = {'rai': 'RaiPlay', 'la7': 'LA7', 'mds': 'Mediaset Infinity', 'arte': 'ARTE', 'yt': 'YouTube', 'ia': 'Internet Archive', 'pluto': 'Pluto TV'}
+# A parità di film si parte dalla fonte più affidabile.
+_PRECEDENZA = {codice: posto for posto, codice in enumerate(FONTI)}
+FUORI = ('yt', 'pluto')     # si aprono nella loro app
+_dati = {}
+
+
+def tipo(ident):
+    return ident.split(':', 1)[0]
+
+
+def nome_fonte(ident, scheda):
+    nome = FONTI.get(tipo(ident), 'Altra fonte')
+    canale = canali().get(scheda.get('f') or '') if tipo(ident) == 'yt' else ''
+    return '%s · %s' % (nome, canale) if canale else nome
+
+
+# --- lettura --------------------------------------------------------------
+
+def _base():
+    """L'elenco più fresco tra quello scaricato e quello dentro il programma."""
+    if 'elenco' not in _dati:
+        interno, scaricato = None, None
+        if os.path.exists(elenco.FILE):
+            scaricato = base.leggi(elenco.FILE, None)
+        if not isinstance(scaricato, dict) or not scaricato.get('film'):
+            interno = base.leggi(INIZIALE, {})
+        elif (scaricato.get('creato') or 0) < _creato_interno():
+            interno = base.leggi(INIZIALE, {})
+        _dati['elenco'] = interno or scaricato or {}
+    return _dati['elenco']
+
+
+def _creato_interno():
+    """La data dell'elenco dentro il programma, senza leggerlo tutto."""
+    try:
+        with open(INIZIALE, encoding='utf-8') as f:
+            m = re.search(r'"creato":(\d+)', f.read(200))
+        return int(m.group(1)) if m else 0
+    except OSError:
+        return 0
+
+
+def canali():
+    return _base().get('canali') or {}
+
+
+def canali_tv():
+    """Quanti canali TV ci sono in elenco. La TV arriva con il prossimo passo: per ora nessuno."""
+    return len(_base().get('tv') or ())
+
+
+def dimentica():
+    """Fa rileggere l'elenco: serve dopo uno scaricamento."""
+    _dati.clear()
+
+
+def carica(con_tolti=False):
+    """{identificativo: scheda} di tutti i film da mostrare."""
+    film = dict(_base().get('film') or {})
+    trovati = base.leggi(TROVATI, {})
+    for ident, scheda in (trovati.get('film') or {}).items():
+        if ident not in film and tipo(ident) in FONTI:
+            film[ident] = scheda
+    if con_tolti:
+        return film
+    tolti, adesso = base.leggi(TOLTI, {}), time.time()
+    niente_pluto, niente_erotici = not base.opzione('pluto'), base.opzione('nascondi_adulti')
+    return {i: s for i, s in film.items() if i not in tolti and not (s.get('fin') and s['fin'] < adesso)
+            and not (niente_pluto and i.startswith('pluto:')) and not (niente_erotici and s.get('x'))}
+
+
+# --- elenchi --------------------------------------------------------------
+
+def _stesso_anno(uno, altro):
+    a, b = uno.get('a') or 0, altro.get('a') or 0
+    return not a or not b or abs(a - b) <= 1
+
+
+def senza_doppioni(voci):
+    """Lo stesso film su più fonti compare una volta sola, dalla fonte migliore."""
+    posti, fuori = {}, []
+    for ident, scheda in voci:
+        chiave = titoli.senza_accenti(scheda.get('t'))
+        for posto in posti.get(chiave, ()):
+            if _stesso_anno(fuori[posto][1], scheda) and 'anime' not in (scheda.get('g') or ()):
+                if _PRECEDENZA.get(tipo(ident), 50) < _PRECEDENZA.get(tipo(fuori[posto][0]), 50):
+                    fuori[posto] = (ident, scheda)
+                break
+        else:
+            posti.setdefault(chiave, []).append(len(fuori))
+            fuori.append((ident, scheda))
+    return fuori
+
+
+def altre_copie(film, ident, scheda):
+    """Le altre copie dello stesso film, dalla fonte migliore."""
+    chiave = titoli.senza_accenti(scheda.get('t'))
+    altri = [i for i in scheda.get('alt') or []]
+    altri += [i for i, s in film.items() if i != ident and i not in altri and titoli.senza_accenti(s.get('t')) == chiave and s.get('a') and s.get('a') == scheda.get('a')]
+    return sorted(altri, key=lambda i: _PRECEDENZA.get(tipo(i), 50))
+
+
+def _naturale(testo):
+    return [(0, int(x), '') if x.isdigit() else (1, 0, x) for x in re.split(r'(\d+)', titoli.senza_accenti(testo)) if x]
+
+
+def per_titolo(voci):
+    return sorted(voci, key=lambda v: _naturale(v[1].get('t')))
+
+
+def dentro_kodi(ident):
+    return tipo(ident) not in FUORI
+
+
+def ordina(voci):
+    """Prima i film che si vedono qui dentro, dal più recente; poi quelli che si aprono nelle app, dai più visti."""
+    return sorted(voci, key=lambda v: (not dentro_kodi(v[0]), 0 if dentro_kodi(v[0]) else -(v[1].get('w') or 0), -(v[1].get('a') or 0), v[1].get('t') or ''))
+
+
+def del_genere(film, codice=''):
+    """I film di un genere. Codice vuoto: tutti, tranne i cartoni a episodi."""
+    if codice == 'anime':
+        return per_titolo([(i, s) for i, s in film.items() if 'anime' in (s.get('g') or ())])
+    voci = [(i, s) for i, s in film.items() if 'anime' not in (s.get('g') or ()) and (not codice or codice in (s.get('g') or ()))]
+    return senza_doppioni(ordina(voci))
+
+
+def della_fonte(film, codice):
+    voci = [(i, s) for i, s in film.items() if tipo(i) == codice]
+    if codice == 'yt':
+        return sorted(voci, key=lambda v: -(v[1].get('w') or 0))
+    return sorted(voci, key=lambda v: (-(v[1].get('p') or 0), v[1].get('t') or '')) if codice in ('la7', 'mds', 'arte') else ordina(voci)
+
+
+def raccolte(film):
+    """Le raccolte che RaiPlay propone oggi: [(nome, [film])]."""
+    fuori = []
+    for r in _base().get('raccolte') or []:
+        voci = [(i, film[i]) for i in r.get('film') or [] if i in film]
+        if len(voci) >= 4:
+            fuori.append((r.get('nome') or 'Raccolta', voci))
+    return fuori
+
+
+def nuovo(scheda):
+    """Vero per qualche giorno dopo che la scansione ha scoperto il film."""
+    return bool(scheda.get('n')) and 0 <= time.time() - scheda['n'] < NUOVO_PER
+
+
+def novita(film, quanti=120):
+    """Gli ultimi arrivati: prima quelli scoperti dalla scansione, poi le novità di ogni fonte, alternate."""
+    scoperti = sorted((v for v in film.items() if nuovo(v[1]) and 'anime' not in (v[1].get('g') or ())), key=lambda v: (not dentro_kodi(v[0]), -v[1]['n']))
+    gruppi = [next((voci for nome, voci in raccolte(film) if nome.lower().startswith('novit')), []), della_fonte(film, 'la7'), della_fonte(film, 'mds')[:40]]
+    insieme = scoperti[:60]
+    for posto in range(max([len(g) for g in gruppi] or [0])):
+        for gruppo in gruppi:
+            insieme += gruppo[posto:posto + 1]
+    return senza_doppioni(insieme)[:quanti]
+
+
+# --- la prima pagina ------------------------------------------------------
+
+_NON_IN_CASA = re.compile(r'^novit|lingua originale|fuori orario|^top 10|pi. visti', re.I)
+
+
+def _assaggio(film, codice, quanti=28):
+    """Una scelta che cambia ogni giorno: prima i film che si vedono qui dentro, poi i più amati delle app."""
+    voci = del_genere(film, codice)
+    dado = random.Random('%s %s' % (codice, time.strftime('%Y%m%d')))
+    qui = [v for v in voci if dentro_kodi(v[0])]
+    altrove = [v for v in voci if not dentro_kodi(v[0])][:60]
+    recenti, resto = qui[:len(qui) // 2], qui[len(qui) // 2:]
+    scelti = dado.sample(recenti, min(len(recenti), quanti * 2 // 3))
+    scelti += dado.sample(resto, min(len(resto), quanti - len(scelti)))
+    dado.shuffle(scelti)
+    return scelti + dado.sample(altrove, min(len(altrove), max(0, quanti - len(scelti)), 14))
+
+
+def file_casa(film, massimo=22):
+    """Le file della prima pagina: [(titolo, film da mostrare, chiave della pagina intera, quanti sono in tutto)]."""
+    file = [('Appena arrivati', novita(film, 40), 'novita', 0)]
+    visti_qui = ultimi_visti(film)
+    if visti_qui:
+        file.append(('Visti di recente', visti_qui[:20], 'visti', len(visti_qui)))
+    scelti = i_preferiti()
+    if scelti:
+        file.append(('I miei preferiti', scelti[:20], 'preferiti', len(scelti)))
+    gruppi = raccolte(film)
+    for posto, (nome, voci) in enumerate(gruppi):
+        if re.search(r'pi. visti', nome, re.I):
+            file.append(('I più visti su RaiPlay', voci, 'raccolta:%d' % posto, len(voci)))
+            break
+    la7, mds = della_fonte(film, 'la7'), della_fonte(film, 'mds')
+    if la7:
+        file.append(('Cinema su LA7', la7[:30], 'fonte:la7', len(la7)))
+    quanti = lambda codice: len(del_genere(film, codice))
+    def genere(codice, nome=''):
+        voci = _assaggio(film, codice)
+        if len(voci) >= 5:
+            file.append((nome or generi.NOMI[codice], voci, 'genere:' + codice, quanti(codice)))
+    genere('commedia')
+    editoriali = [(posto, nome, voci) for posto, (nome, voci) in enumerate(gruppi) if not _NON_IN_CASA.search(nome)]
+    for posto, nome, voci in editoriali[:2]:
+        file.append((nome, voci, 'raccolta:%d' % posto, len(voci)))
+    genere('azione')
+    if mds:
+        file.append(('Gratis su Mediaset Infinity', [v for v in mds if 'documentario' not in (v[1].get('g') or ())][:30], 'fonte:mds', len(mds)))
+    genere('thriller')
+    genere('drammatico')
+    for posto, nome, voci in editoriali[2:4]:
+        file.append((nome, voci, 'raccolta:%d' % posto, len(voci)))
+    for codice in ('famiglia', 'romantico', 'western', 'horror', 'fantascienza', 'storico'):
+        genere(codice)
+    yt = [v for v in della_fonte(film, 'yt') if 'anime' not in (v[1].get('g') or ())]
+    if yt:
+        file.append(('Film completi su YouTube', yt[:30], 'fonte:yt', len(yt)))
+    genere('classici')
+    genere('documentario')
+    genere('muto')
+    return [f for f in file if f[1]][:massimo]
+
+
+def pagina(film, chiave):
+    """(titolo, film) della pagina intera richiesta."""
+    nome, _, valore = chiave.partition(':')
+    if nome == 'genere':
+        return generi.NOMI.get(valore, 'Tutti i film'), del_genere(film, valore)
+    if nome == 'fonte':
+        return FONTI.get(valore, 'Fonte'), della_fonte(film, valore)
+    if nome == 'raccolta':
+        gruppi = raccolte(film)
+        return gruppi[int(valore)] if valore.isdigit() and int(valore) < len(gruppi) else ('Raccolta', [])
+    if nome == 'preferiti':
+        return 'I miei preferiti', i_preferiti()
+    if nome == 'visti':
+        return 'Visti di recente', ultimi_visti(film)
+    if nome == 'cerca':
+        return 'Ricerca: ' + valore, cerca(film, valore)
+    if nome == 'novita':
+        return 'Appena arrivati', novita(film)
+    return 'Tutti i film', del_genere(film)
+
+
+def simili(film, ident, scheda, quanti=16):
+    """Film dello stesso genere e, se si può, degli stessi anni o con gli stessi interpreti."""
+    suoi, anno = set(scheda.get('g') or ()) - {'classici', 'natale'}, scheda.get('a') or 0
+    facce = set(x.strip().lower() for x in ('%s,%s' % (scheda.get('c') or '', scheda.get('r') or '')).split(',') if len(x.strip()) > 5)
+    voti = []
+    for i, s in film.items():
+        if i == ident or i in (scheda.get('alt') or ()) or 'anime' in (s.get('g') or ()) != ('anime' in suoi):
+            continue
+        comuni = len(suoi & set(s.get('g') or ()))
+        volti = len(facce & set(x.strip().lower() for x in ('%s,%s' % (s.get('c') or '', s.get('r') or '')).split(','))) if facce else 0
+        if not comuni and not volti:
+            continue
+        vicini = 1.5 if anno and s.get('a') and abs(s['a'] - anno) <= 8 else 0
+        voti.append((volti * 4 + comuni + vicini + (1.2 if dentro_kodi(i) else 0) + random.random(), i, s))
+    voti.sort(key=lambda v: -v[0])
+    return senza_doppioni([(i, s) for _, i, s in voti[:quanti * 2]])[:quanti]
+
+
+# --- anni e lettere -------------------------------------------------------
+
+def periodo(scheda):
+    """Il decennio del film come testo: «1980», «prima» del 1950, oppure «senza» anno."""
+    anno = scheda.get('a') or 0
+    return 'senza' if not anno else 'prima' if anno < 1950 else str(anno // 10 * 10)
+
+
+def nome_periodo(codice):
+    return {'senza': 'Senza anno', 'prima': 'Prima del 1950'}.get(codice) or ('Dal %s' % codice if int(codice) >= time.localtime().tm_year // 10 * 10 else 'Anni %s' % (codice if codice > '1990' else codice[2:]))
+
+
+def periodi(voci):
+    """[(periodo, quanti film)], dal più recente; in fondo quelli senza anno."""
+    conto = {}
+    for _, s in voci:
+        conto[periodo(s)] = conto.get(periodo(s), 0) + 1
+    ordine = {'prima': -1, 'senza': -2}
+    return sorted(conto.items(), key=lambda v: -ordine.get(v[0], int(v[0]) if v[0].isdigit() else 0))
+
+
+# --- ricerca --------------------------------------------------------------
+
+_ANNI = re.compile(r"\banni\s*['’]?\s*(?:19|20)?([0-9])0\b|\b(19|20)([0-9])0\s*[-/]\s*(?:19|20)?[0-9]9\b", re.I)
+
+
+def _richiesta(testo):
+    """Da «western anni 60 leone» alle parole [western, leone] e al decennio 1960."""
+    decennio = 0
+    m = _ANNI.search(testo)
+    if m:
+        cifra = int(m.group(1) or m.group(3))
+        secolo = m.group(2) or re.search(r'anni\s*[\'’]?\s*(19|20)\d0', testo, re.I)
+        secolo = secolo if isinstance(secolo, str) else secolo.group(1) if secolo else ('20' if cifra <= 2 else '19')
+        decennio = int('%s%d0' % (secolo, cifra))
+        testo = testo[:m.start()] + ' ' + testo[m.end():]
+    parole = titoli.senza_accenti(testo).split()
+    return [p for p in parole if p not in ('film', 'di', 'con', 'del', 'della', 'e', 'un', 'una')] or parole, decennio
+
+
+def cerca(film, testo):
+    """Titolo, interpreti, regista, trama, genere e anni: tutte le parole devono esserci."""
+    parole, decennio = _richiesta(testo)
+    if not parole and not decennio:
+        return []
+    intero, trovati = titoli.senza_accenti(testo), []
+    tipi = dict((p, set(generi.da_testo(p))) for p in parole)
+    for ident, s in film.items():
+        if decennio and not decennio <= (s.get('a') or 0) <= decennio + 9:
+            continue
+        titolo, suoi = titoli.senza_accenti(s.get('t')), set(s.get('g') or ())
+        if all(p in titolo for p in parole):
+            voto = 0 if titolo == intero else 1 if titolo.startswith(intero) else 2
+        else:
+            persone = titoli.senza_accenti('%s %s %s' % (s.get('c') or '', s.get('r') or '', s.get('a') or ''))
+            if all(p in titolo or p in persone or tipi[p] & suoi for p in parole):
+                voto = 3
+            elif all(re.search(r'\b' + re.escape(p), '%s %s %s' % (titolo, persone, titoli.senza_accenti(s.get('tr')))) or tipi[p] & suoi
+                     for p in parole):
+                voto = 4
+            else:
+                continue
+        trovati.append((voto, not dentro_kodi(ident), -(s.get('w') or 0) // 10000, -(s.get('a') or 0), titolo, ident, s))
+    trovati.sort(key=lambda v: v[:6])
+    return senza_doppioni([(v[5], v[6]) for v in trovati])
+
+
+# --- scelte personali -----------------------------------------------------
+
+def _aggiorna(file, cambia):
+    dati = base.leggi(file, {})
+    cambia(dati)
+    base.salva(file, dati)
+
+
+def togli(ident, perche):
+    """perche: «mano» (scelta di chi guarda) oppure «finito» (il film non è più disponibile)."""
+    _aggiorna(TOLTI, lambda d: d.__setitem__(ident, {'quando': int(time.time()), 'perche': perche}))
+
+
+def riammetti():
+    """Con un elenco nuovo i film dati per finiti tornano: se la scansione li ha ritrovati, c'erano."""
+    tolti, creato = base.leggi(TOLTI, {}), _base().get('creato') or 0
+    tornati = [i for i, v in tolti.items() if (v or {}).get('perche') == 'finito' and v.get('quando', 0) < creato]
+    if tornati:
+        _aggiorna(TOLTI, lambda d: [d.pop(i, None) for i in tornati])
+
+
+def rimetti_tutti():
+    base.salva(TOLTI, {})
+
+
+def preferiti():
+    return {i: s for i, s in base.leggi(PREFERITI, {}).items() if tipo(i) in FONTI}
+
+
+def i_preferiti():
+    return sorted(preferiti().items(), key=lambda v: -v[1].get('quando', 0))
+
+
+def segna_preferito(ident, scheda):
+    _aggiorna(PREFERITI, lambda d: d.__setitem__(ident, dict(scheda, quando=int(time.time()))))
+
+
+def scorda_preferito(ident):
+    _aggiorna(PREFERITI, lambda d: d.pop(ident, None))
+
+
+def visti():
+    return {i: s for i, s in base.leggi(VISTI, {}).items() if tipo(i) in FONTI}
+
+
+def ultimi_visti(film):
+    return [(i, film.get(i) or s) for i, s in sorted(visti().items(), key=lambda v: -v[1].get('quando', 0))]
+
+
+def segna_visto(ident, scheda):
+    def cambia(d):
+        d[ident] = dict(scheda, quando=int(time.time()))
+        for vecchio in sorted(d, key=lambda i: -d[i].get('quando', 0))[VISTI_MASSIMI:]:
+            d.pop(vecchio)
+    _aggiorna(VISTI, cambia)
+
+
+def svuota_visti():
+    base.salva(VISTI, {})
