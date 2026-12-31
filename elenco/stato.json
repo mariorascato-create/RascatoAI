@@ -1,18 +1,20 @@
 {
  "formato": 1,
- "creato": 1798759394,
- "film": 6153,
+ "creato": 1798760921,
+ "film": 6155,
  "conto": {
-  "rai": 665,
-  "yt": 4927,
+  "rai": 666,
+  "yt": 4928,
   "ia": 40,
   "la7": 41,
   "mds": 443,
   "arte": 37
  },
- "nuovi": 0,
- "titoli_nuovi": [],
+ "nuovi": 1,
+ "titoli_nuovi": [
+  "Ailo - Un'avventura tra i ghiacci"
+ ],
  "problemi": [],
- "byte": 1723385,
- "sha256": "c53847ce93cb0afee69ac0f390d74f37d2273b70ad8b149e2365b09154f1be63"
+ "byte": 1724344,
+ "sha256": "06228d7d8eca2693bd28b4bf2688b360c980a0d4c97dae87d42b547e31cfd249"
 }
