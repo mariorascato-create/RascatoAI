@@ -1,0 +1,418 @@
+{
+"ia:silent-dantes-inferno": {
+"t": "L'Inferno",
+"a": 1911,
+"g": [
+"fantascienza",
+"muto"
+],
+"tr": "Il primo lungometraggio italiano: il viaggio di Dante e Virgilio tra i gironi infernali.",
+"img": "https://archive.org/services/img/silent-dantes-inferno"
+},
+"ia:silent-antony-and-cleopatra": {
+"t": "Marcantonio e Cleopatra",
+"a": 1913,
+"g": [
+"muto",
+"storico"
+],
+"tr": "Kolossal italiano di Enrico Guazzoni sulla passione tra il condottiero romano e la regina d'Egitto.",
+"img": "https://archive.org/services/img/silent-antony-and-cleopatra"
+},
+"ia:Nosferatu_most_complete_version_93_mins.": {
+"t": "Nosferatu il vampiro",
+"a": 1922,
+"g": [
+"horror",
+"muto"
+],
+"tr": "Il capolavoro di Murnau: un agente immobiliare raggiunge il castello del conte Orlok e porta l'orrore nella sua città.",
+"img": "https://archive.org/services/img/Nosferatu_most_complete_version_93_mins."
+},
+"ia:DasKabinettdesDoktorCaligariTheCabinetofDrCaligari": {
+"t": "Il gabinetto del dottor Caligari",
+"a": 1920,
+"g": [
+"horror",
+"muto",
+"thriller"
+],
+"tr": "Un imbonitore da fiera e il suo sonnambulo sono al centro di una serie di delitti. Il manifesto dell'espressionismo tedesco.",
+"img": "https://archive.org/services/img/DasKabinettdesDoktorCaligariTheCabinetofDrCaligari"
+},
+"ia:BattleshipPotemkin": {
+"t": "La corazzata Potëmkin",
+"a": 1925,
+"g": [
+"drammatico",
+"muto",
+"storico"
+],
+"tr": "La rivolta dei marinai della Potëmkin e la strage sulla scalinata di Odessa, di Sergej Ejzenštejn.",
+"img": "https://archive.org/services/img/BattleshipPotemkin"
+},
+"ia:ChelovekskinoapparatomManWithAMovieCamera": {
+"t": "L'uomo con la macchina da presa",
+"a": 1929,
+"g": [
+"documentario",
+"muto"
+],
+"tr": "Una giornata nelle città sovietiche raccontata con le invenzioni visive di Dziga Vertov.",
+"img": "https://archive.org/services/img/ChelovekskinoapparatomManWithAMovieCamera"
+},
+"ia:The_General_Buster_Keaton": {
+"t": "Come vinsi la guerra",
+"a": 1926,
+"g": [
+"azione",
+"commedia",
+"muto"
+],
+"tr": "Buster Keaton insegue la sua locomotiva rubata attraverso le linee nemiche della guerra di secessione.",
+"img": "https://archive.org/services/img/The_General_Buster_Keaton"
+},
+"ia:SteamboatBillJr": {
+"t": "Io... e il ciclone",
+"a": 1928,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Il figlio imbranato di un comandante di battello affronta un rivale e un uragano. Con Buster Keaton.",
+"img": "https://archive.org/services/img/SteamboatBillJr"
+},
+"ia:college": {
+"t": "College",
+"a": 1927,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Per amore, un secchione si butta in tutti gli sport possibili. Con Buster Keaton.",
+"img": "https://archive.org/services/img/college"
+},
+"ia:Silent_ThreeAges_1923": {
+"t": "Senti, amore mio",
+"a": 1923,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "La conquista della donna amata nella preistoria, nell'antica Roma e negli anni Venti. Con Buster Keaton.",
+"img": "https://archive.org/services/img/Silent_ThreeAges_1923"
+},
+"ia:OneWeek": {
+"t": "Una settimana",
+"a": 1920,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Due sposini montano una casa prefabbricata con i pezzi numerati male. Con Buster Keaton.",
+"img": "https://archive.org/services/img/OneWeek"
+},
+"ia:Cops1922": {
+"t": "Poliziotti",
+"a": 1922,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Un giovane innocente si ritrova inseguito da tutta la polizia della città. Con Buster Keaton.",
+"img": "https://archive.org/services/img/Cops1922"
+},
+"ia:TheGoat": {
+"t": "Il capro espiatorio",
+"a": 1921,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Scambiato per un criminale, Buster Keaton scappa per tutta la città.",
+"img": "https://archive.org/services/img/TheGoat"
+},
+"ia:TheElectricHouse": {
+"t": "La casa elettrica",
+"a": 1922,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Una casa piena di automatismi si ribella ai suoi abitanti. Con Buster Keaton.",
+"img": "https://archive.org/services/img/TheElectricHouse"
+},
+"ia:Neighbors": {
+"t": "I vicini",
+"a": 1920,
+"g": [
+"commedia",
+"muto",
+"romantico"
+],
+"tr": "Due innamorati divisi da uno steccato e da due famiglie che si detestano. Con Buster Keaton.",
+"img": "https://archive.org/services/img/Neighbors"
+},
+"ia:BusterKeatonthescarecrow": {
+"t": "Lo spaventapasseri",
+"a": 1920,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Due amici, una casa piena di trovate e una sola ragazza. Con Buster Keaton.",
+"img": "https://archive.org/services/img/BusterKeatonthescarecrow"
+},
+"ia:ThePlayHouse1921": {
+"t": "Il teatro",
+"a": 1921,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Buster Keaton interpreta da solo un intero teatro: orchestra, attori e pubblico.",
+"img": "https://archive.org/services/img/ThePlayHouse1921"
+},
+"ia:CC_1917_06_17_TheImmigrant": {
+"t": "L'emigrante",
+"a": 1917,
+"g": [
+"commedia",
+"drammatico",
+"muto"
+],
+"tr": "Charlie Chaplin sbarca in America senza un soldo e incontra una ragazza sfortunata come lui.",
+"img": "https://archive.org/services/img/CC_1917_06_17_TheImmigrant"
+},
+"ia:CC_1917_10_22_TheAdventurer": {
+"t": "L'evaso",
+"a": 1917,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Charlie Chaplin, evaso, finisce ospite d'onore in una villa di ricchi.",
+"img": "https://archive.org/services/img/CC_1917_10_22_TheAdventurer"
+},
+"ia:CC_1916_12_04_TheRink": {
+"t": "Pattinaggio",
+"a": 1916,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Cameriere maldestro, ma re della pista di pattinaggio. Con Charlie Chaplin.",
+"img": "https://archive.org/services/img/CC_1916_12_04_TheRink"
+},
+"ia:CC_1916_10_02_ThePawnshop": {
+"t": "L'agenzia di pegni",
+"a": 1916,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Charlie Chaplin commesso in un banco dei pegni, tra orologi smontati e un ladro.",
+"img": "https://archive.org/services/img/CC_1916_10_02_ThePawnshop"
+},
+"ia:CC_1916_05_15_TheFloorwalker": {
+"t": "Il caporeparto",
+"a": 1916,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Inseguimenti su e giù per la scala mobile di un grande magazzino. Con Charlie Chaplin.",
+"img": "https://archive.org/services/img/CC_1916_05_15_TheFloorwalker"
+},
+"ia:CC_1916_06_12_TheFireman": {
+"t": "Il pompiere",
+"a": 1916,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Charlie Chaplin è il pompiere meno affidabile della caserma.",
+"img": "https://archive.org/services/img/CC_1916_06_12_TheFireman"
+},
+"ia:CC_1916_08_07_One_A_M": {
+"t": "L'una di notte",
+"a": 1916,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Charlie Chaplin rientra a casa brillo e ogni mobile diventa un nemico.",
+"img": "https://archive.org/services/img/CC_1916_08_07_One_A_M"
+},
+"ia:ANightintheShow": {
+"t": "Una serata a teatro",
+"a": 1915,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Charlie Chaplin in due ruoli rovina uno spettacolo di varietà.",
+"img": "https://archive.org/services/img/ANightintheShow"
+},
+"ia:CC_1914_11_14_TilliesPuncturedRomance": {
+"t": "Il romanzo di Tillie",
+"a": 1914,
+"g": [
+"commedia",
+"muto"
+],
+"tr": "Un truffatore di città corteggia una ricca ereditiera di campagna. Con Marie Dressler e Charlie Chaplin.",
+"img": "https://archive.org/services/img/CC_1914_11_14_TilliesPuncturedRomance"
+},
+"ia:ThePhantomoftheOpera": {
+"t": "Il fantasma dell'Opera",
+"a": 1925,
+"g": [
+"horror",
+"muto",
+"romantico"
+],
+"tr": "Nei sotterranei dell'Opéra di Parigi vive un uomo mascherato innamorato di una cantante. Con Lon Chaney.",
+"img": "https://archive.org/services/img/ThePhantomoftheOpera"
+},
+"ia:The_Hunchback_of_Notre_Dame": {
+"t": "Nostra Signora di Parigi",
+"a": 1923,
+"g": [
+"drammatico",
+"muto",
+"storico"
+],
+"tr": "Il campanaro deforme della cattedrale protegge la zingara Esmeralda. Con Lon Chaney.",
+"img": "https://archive.org/services/img/The_Hunchback_of_Notre_Dame"
+},
+"ia:DrJekyllandMrHyde": {
+"t": "Il dottor Jekyll e Mr. Hyde",
+"a": 1920,
+"g": [
+"horror",
+"muto"
+],
+"tr": "Un medico stimato libera il lato oscuro di sé stesso. Con John Barrymore.",
+"img": "https://archive.org/services/img/DrJekyllandMrHyde"
+},
+"ia:markofzorro-1920": {
+"t": "Il segno di Zorro",
+"a": 1920,
+"g": [
+"azione",
+"muto"
+],
+"tr": "Di giorno nobile annoiato, di notte giustiziere mascherato. Con Douglas Fairbanks.",
+"img": "https://archive.org/services/img/markofzorro-1920"
+},
+"ia:The_Three_Musketeers": {
+"t": "I tre moschettieri",
+"a": 1921,
+"g": [
+"azione",
+"muto",
+"storico"
+],
+"tr": "D'Artagnan e i moschettieri del re contro gli intrighi di Richelieu. Con Douglas Fairbanks.",
+"img": "https://archive.org/services/img/The_Three_Musketeers"
+},
+"ia:FairbanksRobinHood1922": {
+"t": "Robin Hood",
+"a": 1922,
+"g": [
+"azione",
+"muto",
+"storico"
+],
+"tr": "Il conte di Huntingdon diventa il fuorilegge della foresta di Sherwood. Con Douglas Fairbanks.",
+"img": "https://archive.org/services/img/FairbanksRobinHood1922"
+},
+"ia:ThiefOfBagdad1924": {
+"t": "Il ladro di Bagdad",
+"a": 1924,
+"g": [
+"azione",
+"fantascienza",
+"muto"
+],
+"tr": "Un ladro affronta mostri e magie per conquistare la figlia del califfo. Con Douglas Fairbanks.",
+"img": "https://archive.org/services/img/ThiefOfBagdad1924"
+},
+"ia:20000LeaguesUndertheSea": {
+"t": "20.000 leghe sotto i mari",
+"a": 1916,
+"g": [
+"azione",
+"fantascienza",
+"muto"
+],
+"tr": "Dal romanzo di Jules Verne, con le prime riprese subacquee della storia del cinema.",
+"img": "https://archive.org/services/img/20000LeaguesUndertheSea"
+},
+"ia:TarzanoftheApes1918AndyDivx": {
+"t": "Tarzan delle scimmie",
+"a": 1918,
+"g": [
+"azione",
+"muto"
+],
+"tr": "Il primo Tarzan del cinema, dal romanzo di Edgar Rice Burroughs.",
+"img": "https://archive.org/services/img/TarzanoftheApes1918AndyDivx"
+},
+"ia:last_of_the_mohicans_1920": {
+"t": "L'ultimo dei Mohicani",
+"a": 1920,
+"g": [
+"azione",
+"muto",
+"storico"
+],
+"tr": "Due sorelle, un guerriero mohicano e la guerra tra inglesi e francesi in America.",
+"img": "https://archive.org/services/img/last_of_the_mohicans_1920"
+},
+"ia:The_Four_Horsemen_of_the_Apocalypse": {
+"t": "I quattro cavalieri dell'Apocalisse",
+"a": 1921,
+"g": [
+"drammatico",
+"muto",
+"storico"
+],
+"tr": "Una famiglia argentina divisa dalla Prima guerra mondiale. Con Rodolfo Valentino.",
+"img": "https://archive.org/services/img/The_Four_Horsemen_of_the_Apocalypse"
+},
+"ia:Intolerance": {
+"t": "Intolerance",
+"a": 1916,
+"g": [
+"drammatico",
+"muto",
+"storico"
+],
+"tr": "Quattro epoche, da Babilonia al Novecento, unite dal tema dell'intolleranza. Di D. W. Griffith.",
+"img": "https://archive.org/services/img/Intolerance"
+},
+"ia:LadyWindermeresFan": {
+"t": "Il ventaglio di Lady Windermere",
+"a": 1925,
+"g": [
+"commedia",
+"drammatico",
+"muto"
+],
+"tr": "Sospetti e buone maniere nell'alta società londinese, da Oscar Wilde. Di Ernst Lubitsch.",
+"img": "https://archive.org/services/img/LadyWindermeresFan"
+},
+"ia:AliceInWonderland1915_503": {
+"t": "Alice nel paese delle meraviglie",
+"a": 1915,
+"g": [
+"famiglia",
+"fantascienza",
+"muto"
+],
+"tr": "Una delle prime versioni per lo schermo del classico di Lewis Carroll.",
+"img": "https://archive.org/services/img/AliceInWonderland1915_503"
+}
+}

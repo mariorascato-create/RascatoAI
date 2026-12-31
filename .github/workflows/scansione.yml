@@ -1,26 +1,39 @@
-name: Scansione dei film
+name: Scansione notturna dei film
+# Ogni notte legge le fonti, prepara l'elenco dei film e lo pubblica nella cartella «elenco» del sito.
 on:
+  schedule:
+    - cron: '23 2 * * *'
   workflow_dispatch:
     inputs:
       cosa:
         description: Che cosa eseguire
-        default: prova_fonti
+        default: scansiona
 permissions:
   contents: write
+concurrency:
+  group: scansione
 jobs:
   scansione:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pagine
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install --quiet yt-dlp
-      - run: python scansione/prova_fonti.py
-      - name: Dati di prova in un ramo temporaneo
-        if: ${{ inputs.cosa == 'prova_fonti' }}
+      - run: pip install --quiet --upgrade yt-dlp
+      - name: Scansione
+        run: python scansione/scansiona.py pagine/elenco
+      - name: Pubblica l'elenco
+        working-directory: pagine
         run: |
-          cd dati && git init -q && git checkout -q -b dati-prova && git add -A
-          git -c user.name=scansione -c user.email=scansione@users.noreply.github.com commit -q -m "Dati di prova, da cancellare"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" dati-prova
+          git add elenco
+          if git diff --cached --quiet; then echo "Nessuna novità"; exit 0; fi
+          quanti=$(python -c "import json;s=json.load(open('elenco/stato.json'));print('%d film, %d nuovi' % (s['film'], s['nuovi']))")
+          git -c user.name="Scansione film" -c user.email="scansione@users.noreply.github.com" commit -q -m "Elenco dei film: $quanti"
+          for giro in 1 2 3; do git push -q origin HEAD:gh-pages && exit 0; git pull -q --rebase origin gh-pages; done
+          exit 1
