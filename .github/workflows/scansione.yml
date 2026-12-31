@@ -4,10 +4,6 @@ on:
   schedule:
     - cron: '23 2 * * *'
   workflow_dispatch:
-    inputs:
-      cosa:
-        description: Che cosa eseguire
-        default: scansiona
 permissions:
   contents: write
 concurrency:
@@ -31,9 +27,15 @@ jobs:
       - name: Pubblica l'elenco
         working-directory: pagine
         run: |
+          git config user.name "Scansione film"
+          git config user.email "scansione@users.noreply.github.com"
           git add elenco
           if git diff --cached --quiet; then echo "Nessuna novità"; exit 0; fi
           quanti=$(python -c "import json;s=json.load(open('elenco/stato.json'));print('%d film, %d nuovi' % (s['film'], s['nuovi']))")
-          git -c user.name="Scansione film" -c user.email="scansione@users.noreply.github.com" commit -q -m "Elenco dei film: $quanti"
-          for giro in 1 2 3; do git push -q origin HEAD:gh-pages && exit 0; git pull -q --rebase origin gh-pages; done
+          git commit -q -m "Elenco dei film: $quanti"
+          # Se nel frattempo qualcuno ha pubblicato altro, ci si mette in coda e si riprova.
+          for giro in 1 2 3 4; do
+            git push -q origin HEAD:gh-pages && exit 0
+            git pull -q --rebase -X theirs origin gh-pages || { git rebase --abort || true; sleep 5; }
+          done
           exit 1
