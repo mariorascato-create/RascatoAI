@@ -1,18 +1,31 @@
 {
  "formato": 1,
- "creato": 1798757708,
- "film": 6761,
+ "creato": 1798758791,
+ "film": 6271,
  "conto": {
-  "rai": 674,
-  "yt": 5507,
+  "rai": 665,
+  "yt": 5045,
   "ia": 40,
   "la7": 41,
-  "mds": 462,
+  "mds": 443,
   "arte": 37
  },
- "nuovi": 0,
- "titoli_nuovi": [],
+ "nuovi": 152,
+ "titoli_nuovi": [
+  "Ancora auguri per la tua morte",
+  "Death Games",
+  "Intrigo a Barcellona",
+  "Nicole Kidman e Jason Bateman in… La Famiglia Fang",
+  "Jessica Chastain e il suo punto di vista sull’amore",
+  "Perdere la memoria e non essere aiutati",
+  "Jason Bateman the Gift – Regali da uno Sconosciuto",
+  "Wunderland: L’Ultima Offensiva",
+  "Non C’è Campo",
+  "Marvel Stories - Renaissance",
+  "Code Red",
+  "Tra Intrighi e Tradimenti, a Washington Nessuno È Innocente"
+ ],
  "problemi": [],
- "byte": 1791898,
- "sha256": "d165c6d06ec40fe15541521ead01127887cffbe5c19ec0cd8f6db8623654a3fe"
+ "byte": 1736547,
+ "sha256": "6e1865076a55cd5e177563bc899cf0d5ad738dcb1dd8dd80603c08bbdf8169f4"
 }
