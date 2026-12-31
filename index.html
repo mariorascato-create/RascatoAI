@@ -4,71 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rascato TV &amp; Cinema</title>
-<meta name="description" content="Film completi in italiano, gratis, dentro Kodi. Per telefono Android, Fire Stick e PC.">
+<meta name="description" content="Film completi in italiano, gratis, in Kodi. Per Fire Stick, telefono Android e PC.">
+<meta name="theme-color" content="#050b12">
 <link rel="icon" href="icona.png">
 <style>
-@font-face{font-family:Insegna;src:url(anton.woff2) format("woff2");font-display:swap}
-:root{--velluto:#5e1f3d;--notte:#3a1026;--lampada:#ffc83d;--pannello:#fdfcff;--rosa:#f5edf1;--testo:#2a0d1c;--tenue:#6d4a5a}
+@font-face{font-family:Titoli;src:url(montserrat.woff2) format("woff2");font-weight:800;font-display:swap}
+:root{--notte:#050b12;--petrolio:#0b202d;--lamina:#143646;--ciano:#35d9e6;--ambra:#f6a21a;--testo:#f3f7fa;--tenue:#a9bbc6}
 *{box-sizing:border-box}
-body{margin:0;background:var(--rosa);color:var(--testo);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.largo{max-width:46rem;margin:0 auto;padding:0 1.25rem}
-.facciata{background:var(--velluto);color:#fff;padding:2.25rem 0 2.75rem}
-h1{font:400 clamp(2.5rem,11vw,4.75rem)/1.02 Insegna,Impact,sans-serif;margin:0}
-.facciata p{margin:.75rem 0 0;max-width:34rem}
-.insegna{margin:1.75rem 0 0;padding:.5rem;background:var(--lampada);border-radius:4px}
-.insegna div{background-color:var(--pannello);background-image:repeating-linear-gradient(transparent 0,transparent calc(1.32em - 2px),#d9d2d8 calc(1.32em - 2px),#d9d2d8 1.32em);
- color:#1c0a14;font:400 clamp(1.45rem,7.4vw,2.9rem)/1.32 Insegna,Impact,sans-serif;letter-spacing:.035em;padding:0 .4em}
-.insegna span{display:block;white-space:nowrap}
-.nota{color:#f0dbe5;font-size:1rem}
-.azioni{display:flex;flex-wrap:wrap;align-items:center;gap:.75rem 1.25rem;margin-top:1.75rem}
-.bottone{display:inline-block;background:#fff;color:var(--notte);font-weight:700;text-decoration:none;padding:.85rem 1.4rem;border-radius:4px}
-.bottone:hover{background:var(--lampada)}
-a:focus-visible,summary:focus-visible{outline:3px solid var(--lampada);outline-offset:3px}
-main.largo{padding-top:2.25rem;padding-bottom:3rem}
-h2{font-size:1.5rem;line-height:1.25;margin:2.5rem 0 .75rem}
-main h2:first-child{margin-top:0}
-h3{font-size:1.0625rem;margin:1.5rem 0 .25rem}
-details{border-top:2px solid var(--velluto)}
-details:last-of-type{border-bottom:2px solid var(--velluto)}
-summary{cursor:pointer;font-size:1.25rem;font-weight:700;padding:.9rem 0;list-style:none;display:flex;justify-content:space-between;gap:1rem}
+html{color-scheme:dark}
+body{margin:0;background:var(--notte);color:var(--testo);font:1.0625rem/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.largo{max-width:47rem;margin:0 auto;padding:0 1.25rem}
+header{background:radial-gradient(60rem 30rem at 0 100%,#0d4352 0,transparent 70%),radial-gradient(40rem 22rem at 100% 0,#3a2508 0,transparent 70%),var(--notte);padding:2.25rem 0 2.5rem}
+.testa{display:flex;align-items:center;gap:1.25rem}
+.testa img{width:5.5rem;height:5.5rem;border-radius:1.1rem;flex:none}
+h1{font:800 clamp(1.75rem,7.6vw,3rem)/1.05 Titoli,system-ui,sans-serif;letter-spacing:-.01em;margin:0}
+h1 span{color:var(--ciano);display:block}
+header p{margin:1.25rem 0 0;max-width:36rem}
+.conto{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.25rem 0 0;padding:0;list-style:none}
+.conto li{border:1px solid #2a5263;background:rgba(5,11,18,.55);border-radius:2rem;padding:.35rem 1rem;color:var(--tenue)}
+.conto b{color:var(--testo);font-variant-numeric:tabular-nums}
+.bottone{display:inline-block;background:var(--ambra);color:#1a1002;font-weight:700;text-decoration:none;padding:.85rem 1.5rem;border-radius:.7rem;margin-top:1.5rem}
+.bottone:hover{background:#ffb53d}
+.peso{color:var(--tenue);margin-left:.9rem;white-space:nowrap}
+.schermo{display:block;width:100%;height:auto;border-radius:.9rem;border:1px solid #1d4252;margin:0 0 2.25rem}
+main{padding-top:2.25rem;padding-bottom:3rem}
+h2{font:800 1.45rem/1.25 Titoli,system-ui,sans-serif;margin:2.5rem 0 .75rem}
+h3{font-size:1.0625rem;color:var(--ciano);margin:1.5rem 0 .25rem}
+.indirizzo{background:var(--petrolio);border:1px solid #1d4252;border-left:4px solid var(--ciano);border-radius:.6rem;padding:.9rem 1.1rem;font:600 clamp(1rem,4.4vw,1.35rem)/1.4 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere;margin:.75rem 0 .5rem}
+details{background:var(--petrolio);border:1px solid #1d4252;border-radius:.8rem;margin:.75rem 0;padding:0 1.15rem}
+summary{cursor:pointer;font-size:1.15rem;font-weight:700;padding:.95rem 0;list-style:none;display:flex;justify-content:space-between;gap:1rem}
 summary::-webkit-details-marker{display:none}
-summary::after{content:"Apri";font-size:1rem;font-weight:400;color:var(--velluto);text-decoration:underline;text-underline-offset:.2em}
+summary::after{content:"Apri";font-size:1rem;font-weight:400;color:var(--ciano)}
 details[open] summary::after{content:"Chiudi"}
-details>div{padding:0 0 1.5rem}
+details>div{padding:0 0 1.25rem}
 details>div>:first-child{margin-top:0}
 ol{margin:.25rem 0 0;padding-left:1.5rem}
 li{margin:.45rem 0;padding-left:.25rem}
-li::marker{font-weight:700;color:var(--velluto)}
-.avviso{border-left:4px solid var(--lampada);padding:.1rem 0 .1rem 1rem;margin:1rem 0}
-a{color:#7c2850}
-ul{list-style:none;padding:0;margin:.25rem 0}
-ul li{padding:0}
-footer{color:var(--tenue);font-size:1rem;margin-top:2.5rem}
+li::marker{font-weight:700;color:var(--ambra)}
+.avviso{border-left:4px solid var(--ambra);padding:.1rem 0 .1rem 1rem;margin:1rem 0}
+a{color:var(--ciano)}
+a:focus-visible,summary:focus-visible{outline:3px solid var(--ambra);outline-offset:3px;border-radius:.3rem}
+.semplice{list-style:none;padding:0;margin:.25rem 0}
+.semplice li{padding:0}
+.tenue,footer{color:var(--tenue)}
+footer{margin-top:2.5rem;border-top:1px solid #1d4252;padding-top:1.25rem}
 </style>
 </head>
 <body>
-<header class="facciata"><div class="largo">
-<h1>Rascato TV &amp; Cinema</h1>
-<p>TV in diretta, film gratuiti, cinema italiano e internazionale, ultime uscite e piattaforme autorizzate. Un solo addon per Kodi 19+, Fire TV Stick e PC.</p>
-<div class="insegna"><div><span>https://</span><span>mariorascato-create</span><span>.github.io/RascatoAI/</span></div></div>
-<p class="nota">È l'indirizzo da scrivere in Kodi sulla TV, tutto attaccato. Le maiuscole contano: R, A e I di RascatoAI.</p>
-<div class="azioni"><a class="bottone" href="Kodi-Cinema-Italia.zip" download>Scarica lo zip</a><span>Versione 3.2.10, 928 KB</span></div>
-<div class="azioni"><a class="bottone" href="Rascato-Catalogo-TV-1.0.apk" download>Scarica Catalogo TV per Android</a><span>APK 1.0 · Android 6 o successivo</span></div>
+<header><div class="largo">
+<div class="testa"><img src="icona.png" alt="" width="88" height="88"><h1>Rascato <span>TV &amp; Cinema</span></h1></div>
+<p>Film completi, gratuiti e in italiano offerti da chi ne ha i diritti, in un solo elenco dentro Kodi. Per Fire Stick, telefono Android e PC.</p>
+<ul class="conto"><li><b id="film">6.153</b> film in elenco</li><li>Elenco del <b id="quando">1 gennaio 2027</b></li></ul>
+<a class="bottone" href="Kodi-Cinema-Italia.zip" download>Scarica il programma</a><span class="peso">Versione 4.0.0, 2,6 MB</span>
 </div></header>
 <main class="largo">
+<img class="schermo" src="schermata.jpg" width="1600" height="900" alt="La pagina dei generi: tessere colorate per Azione, Commedia, Drammatico, Fantascienza e gli altri, ognuna con il numero dei film.">
+<h2>Hai già il programma?</h2>
+<p>Dalla versione 2.1.0 in poi si aggiorna da solo mentre Kodi è aperto. Per farlo subito apri il programma, poi <b>Impostazioni</b> e <b>Aggiorna il programma</b>. Preferiti e film visti restano.</p>
 <h2>Come si installa</h2>
+<p>Sulla TV serve questo indirizzo, tutto attaccato. Le maiuscole contano: R, A e I di RascatoAI.</p>
+<div class="indirizzo">https://mariorascato-create.github.io/RascatoAI/</div>
 <details open>
-<summary>Telefono Android</summary>
-<div>
-<ol>
-<li>Tocca «Scarica lo zip» qui sopra.</li>
-<li>Apri Kodi, tocca «Add-on» e poi la scatola in alto a sinistra.</li>
-<li>Tocca «Installa da file zip», apri la cartella Download e scegli il file. Se hai già una versione precedente, va sopra quella.</li>
-<li>Apri «Rascato TV &amp; Cinema» da «Add-on video». La prima volta tocca «Installa» e poi «Sì»: aggiunge a Kodi i componenti YouTube e LA7 Play.</li>
-</ol>
-</div>
-</details>
-<details>
 <summary>Fire Stick</summary>
 <div>
 <p class="avviso">Prima guarda in Impostazioni, La mia Fire TV, Informazioni. Se c'è scritto Vega OS, Kodi non si può installare. Se c'è scritto Fire OS, vai avanti.</p>
@@ -85,9 +81,20 @@ footer{color:var(--tenue);font-size:1rem;margin-top:2.5rem}
 <li>Se Kodi è in inglese, apri l'ingranaggio, «Interface», «Regional», «Language» e scegli Italian.</li>
 <li>Apri l'ingranaggio, poi «Sistema», «Add-on». Attiva «Sorgenti sconosciute» e rispondi «Sì».</li>
 <li>Torna all'ingranaggio, apri «Gestore file» e premi «Aggiungi sorgente».</li>
-<li>Premi «&lt;Nessuno&gt;», scrivi l'indirizzo dell'insegna qui sopra e premi OK. Il nome RascatoAI compare da solo: premi OK in basso.</li>
+<li>Premi «&lt;Nessuno&gt;», scrivi l'indirizzo qui sopra e premi OK. Il nome RascatoAI compare da solo: premi OK in basso.</li>
 <li>Torna alla prima pagina di Kodi: «Add-on», la scatola in alto a sinistra, «Installa da file zip», «RascatoAI», «Kodi-Cinema-Italia.zip».</li>
-<li>Aspetta la scritta «Add-on installato», poi apri il programma da «Add-on video». La prima volta scegli «Installa» e poi «Sì».</li>
+<li>Aspetta la scritta «Add-on installato», poi apri il programma da «Add-on video».</li>
+</ol>
+</div>
+</details>
+<details>
+<summary>Telefono Android</summary>
+<div>
+<ol>
+<li>Tocca «Scarica il programma» qui sopra.</li>
+<li>Apri Kodi, tocca «Add-on» e poi la scatola in alto a sinistra.</li>
+<li>Tocca «Installa da file zip», apri la cartella Download e scegli il file. Se hai già una versione precedente, va sopra quella.</li>
+<li>Apri «Rascato TV &amp; Cinema» da «Add-on video».</li>
 </ol>
 </div>
 </details>
@@ -95,25 +102,34 @@ footer{color:var(--tenue);font-size:1rem;margin-top:2.5rem}
 <summary>PC</summary>
 <div>
 <ol>
-<li>Installa Kodi da <a class="fuori" href="https://kodi.tv/download">kodi.tv/download</a>.</li>
-<li>Scarica lo zip da questa pagina.</li>
+<li>Installa Kodi da <a href="https://kodi.tv/download">kodi.tv/download</a>.</li>
+<li>Scarica il programma da questa pagina.</li>
 <li>In Kodi apri l'ingranaggio, poi «Sistema», «Add-on». Attiva «Sorgenti sconosciute» e rispondi «Sì».</li>
 <li>Vai in «Add-on», la scatola in alto a sinistra, «Installa da file zip», e scegli il file nella cartella Download.</li>
 </ol>
 </div>
 </details>
-<h2>Novità 3.2.10</h2><p>Per i controlli a Kodi chiuso, apri Impostazioni nel componente e scegli «Salva APK Catalogo TV». Apri il file dal gestore file Android, conferma l’installazione e attiva i controlli automatici. Poi in Kodi scegli «Collega Catalogo TV». Android decide quando effettuare le verifiche e può rinviarle in standby. La ricerca di nuovi titoli richiede Kodi aperto.</p><p>Il componente importa gli esiti recenti e aggiunge cinque indirizzi PeerTube alla ricerca. La disponibilità dipende dalle singole fonti.</p>
-<p>Dalla versione 2.1.0 il programma si aggiorna da solo mentre Kodi è aperto. Chi ha la 2.0.0 installa questa sopra, una volta sola: i preferiti restano.</p>
-<h2>I file</h2>
+<h2>Novità della 4.0.0</h2>
 <ul>
-<li><a href="Kodi-Cinema-Italia.zip">Kodi-Cinema-Italia.zip</a> versione 3.2.10, 928 KB</li>
-<li><a class="tutte" href="versioni/">Tutte le versioni</a></li>
+<li>Tutti i film si vedono subito in elenco: niente più pagine vuote</li>
+<li>L'elenco viene preparato ogni notte e arriva già pronto</li>
+<li>Nuova grafica cinema: sfondi, file di film e scheda completa</li>
+<li>In alto a destra il contatore dei film</li>
+<li>Tolti TV straniere, Alexa ed elenchi personali</li>
+<li>Preferiti e film visti restano al loro posto</li>
 </ul>
-<footer>Programma indipendente e gratuito, non legato alle emittenti e ai canali citati. Riproduce fonti autorizzate e mostra la disponibilità delle offerte ufficiali, anche a pagamento. Licenza MIT.</footer>
+<h2>I file</h2>
+<ul class="semplice">
+<li><a href="Kodi-Cinema-Italia.zip">Kodi-Cinema-Italia.zip</a> <span class="tenue">versione 4.0.0, 2,6 MB</span></li>
+<li><a href="versioni/">Versioni precedenti</a></li>
+</ul>
+<footer>Programma indipendente e gratuito, non legato alle emittenti e ai canali citati. Usa solo film messi a disposizione da chi ne ha i diritti. Licenza MIT.</footer>
 </main>
+<script>
+fetch('elenco/stato.json').then(function(r){return r.json()}).then(function(s){
+  document.getElementById('film').textContent=s.film.toLocaleString('it-IT',{useGrouping:'always'});
+  document.getElementById('quando').textContent=new Date(s.creato*1000).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
+}).catch(function(){});
+</script>
 </body>
 </html>
-
-
-
-

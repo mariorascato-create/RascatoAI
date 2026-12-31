@@ -1,11 +1,16 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "3.2.10",
-  "file": "Kodi-Cinema-Italia-3.2.10.zip",
-  "sha256": "cb353640193498c9c472da0c9a38c18570b294eae71497d757aa04cad8980494",
-  "byte": 949853,
+  "versione": "4.0.0",
+  "file": "versioni/Kodi-Cinema-Italia-4.0.0.zip",
+  "sha256": "3eca9228a6dd3c3005420b7fd622f6d91cf88e52e0139cc1a4c2c92bc97bbd32",
+  "byte": 2701900,
   "kodi": 19,
   "novita": [
-    "Controlli a Kodi chiuso su Android TV. In Impostazioni scegli Salva APK Catalogo TV, installa l’app e attiva i controlli. Poi scegli Collega Catalogo TV. Aggiunte cinque fonti PeerTube."
+    "Tutti i film si vedono subito in elenco: niente più pagine vuote",
+    "L'elenco viene preparato ogni notte e arriva già pronto",
+    "Nuova grafica cinema: sfondi, file di film e scheda completa",
+    "In alto a destra il contatore dei film",
+    "Tolti TV straniere, Alexa ed elenchi personali",
+    "Preferiti e film visti restano al loro posto"
   ]
 }
