@@ -1,10 +1,10 @@
 {
  "formato": 3,
- "creato": 1798838608,
- "film": 7677,
+ "creato": 1798839859,
+ "film": 7679,
  "conto": {
   "rai": 750,
-  "yt": 5746,
+  "yt": 5748,
   "rak": 933,
   "ia": 40,
   "la7": 42,
@@ -13,36 +13,37 @@
   "lib": 13,
   "wedo": 124
  },
- "nuovi": 1,
+ "nuovi": 2,
  "titoli_nuovi": [
-  "La natura sconvolge gli equilibri - Ashfall / Baekdusan"
+  "Ho una moglie pazza, pazza, pazza",
+  "Buona fortuna, Miss Wyckoff - Relazioni disperate"
  ],
  "problemi": [],
- "tv": 328,
+ "tv": 324,
  "mondo": 101,
  "piattaforme": {
   "netflix": {
-   "film": 2829,
-   "completo": false,
-   "creato": 1798839100,
-   "byte": 280614,
-   "sha256": "da92cd23cf71f4b9cb70176cbd7160a26c9477193b9cea05a3e12c0b6c48f163"
+   "film": 6469,
+   "completo": true,
+   "creato": 1798840394,
+   "byte": 1927400,
+   "sha256": "aac8fbcf99a5c4335394129cb46e4f8426e9cf5337f14760767a9ee9e2aa31bf"
   },
   "prime": {
-   "film": 240,
-   "completo": false,
-   "creato": 1798839100,
-   "byte": 21021,
-   "sha256": "614e79d04194eee00f557bc669a2fefdb884e8089a95e26f1f00632aa80304f8"
+   "film": 8000,
+   "completo": true,
+   "creato": 1798840394,
+   "byte": 3155977,
+   "sha256": "d7e3ab17b2b913c2c31760b4cb3050bee464be5cd39d52f33daf15c7a0f6ccd8"
   },
   "disney": {
-   "film": 1479,
-   "completo": false,
-   "creato": 1798839100,
-   "byte": 180783,
-   "sha256": "623fd60eb95b46c0461e2bb0f9af031d823b18dc968d3ac4ce439e4bc339c97a"
+   "film": 2430,
+   "completo": true,
+   "creato": 1798840394,
+   "byte": 861355,
+   "sha256": "e383c57fc4276ab53f1a5ef9fbc5076b74bcb017afd103e3a01ebab22127836c"
   }
  },
- "byte": 2994084,
- "sha256": "e7ddecddc77d6c488fb433ce79cab01cf6432449e175117197387695bd12a748"
+ "byte": 2994169,
+ "sha256": "783b13570f5e162cdd3edb09ce498a8e2e1b6756ddf5028c4883f7f881f3c2ee"
 }
