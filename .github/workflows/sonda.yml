@@ -1,5 +1,7 @@
 name: Sonda
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   sonda:
     runs-on: ubuntu-latest
@@ -7,8 +9,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q -U yt-dlp && python3 scansione/sonda.py
-      - uses: actions/upload-artifact@v4
-        with:
-          name: esce
-          path: esce
-          retention-days: 1
+      - run: |
+          git config user.name "Scansione film"; git config user.email "scansione@users.noreply.github.com"
+          git checkout -q --orphan prova-dati && git rm -rqf --cached . && git add -f esce && git commit -q -m "Dati di prova" && git push -q -f origin HEAD:prova-dati
