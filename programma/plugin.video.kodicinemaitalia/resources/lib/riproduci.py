@@ -269,7 +269,7 @@ def _solo_app(ident, scheda):
 
 
 _FONTI = {'rai': _da_raiplay, 'la7': _da_la7, 'mds': _da_mediaset, 'arte': _da_arte, 'ia': _da_archivio, 'yt': _da_youtube, 'pluto': _da_pluto, 'rak': _solo_app, 'wedo': _da_wedotv,
-          'lib': _da_libero, 'nfx': _solo_app, 'prv': _solo_app, 'dsn': _solo_app}
+          'lib': _da_libero, 'nfx': _solo_app, 'prv': _solo_app, 'dsn': _solo_app, 'ifp': _solo_app}
 
 
 def guarda_canale(maniglia, ident):

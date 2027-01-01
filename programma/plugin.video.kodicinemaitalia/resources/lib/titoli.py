@@ -12,8 +12,10 @@ _PAROLA = re.compile(r"[^\W\d_]+(?:['’][^\W\d_]+)*|\d+\w*", re.U)
 
 def senza_accenti(testo):
     """Forma semplice per cercare e confrontare: minuscole, senza accenti né segni."""
-    testo = unicodedata.normalize('NFKD', re.sub('[’‘´`–—]', ' ', str(testo or ''))).encode('ascii', 'ignore').decode('ascii').lower()
-    return ' '.join(re.sub(r'[^a-z0-9]+', ' ', testo).split())
+    testo = str(testo or '')
+    if not testo.isascii():
+        testo = unicodedata.normalize('NFKD', re.sub('[’‘´–—]', ' ', testo)).encode('ascii', 'ignore').decode('ascii')
+    return ' '.join(re.sub(r'[^a-z0-9]+', ' ', testo.lower()).split())
 
 
 def _maiuscolo(testo):

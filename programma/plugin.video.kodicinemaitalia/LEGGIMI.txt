@@ -19,10 +19,10 @@ Sulle tessere di Rai e Mediaset si legge che cosa va in onda in quel momento.
 Una TV locale può essere spenta o cambiare indirizzo: ogni notte la scansione prova quali rispondono.
 
 LE TUE PIATTAFORME
-Se hai un abbonamento a Netflix, Prime Video o Disney+ accendilo in Impostazioni, Opzioni, Piattaforme. Da quel momento i suoi film compaiono nella ricerca insieme agli altri, nella fila «Le tue piattaforme» della prima pagina e in «Generi e portali».
+Se hai un abbonamento a Netflix, Prime Video, Disney+ o Infinity+ accendilo in Impostazioni, Opzioni, Piattaforme. Da quel momento i suoi film compaiono nella ricerca insieme agli altri, nella fila «Le tue piattaforme» della prima pagina e in «Generi e portali».
 Premi un film e si apre la sua app, con il tuo account. Non tutte le app accettano di aprire il film giusto: se si ferma alla pagina iniziale, cerca lì il titolo.
-Quando l'abbonamento scade, spegni la piattaforma: i suoi film spariscono dappertutto. Lo stesso vale per Mediaset Infinity, che è gratuita.
-I dati di questi film vengono da Wikidata e, quando l'elenco è completo, da TMDB; la disponibilità in Italia è di JustWatch. Questo programma usa l'API di TMDB ma non è approvato né certificato da TMDB.
+Quando l'abbonamento scade, spegni la piattaforma: i suoi film spariscono dappertutto. Infinity+ è la parte in abbonamento di Mediaset Infinity e ha il suo pulsante: se la spegni, i film gratuiti di Mediaset restano.
+I dati di questi film vengono da Wikidata e, quando l'elenco è completo, da TMDB; la disponibilità in Italia è di JustWatch. Quelli di Infinity+ vengono da Mediaset. Questo programma usa l'API di TMDB ma non è approvato né certificato da TMDB.
 
 FILM STASERA IN TV
 La fila raccoglie i film della sera su Rai, Mediaset, TV8 e Cielo, presi dai loro palinsesti.

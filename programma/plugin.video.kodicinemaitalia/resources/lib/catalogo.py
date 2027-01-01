@@ -499,6 +499,14 @@ def _richiesta(testo):
     return [p for p in parole if p not in ('film', 'di', 'con', 'del', 'della', 'e', 'un', 'una')] or parole, decennio
 
 
+_ACCENTI = {'a': 'à', 'e': 'èé', 'i': 'ì', 'o': 'ò', 'u': 'ù'}
+
+
+def _forme(parola):
+    """La parola com'è e con l'accento in fondo: «citta» trova «città» senza riscrivere migliaia di trame a ogni ricerca."""
+    return [parola] + [parola[:-1] + x for x in _ACCENTI.get(parola[-1], '')]
+
+
 def cerca(film, testo):
     """Titolo, interpreti, regista, trama, genere e anni: tutte le parole devono esserci."""
     parole, decennio = _richiesta(testo)
@@ -506,6 +514,8 @@ def cerca(film, testo):
         return []
     intero, trovati = titoli.senza_accenti(testo), []
     tipi = dict((p, set(generi.da_testo(p))) for p in parole)
+    forme = dict((p, _forme(p)) for p in parole)
+    inizi = dict((p, re.compile(r'\b(?:%s)' % '|'.join(re.escape(x) for x in ff))) for p, ff in forme.items())
     for ident, s in _tutte(film):
         if decennio and not decennio <= (s.get('a') or 0) <= decennio + 9:
             continue
@@ -513,14 +523,14 @@ def cerca(film, testo):
         if all(p in titolo for p in parole):
             voto = 0 if titolo == intero else 1 if titolo.startswith(intero) else 2
         else:
-            persone = titoli.senza_accenti('%s %s %s' % (s.get('c') or '', s.get('r') or '', s.get('a') or ''))
+            persone = titoli.senza_accenti('%s %s %s' % (s.get('c') or '', s.get('r') or '', s.get('a') or '')) if s.get('c') or s.get('r') else str(s.get('a') or '')
             if all(p in titolo or p in persone or tipi[p] & suoi for p in parole):
                 voto = 3
-            elif all(re.search(r'\b' + re.escape(p), '%s %s %s' % (titolo, persone, titoli.senza_accenti(s.get('tr')))) or tipi[p] & suoi
-                     for p in parole):
-                voto = 4
             else:
-                continue
+                tutto = '%s %s %s' % (titolo, persone, (s.get('tr') or '').lower())
+                if not all(tipi[p] & suoi or any(x in tutto for x in forme[p]) and inizi[p].search(tutto) for p in parole):
+                    continue
+                voto = 4
         trovati.append((voto, eta(s), not principale(ident), -(s.get('a') or 0), titolo, ident, s))
     trovati.sort(key=lambda v: v[:6])
     return senza_doppioni([(v[5], v[6]) for v in trovati])

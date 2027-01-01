@@ -23,7 +23,7 @@ PIATTAFORME = {'netflix': ('nfx', r'^Netflix\b(?!.*Channel)', 'P1874', 'wd:Q9073
                'disney': ('dsn', r'^Disney Plus\b(?!.*Channel)', 'P7595', '')}
 OGNI = 2.5 * 86400          # il catalogo cambia piano: due o tre volte a settimana basta
 MINIMO = {'netflix': 300, 'prime': 100, 'disney': 100}
-METODO = 2                  # si aumenta quando cambia il modo di leggere: gli elenchi fatti prima si rifanno subito
+METODO = 3                  # si aumenta quando cambia il modo di leggere: gli elenchi fatti prima si rifanno subito
 PAGINE = 500                # venti film a pagina; di più TMDB non ne dà
 TIPI = 'VALUES ?cl {wd:Q11424 wd:Q24869 wd:Q202866 wd:Q29168811 wd:Q93204 wd:Q506240 wd:Q24862}'
 _GENERI_TMDB = {28: 'azione', 12: 'azione', 16: 'famiglia', 10751: 'famiglia', 35: 'commedia', 80: 'thriller', 53: 'thriller', 9648: 'thriller', 99: 'documentario', 18: 'drammatico',
@@ -82,7 +82,7 @@ def _dal_catalogo(chiave, codice, pulito):
         anno = re.match(r'(19|20)\d\d', v.get('release_date') or '')
         s = {'t': pulito(v.get('title')), 'a': int(anno.group(0)) if anno else 0, 'g': sorted({_GENERI_TMDB[g] for g in v.get('genre_ids') or [] if g in _GENERI_TMDB}),
              'tr': pulito(v.get('overview'), 320), 'img': v.get('backdrop_path') or '', 'loc': v.get('poster_path') or '', 'cod': codici.get(str(v.get('id')), '')}
-        if s['t'] and v.get('id'):
+        if v.get('id') and re.search('[A-Za-z0-9]', s['t']):     # un titolo scritto solo in hindi o in cinese qui non lo cerca nessuno
             film.setdefault(str(v['id']), {k: x for k, x in s.items() if x})
     return film
 
