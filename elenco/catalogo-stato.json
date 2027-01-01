@@ -22,28 +22,28 @@
  "mondo": 102,
  "piattaforme": {
   "netflix": {
-   "film": 6469,
+   "film": 5987,
    "completo": true,
+   "metodo": 3,
    "creato": 1798841217,
-   "byte": 1927400,
-   "sha256": "aac8fbcf99a5c4335394129cb46e4f8426e9cf5337f14760767a9ee9e2aa31bf",
-   "metodo": 2
+   "byte": 1835987,
+   "sha256": "b07073bb255fa45f8f47ae8320b63d5748dac85b7ed47e892eec0f077a0a2f60"
   },
   "prime": {
-   "film": 8990,
+   "film": 8775,
    "completo": true,
-   "metodo": 2,
+   "metodo": 3,
    "creato": 1798841217,
-   "byte": 3399165,
-   "sha256": "a1593f295c2b5edd4e3708e57e9cb5883191ce2eedfe01cca1bf19533be63c02"
+   "byte": 3355180,
+   "sha256": "a31ba9413f020b884dc7363caea86f6066afebe02a29f64c895ca64721381fb9"
   },
   "disney": {
-   "film": 2430,
+   "film": 2419,
    "completo": true,
-   "metodo": 2,
+   "metodo": 3,
    "creato": 1798841217,
-   "byte": 861355,
-   "sha256": "d39dddabd23bc0768821701ea8ca53575728df3b13a2f20aff4488777cb5713b"
+   "byte": 860209,
+   "sha256": "d62aa48d9bb5a52d8f4e2cd716f74efae023ed0449561447281b1598b2a62671"
   },
   "infinityplus": {
    "film": 671,

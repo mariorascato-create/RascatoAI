@@ -1,11 +1,13 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "4.8.1",
-  "file": "versioni/Kodi-Cinema-Italia-4.8.1.zip",
-  "sha256": "d5063353d87b72faa2ac24465dd4486acab1f2c599ad860c6ff2812d105cd2db",
-  "byte": 3549654,
+  "versione": "4.8.2",
+  "file": "versioni/Kodi-Cinema-Italia-4.8.2.zip",
+  "sha256": "cd9aaa130172d37079aad6916c6051d70f18c6dba04ee2999e9e1e6ccdd8593a",
+  "byte": 3574055,
   "kodi": 19,
   "novita": [
-    "Il numero dei film in alto si legge intero"
+    "Netflix, Prime Video e Disney+: ora c'è il catalogo italiano completo, con immagini e trame",
+    "Infinity+: i film in abbonamento di Mediaset Infinity, con il loro pulsante in Impostazioni, Opzioni, Piattaforme",
+    "Dopo un aggiornamento il programma rilegge subito gli elenchi dei film"
   ]
 }
