@@ -88,7 +88,8 @@ def _piattaforme(scheda):
         except (ErroreElenco, ValueError, OSError, AttributeError) as e:
             base.registra('Elenco', 'film di %s non scaricati' % codice, e)
             continue
-        note[codice] = {'sha256': dati['sha256'], 'film': len(film), 'completo': bool(dati.get('completo')), 'primi': [[i, s] for i, s in film.items() if s.get('img')][:14]}
+        note[codice] = {'sha256': dati['sha256'], 'film': len(film), 'completo': bool(dati.get('completo')), 
+                        'primi': ([[i, s] for i, s in film.items() if s.get('img')] or [[i, s] for i, s in film.items()])[:14]}
         base.registra('Elenco', '%s: %d film' % (codice, len(film)))
         arrivati = True
     if arrivati:

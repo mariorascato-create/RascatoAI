@@ -159,6 +159,12 @@ def abbonamenti():
     return film
 
 
+def quanti_in_abbonamento():
+    """Quanti film hanno le piattaforme in abbonamento accese."""
+    note = base.leggi(elenco.ABBONAMENTI, {})
+    return sum((note.get(c) or {}).get('film') or 0 for c in ABBONAMENTI.values() if base.opzione('piattaforma_' + c))
+
+
 def file_abbonamenti(film):
     """([(fonte accesa, quanti film ha)], i film più visti di ognuna, alternati) per la prima pagina."""
     note, tolti = base.leggi(elenco.ABBONAMENTI, {}), base.leggi(TOLTI, {})

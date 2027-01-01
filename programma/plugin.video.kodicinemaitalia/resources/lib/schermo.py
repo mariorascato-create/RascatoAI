@@ -494,7 +494,7 @@ class Casa(Pagina):
 
     def _conta(self):
         """I contatori in alto a destra."""
-        self.setProperty('conto_film', '%s film' % base.numero(catalogo.quanti(self.film)))
+        self.setProperty('conto_film', '%s film' % base.numero(catalogo.quanti(self.film) + catalogo.quanti_in_abbonamento()))
         canali = catalogo.canali_tv()
         self.setProperty('conto_tv', '%s canali TV' % base.numero(canali) if canali else '')
 
@@ -664,7 +664,7 @@ class Griglia(Pagina):
     def _generi(self):
         """Le tessere dei generi; in alto le piattaforme in abbonamento accese e i portali gratuiti."""
         self.setProperty('pagina', 'Generi e portali')
-        self.setProperty('quanti', '%s film in tutto' % base.numero(catalogo.quanti(self.film)))
+        self.setProperty('quanti', '%s film in tutto' % base.numero(catalogo.quanti(self.film) + catalogo.quanti_in_abbonamento()))
         presenti, righe = set(catalogo.tipo(i) for i in self.film), []
         accese = [s for s, c in catalogo.ABBONAMENTI.items() if c in piattaforme.attive()]
         for codice, nome in [(s, catalogo.FONTI[s]) for s in accese] + list(catalogo.FONTI.items()):
