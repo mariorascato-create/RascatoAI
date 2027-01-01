@@ -1,8 +1,9 @@
 name: Scansione notturna dei film
-# Ogni notte legge le fonti, prepara l'elenco dei film e lo pubblica nella cartella «elenco» del sito.
+# Ogni notte, e di nuovo a metà giornata, legge le fonti, prepara l'elenco dei film e lo pubblica nella cartella «elenco» del sito.
 on:
   schedule:
     - cron: '23 2 * * *'
+    - cron: '41 11 * * *'
   workflow_dispatch:
 permissions:
   contents: write
