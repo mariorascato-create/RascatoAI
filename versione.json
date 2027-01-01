@@ -1,13 +1,16 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "4.3.0",
-  "file": "versioni/Kodi-Cinema-Italia-4.3.0.zip",
-  "sha256": "02a1a57928450515cb369d387a2244179ae7b4b4c8350836f5f9f1459afb260b",
-  "byte": 3319483,
+  "versione": "4.4.0",
+  "file": "versioni/Kodi-Cinema-Italia-4.4.0.zip",
+  "sha256": "16359e4512fa179084bd6d852c93c0ce25b506db48bcb1654b6795538cb808ab",
+  "byte": 3365990,
   "kodi": 19,
   "novita": [
-    "Torrent legali: 2 film e 11 cortometraggi che gli autori lasciano diffondere, nella fila «Film liberi»",
-    "Il lavoro sui torrent lo fa GitHub: sulla Fire Stick si aprono come gli altri film e non condividi nulla",
-    "Nell'elenco entrano anche altri film per la TV di RaiPlay"
+    "I film di YouTube si vedono dentro Kodi, senza la sua app: serve il componente gratuito YouTube, che il programma installa al primo film",
+    "Anche i film di Pluto TV si vedono dentro Kodi, con la loro pubblicità",
+    "Se un film di YouTube o di Pluto TV non parte dentro Kodi, il programma propone da solo la sua app e, se manca, ti porta a installarla",
+    "Rakuten TV, wedotv e i film protetti di Mediaset si vedono solo nella loro app: se manca, il pulsante dice «Installa»",
+    "In Impostazioni c'è la voce «App gratuite per i film»: vedi quelle che hai e quelle da installare",
+    "Corretto: se mancava una app il film non si apriva e il programma non diceva nulla"
   ]
 }
