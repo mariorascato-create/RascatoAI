@@ -6,4 +6,4 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - run: python3 scansione/sonda.py
+      - run: pip install -q -U yt-dlp && python3 scansione/sonda.py
