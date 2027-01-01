@@ -162,7 +162,10 @@ def aggiorna_programma():
         xbmcgui.Dialog().ok(base.NOME, 'Non sono riuscito ad aggiornare il programma. Quello che hai continua a funzionare.[CR][CR]%s' % e)
         return
     base.appunto('riparti', 'si')
-    xbmcgui.Dialog().ok(base.NOME, 'Fatto: ora hai la versione %s.[CR]Esci dal programma e riaprilo.' % scheda['versione'])
+    aperta = bool(base.appunto('cinema'))
+    xbmcgui.Dialog().ok(base.NOME, 'Fatto: ora hai la versione %s.[CR]%s' % (scheda['versione'], 'Premi OK: il programma si riapre da solo.' if aperta else 'Esci dal programma e riaprilo.'))
+    if aperta:
+        base.appunto('riapri', 'si')     # la pagina aperta è ancora quella vecchia
 
 
 def impostazioni():
@@ -256,6 +259,9 @@ def apri_cinema():
         xbmc.executebuiltin('ActivateWindow(Videos,%s,return)' % voci.indirizzo(pagina='classico'))
     finally:
         base.appunto('cinema', '')
+    if base.appunto('riapri'):
+        base.appunto('riapri', '')
+        xbmc.executebuiltin('RunPlugin(%s)' % voci.indirizzo(azione='cinema'))
 
 
 def avvia(argomenti):

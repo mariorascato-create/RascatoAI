@@ -11,6 +11,7 @@ TROVATI = base.percorso('catalogo.json')    # lo scrive solo il servizio: Pluto 
 TOLTI = base.percorso('tolti.json')
 PREFERITI = base.percorso('preferiti.json')
 VISTI = base.percorso('visti.json')
+PROTETTI = base.percorso('protetti.json')  # che cosa ha risposto Mediaset a questo dispositivo
 VISTI_MASSIMI = 60
 NUOVO_PER = 7 * 86400
 
@@ -18,7 +19,7 @@ FONTI = {'rai': 'RaiPlay', 'la7': 'LA7', 'mds': 'Mediaset Infinity', 'arte': 'AR
          'lib': 'Film liberi'}
 # A parità di film si parte dalla fonte più affidabile.
 _PRECEDENZA = {codice: posto for posto, codice in enumerate(FONTI)}
-FUORI = ('rak', 'wedo')     # si aprono nella loro app; YouTube solo se chi guarda lo chiede
+FUORI = ('rak',)     # si aprono nella loro app; YouTube solo se chi guarda lo chiede, Mediaset se il film è protetto
 MINORI = ('yt', 'pluto', 'rak', 'wedo')     # negli elenchi vengono dopo i film delle reti
 _SPEGNIBILI = {'pluto': 'pluto', 'rak': 'rakuten', 'wedo': 'wedotv'}     # fonte: la sua opzione
 _dati = {}
@@ -143,7 +144,29 @@ def dentro_kodi(ident):
     """Vero se il film si vede qui, senza altre app."""
     if 'youtube_fuori' not in _dati:  # si legge una volta sola: questa domanda si fa per migliaia di film
         _dati['youtube_fuori'] = base.scelta('apri_youtube') == 1
-    return tipo(ident) not in FUORI and not (tipo(ident) == 'yt' and _dati['youtube_fuori'])
+    return tipo(ident) not in FUORI and not (tipo(ident) == 'yt' and _dati['youtube_fuori']) and not protetto(ident)
+
+
+def protezioni():
+    """{film di Mediaset: 1 se è protetto e si vede solo nella sua app, 0 se si vede qui}. Si rilegge solo se è cambiato."""
+    try:
+        quando = os.stat(PROTETTI).st_mtime_ns
+    except OSError:
+        return {}
+    if _dati.get('protezioni', (0, 0))[0] != quando:
+        _dati['protezioni'] = (quando, base.leggi(PROTETTI, {}))
+    return _dati['protezioni'][1]
+
+
+def segna_protezioni(nuove):
+    vecchie = protezioni()
+    if any(vecchie.get(i) != v for i, v in nuove.items()):
+        base.salva(PROTETTI, dict(vecchie, **nuove))
+
+
+def protetto(ident):
+    """Vero se si sa già che questo film di Mediaset si vede solo nella sua app."""
+    return ident.startswith('mds:') and protezioni().get(ident) == 1
 
 
 def principale(ident):

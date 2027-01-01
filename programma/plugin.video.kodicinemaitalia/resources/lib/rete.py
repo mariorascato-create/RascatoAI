@@ -43,10 +43,12 @@ def _dove(url):
     return p.netloc + p.path
 
 
-def scarica(url, agente=AGENTE, attesa=10, tentativi=2, solo_testa=False):
-    """Restituisce (byte, indirizzo finale). Alza ErroreRete con il motivo vero."""
+def scarica(url, agente=AGENTE, attesa=10, tentativi=2, solo_testa=False, inizio=0):
+    """Restituisce (byte, indirizzo finale). Alza ErroreRete con il motivo vero. inizio: bastano i primi byte."""
     intestazioni = {'User-Agent': agente, 'Accept': '*/*', 'Accept-Language': 'it-IT,it;q=0.9',
                     'Accept-Encoding': 'gzip'}
+    if inizio:
+        intestazioni.update({'Range': 'bytes=0-%d' % (inizio - 1), 'Accept-Encoding': 'identity'})
     ultimo = None
     for _ in range(tentativi):
         if interrotto():
@@ -54,7 +56,7 @@ def scarica(url, agente=AGENTE, attesa=10, tentativi=2, solo_testa=False):
         richiesta = urllib.request.Request(url, headers=intestazioni, method='HEAD' if solo_testa else 'GET')
         try:
             with urllib.request.urlopen(richiesta, timeout=attesa, context=contesto()) as r:
-                grezzo = r.read(LIMITE + 1)
+                grezzo = r.read(inizio or LIMITE + 1)
                 if len(grezzo) > LIMITE:
                     raise ErroreRete('risposta troppo grande da ' + _dove(url))
                 if r.headers.get('Content-Encoding', '').lower() == 'gzip':

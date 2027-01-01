@@ -94,8 +94,8 @@ msgid "Show wedotv"
 msgstr "Mostra wedotv"
 
 msgctxt "#30022"
-msgid "Free films with adverts, no sign-up: they open in the wedotv app or website."
-msgstr "Film gratis con la pubblicità, senza registrazione: si aprono nella app o nel sito di wedotv."
+msgid "Its films play inside Kodi, free and with no sign-up."
+msgstr "I suoi film si vedono dentro Kodi, gratis e senza registrazione."
 
 msgctxt "#30023"
 msgid "Hide erotic films"

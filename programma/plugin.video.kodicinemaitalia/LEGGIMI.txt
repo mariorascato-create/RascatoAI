@@ -19,11 +19,13 @@ Sulle tessere di Rai e Mediaset si legge che cosa va in onda in quel momento.
 Una TV locale può essere spenta o cambiare indirizzo: ogni notte la scansione prova quali rispondono.
 
 DOVE SI APRONO I FILM
-Dentro Kodi: RaiPlay, LA7, YouTube, Pluto TV, ARTE, Internet Archive, i film liberi e i film di Mediaset senza protezione.
+Dentro Kodi: RaiPlay, LA7, YouTube, Pluto TV, wedotv, ARTE, Internet Archive, i film liberi e i film di Mediaset senza protezione.
 Per YouTube serve il componente gratuito «YouTube» del catalogo ufficiale di Kodi: il programma lo installa al primo film, dopo il tuo OK. Se preferisci la app YouTube, cambia in Impostazioni, Opzioni, Visione.
-Nella loro app: Rakuten TV, wedotv e i film protetti di Mediaset Infinity, perché Kodi non può aprirli. Sono app gratuite; per Mediaset Infinity serve il tuo account gratuito.
+Nella loro app: Rakuten TV e i film protetti di Mediaset Infinity, perché Kodi non può aprirli. Sono app gratuite; per Mediaset Infinity serve il tuo account gratuito.
+Il programma chiede a Mediaset, poco alla volta, quali film sono protetti: la loro scheda dice subito «Apri in Mediaset Infinity» o «Installa».
+I film di wedotv arrivano dal flusso del suo sito, che non è protetto e non chiede registrazione. Dentro Kodi non compare la pubblicità che il sito mostra.
 Se la app manca, il pulsante del film dice «Installa»: premi, si apre la sua pagina nel negozio, la scarichi e riapri Kodi. Basta una volta. Le trovi tutte in Impostazioni, App gratuite per i film.
-Se un film di YouTube o di Pluto TV non parte dentro Kodi, dopo qualche secondo il programma ti propone di aprirlo nella sua app.
+Se un film non parte dentro Kodi, dopo qualche secondo il programma te lo dice e ti propone di aprirlo nella sua app.
 Per non vedere i film di Rakuten TV, wedotv o Pluto TV spegni la loro voce in Impostazioni, Opzioni, Film.
 
 I TORRENT LEGALI

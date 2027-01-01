@@ -15,7 +15,7 @@ def servono():
 
 def _di_riserva(codice):
     """Vero se i film di questa fonte si vedono dentro Kodi, e la sua app serve solo quando uno non parte."""
-    return codice in ('mds', 'pluto') or codice == 'yt' and base.scelta('apri_youtube') != 1
+    return codice in ('wedo', 'pluto') or codice == 'yt' and base.scelta('apri_youtube') != 1 or codice == 'mds' and not any(catalogo.protezioni().values())
 
 
 def mancano(presenti):
@@ -33,7 +33,9 @@ def _quanti(film):
 def _riga(codice, nome, pacchetti, presenti, conto):
     quanti = '%s film' % base.numero(conto[codice]) if conto.get(codice) else 'i suoi film'
     if _di_riserva(codice):
-        quanti = 'i film protetti' if codice == 'mds' else 'i film che dentro Kodi non partono'
+        quanti = 'i film che dentro Kodi non partono'
+    if codice == 'mds':
+        quanti = 'i film protetti'
     if not presenti:
         testo, icona = 'Premi per aprirla o per installarla. Serve per %s.' % quanti, 'info'
     elif esterno.trova(pacchetti, presenti):

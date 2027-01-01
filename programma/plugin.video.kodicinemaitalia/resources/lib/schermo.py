@@ -265,7 +265,11 @@ class Pagina(xbmcgui.WindowXML):
         elif chiave == 'tv':
             self._altra(Tv(film=self.film))
         elif chiave == 'impostazioni':
-            if menu.impostazioni():
+            cambiato = menu.impostazioni()
+            if base.appunto('riapri'):     # il programma si è aggiornato: tutte le pagine si chiudono e si riaprono con quello nuovo
+                self.esci = 'riapri'
+                self.chiudi()
+            elif cambiato:
                 catalogo.dimentica()
                 self.rileggi()
         elif chiave:
@@ -839,7 +843,7 @@ class Film(Pagina):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.ident, self.film, self.passati = kwargs['ident'], kwargs['film'], []
-        self.manca, self.riletto = False, 0
+        self.fuori, self.manca, self.riletto = False, False, 0
 
     def _fianco(self):
         pass  # qui il fianco non c'è
@@ -857,7 +861,7 @@ class Film(Pagina):
         self.racconta(ident)
         self.setProperty('dati', _dati(scheda, 5))
         self.setProperty('regia', 'Regia di ' + scheda['r'] if scheda.get('r') else '')
-        self.manca, self.riletto = riproduci.manca_app(ident, adesso=False), 0
+        self.fuori, self.manca, self.riletto = riproduci.in_app(ident), riproduci.manca_app(ident, adesso=False), 0
         self._guarda_o_installa(scheda)
         copie = [i for i in catalogo.altre_copie(self.film, ident, scheda) if i != ident]
         self.copia = next((i for i in copie if catalogo.tipo(i) != catalogo.tipo(ident)), copie[0] if copie else '')
@@ -873,9 +877,8 @@ class Film(Pagina):
 
     def _guarda_o_installa(self, scheda):
         """Il pulsante dice che cosa succede davvero: il film parte, si apre la sua app, oppure l'app va installata."""
-        from resources.lib import riproduci
         ident = self.ident
-        nome, fuori = catalogo.FONTI.get(catalogo.tipo(ident), ''), riproduci.in_app(ident)
+        nome, fuori = catalogo.FONTI.get(catalogo.tipo(ident), ''), self.fuori
         if fuori and self.manca:
             youtube = catalogo.tipo(ident) == 'yt'
             self.setProperty('guarda', 'Guarda' if youtube else 'Installa ' + nome)
@@ -891,14 +894,16 @@ class Film(Pagina):
             return
         from resources.lib import riproduci
         ident, self.riletto = self.ident, time.time()
-        adesso = riproduci.manca_app(ident)
-        if adesso != self.manca and ident == self.ident:
-            self.manca = adesso
+        adesso = riproduci.in_app(ident), riproduci.manca_app(ident)
+        if adesso != (self.fuori, self.manca) and ident == self.ident:
+            self.fuori, self.manca = adesso
             self._guarda_o_installa(self.film.get(ident) or {})
 
     @staticmethod
     def _nota(ident, scheda, nome, fuori):
-        if fuori and catalogo.tipo(ident) in ('rak', 'wedo'):
+        if fuori and catalogo.tipo(ident) == 'mds':
+            return 'Mediaset protegge questo film: si vede nella sua app, con il tuo account gratuito. Se l\'app si ferma alla pagina iniziale, cerca lì il titolo.'
+        if fuori and catalogo.tipo(ident) == 'rak':
             return 'Gratis, con la pubblicità, nella app %s. Se l\'app si ferma alla pagina iniziale, cerca lì il titolo.' % nome if base.su_android() else \
                 'Gratis, con la pubblicità, nel sito di %s.' % nome
         if fuori:
@@ -908,10 +913,12 @@ class Film(Pagina):
             return 'Si vede dentro Kodi, con il componente gratuito YouTube.'
         if tipo == 'pluto':
             return 'Si vede dentro Kodi, gratis, con la pubblicità di Pluto TV.'
+        if tipo == 'wedo':
+            return 'Si vede dentro Kodi, gratis e senza registrazione.'
         if tipo == 'lib':
             return 'Opera libera, licenza %s. Viene dal torrent ufficiale e si vede dentro Kodi.' % (scheda.get('li') or 'Creative Commons')
         if tipo == 'mds':
-            return 'Se il film è protetto si apre nella app Mediaset Infinity, con il tuo account gratuito.'
+            return 'Si vede dentro Kodi.' if ident in catalogo.protezioni() else 'Se Mediaset lo protegge, si apre nella app Mediaset Infinity con il tuo account gratuito.'
         if scheda.get('fin') and 0 < scheda['fin'] - time.time() < 10 * 86400:
             return 'Disponibile fino al %s.' % time.strftime('%d/%m', time.localtime(scheda['fin']))
         return 'Si vede dentro Kodi.'

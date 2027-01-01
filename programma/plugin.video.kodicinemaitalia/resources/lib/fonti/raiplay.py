@@ -24,6 +24,11 @@ class Protetto(Exception):
         self.percorso = percorso
 
 
+def per_tv(slug):
+    """L'indirizzo che la app per TV apre sulla scheda del film."""
+    return 'raiplaytv://androidtv.rainet.it/channelProgram/programmi/%s.json' % slug
+
+
 def pagina(slug):
     return BASE + '/programmi/' + slug
 

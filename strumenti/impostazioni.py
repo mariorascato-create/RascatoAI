@@ -14,7 +14,7 @@ CATEGORIE = [
         ('film_dal', [('Di ogni anno', 'From any year'), ('Dal 1980', 'From 1980'), ('Dal 1990', 'From 1990'), ('Dal 2000', 'From 2000'), ('Dal 2010', 'From 2010'), ('Dal 2020', 'From 2020')], ('Mostra i film', 'Show films'), ('Toglie dagli elenchi i film più vecchi e quelli senza anno. La ricerca li trova sempre tutti.', 'Leaves older films and those with no year out of the lists. Search always finds them all.')),
         ('pluto', True, ('Mostra Pluto TV', 'Show Pluto TV'), ('I suoi film si vedono dentro Kodi, gratis, con la pubblicità di Pluto TV.', 'Its films play inside Kodi, free, with Pluto TV adverts.')),
         ('rakuten', True, ('Mostra Rakuten TV', 'Show Rakuten TV'), ('Film gratis con la pubblicità: si aprono nella app o nel sito di Rakuten TV.', 'Free films with adverts: they open in the Rakuten TV app or website.')),
-        ('wedotv', True, ('Mostra wedotv', 'Show wedotv'), ('Film gratis con la pubblicità, senza registrazione: si aprono nella app o nel sito di wedotv.', 'Free films with adverts, no sign-up: they open in the wedotv app or website.')),
+        ('wedotv', True, ('Mostra wedotv', 'Show wedotv'), ('I suoi film si vedono dentro Kodi, gratis e senza registrazione.', 'Its films play inside Kodi, free and with no sign-up.')),
         ('nascondi_adulti', True, ('Nascondi i film erotici', 'Hide erotic films'), ('Tiene i titoli erotici fuori dagli elenchi e dalla ricerca.', 'Leaves erotic titles out of lists and search.')),
     ]),
     ('visione', ('Visione', 'Playback'), [

@@ -4,6 +4,7 @@ Su Android niente resta in silenzio: o l'app si apre, o una finestra dice perch�
 """
 import fnmatch
 import os
+import re
 import time
 import urllib.parse
 import webbrowser
@@ -17,7 +18,8 @@ from resources.lib import base
 # I pacchetti di un'app: prima quello della TV, per ultimo quello del telefono; con * si riconoscono nomi simili.
 YOUTUBE = ('com.amazon.firetv.youtube', 'com.google.android.youtube.tv', 'com.google.android.youtube')
 # La parte dell'app che riceve gli indirizzi: si nomina solo se Android non la trova da solo.
-_CLASSI = {'com.amazon.firetv.youtube': 'dev.cobalt.app.MainActivity'}
+_CLASSI = {'com.amazon.firetv.youtube': 'dev.cobalt.app.MainActivity', 'tv.wuaki.apptv': 'tv.wuaki.apptv.activity.TVLaunchActivity',
+           'it.rainet.androidtv': 'it.rainet.androidtv.ui.MainLeanbackActivity'}
 _ASIN = {'ag.video_solutions.wedotv': 'B09X1TL7G3'}     # il codice nel negozio di Amazon, quando si conosce
 _PLAY = 'com.android.vending'
 _APP = 'androidapp://sources/apps/'
@@ -25,6 +27,9 @@ _REGISTRO = xbmcvfs.translatePath('special://logpath/kodi.log')
 _PRIORITA = '/proc/self/oom_score_adj'     # Android scrive 0 per l'app in primo piano, un numero più alto per le altre
 _GRUPPO = '/proc/self/cpuset'              # e mette l'app in primo piano nel gruppo «top-app»
 _A_PARTE = '268435456'                     # FLAG_ACTIVITY_NEW_TASK: riaprendo Kodi si ritrova Kodi
+_DA_CAPO = '268468224'                     # anche CLEAR_TASK: un'app già aperta riparte e legge l'indirizzo del film
+_IMPARATE = base.percorso('app.json')      # i nomi veri delle app, imparati da ciò che si installa
+_DI_SISTEMA = ('com.amazon.', 'com.android.', 'android', 'org.xbmc.', 'com.google.')
 APERTA, RIFIUTATA, FERMA = 'aperta', 'rifiutata', 'ferma'
 QUI = 'qui'                                # chi guarda preferisce vedere il film dentro Kodi
 PAZIENZA = 8                               # secondi concessi a un'app per comparire
@@ -51,7 +56,33 @@ def installate(adesso=True):
 def trova(pacchetti, presenti=None):
     """Il pacchetto dell'app installata, oppure una stringa vuota."""
     presenti = installate() if presenti is None else presenti
-    return next((p for modello in pacchetti for p in sorted(presenti) if fnmatch.fnmatchcase(p, modello)), '')
+    return next((p for modello in pacchetti for p in sorted(presenti) if fnmatch.fnmatchcase(p, modello)), '') or _imparata(pacchetti, presenti)
+
+
+def _imparata(pacchetti, presenti):
+    """La stessa app può avere un altro nome sulla Fire Stick: se dopo il negozio ne è comparsa una sola nuova, è lei."""
+    if not presenti or not pacchetti or not os.path.exists(_IMPARATE):
+        return ''
+    sapute, chi = base.leggi(_IMPARATE, {}), pacchetti[0]
+    gia = (sapute.get('nomi') or {}).get(chi)
+    if gia:
+        return gia if gia in presenti else ''
+    prima = (sapute.get('prima') or {}).get(chi)
+    nuove = [p for p in presenti if p not in prima and not p.startswith(_DI_SISTEMA)] if prima else []
+    if len(nuove) != 1:
+        return ''
+    sapute.setdefault('nomi', {})[chi] = nuove[0]
+    base.salva(_IMPARATE, sapute)
+    base.registra('Apertura', 'la app %s qui si chiama %s' % (chi, nuove[0]))
+    return nuove[0]
+
+
+def _ricorda(pacchetti, presenti):
+    """Prima di andare al negozio annota le app che ci sono: al ritorno si riconosce quella nuova."""
+    if presenti:
+        sapute = base.leggi(_IMPARATE, {})
+        sapute.setdefault('prima', {}).setdefault(pacchetti[0], sorted(presenti))
+        base.salva(_IMPARATE, sapute)
 
 
 def manca(pacchetti, presenti=None):
@@ -105,7 +136,7 @@ def _avvia(app, indirizzo='', extra='', classe=''):
     if indirizzo:
         parti = [app, 'android.intent.action.VIEW', '', indirizzo]
         if base.versione_kodi() >= 20:
-            parti += [_A_PARTE, extra, '', '', classe]
+            parti += [_A_PARTE if app in YOUTUBE else _DA_CAPO, extra, '', '', classe]
         xbmc.executebuiltin('StartAndroidActivity(%s)' % ','.join('"%s"' % p.replace('"', '\\"') for p in parti))
     else:
         xbmc.executebuiltin('StartAndroidActivity("%s")' % app)
@@ -121,6 +152,22 @@ def _avvia(app, indirizzo='', extra='', classe=''):
     return esito
 
 
+def errori_di_kodi(da):
+    """Che cosa ha scritto Kodi nel suo registro da quel momento: serve a sapere perché un film non parte."""
+    try:
+        with open(_REGISTRO, 'rb') as f:
+            f.seek(max(0, _lunghezza_registro() - 200000))
+            righe = f.read().decode('utf-8', 'replace').splitlines()
+    except OSError:
+        return ''
+    inizio, trovate = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(da) - 1)), []
+    for riga in righe:
+        m = re.match(r'(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\S*\s+T:\d+\s+(?:error|warning|fatal)\s*<[^>]*>:?\s*(.*)', riga, re.I)
+        if m and m.group(1) >= inizio and re.search(r'curl|inputstream|videoplayer|player|demux|codec|drm|licen|http', m.group(2), re.I):
+            trovate.append(re.sub(r'(https?://[^/\s\]]+)[^\s\]]*', r'\1/...', m.group(2)).replace('AddOnLog: ', ''))
+    return ' / '.join(dict.fromkeys(trovate[:6]))[:500]
+
+
 def _senza_modelli(pacchetti):
     return [p for p in pacchetti if '*' not in p]
 
@@ -129,6 +176,7 @@ def negozio(pacchetti, nome, presenti=None):
     """Apre la pagina dell'app nel negozio del dispositivo. Vero se il negozio si è aperto."""
     presenti = installate() if presenti is None else presenti
     fissi, parola = _senza_modelli(pacchetti), urllib.parse.quote(nome)
+    _ricorda(pacchetti, presenti)
     # Se chi guarda torna a chiederla, la pagina diretta non è servita: la seconda volta si apre la ricerca.
     gia = base.appunto('negozio ' + nome)
     base.appunto('negozio ' + nome, '' if gia else 'si')
@@ -202,7 +250,8 @@ def apri(indirizzi, pacchetti=(), nome='', extra='', qui=False):
         base.avvisa('Apro %s...' % nome, durata=2500)
     for pacchetto in [app] if app else _senza_modelli(pacchetti) or ['']:
         for indirizzo in indirizzi:
-            for classe in ('', _CLASSI.get(pacchetto, '')) if pacchetto in _CLASSI and base.versione_kodi() >= 20 else ('',):
+            classi = ('', _CLASSI[pacchetto]) if pacchetto in _CLASSI and base.versione_kodi() >= 20 else ('',)
+            for classe in classi if indirizzo.startswith('http') else classi[::-1]:     # un indirizzo tutto suo va dato alla parte giusta dell'app
                 esito = _avvia(pacchetto, indirizzo, extra, classe)
                 if esito == APERTA:
                     return APERTA

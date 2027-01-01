@@ -1,5 +1,6 @@
 """Fa partire il film. Se una fonte non risponde prova le altre che hanno lo stesso film."""
 import json
+import re
 import time
 import urllib.parse
 
@@ -62,6 +63,12 @@ def app(ident):
     return pacchetti, catalogo.FONTI[tipo] if pacchetti else ''
 
 
+def _indirizzi(ident, scheda):
+    """Gli indirizzi del film per la sua app: prima quello che capisce la app da TV, poi quello del sito."""
+    per_tv = getattr(_PAGINE.get(catalogo.tipo(ident)), 'per_tv', None)
+    return ([per_tv(ident.split(':', 1)[1])] if per_tv and base.su_android() else []) + [pagina(ident, scheda)]
+
+
 def manca_app(ident, adesso=True):
     """Vero se questo film si apre in un'app che sul dispositivo non c'è."""
     return in_app(ident) and esterno.manca(app(ident)[0], esterno.installate(adesso))
@@ -74,7 +81,7 @@ def apri_fuori(ident, scheda=None, qui=True):
     """
     scheda = scheda or catalogo.carica(con_tolti=True).get(ident) or catalogo.preferiti().get(ident) or catalogo.visti().get(ident) or {}
     pacchetti, nome = app(ident)
-    esito = esterno.apri([pagina(ident, scheda)], pacchetti, nome, qui=qui and catalogo.tipo(ident) == 'yt' and base.scelta('apri_youtube') == 1)
+    esito = esterno.apri(_indirizzi(ident, scheda), pacchetti, nome, qui=qui and catalogo.tipo(ident) == 'yt' and base.scelta('apri_youtube') == 1)
     if esito == esterno.QUI:
         xbmcaddon.Addon(base.ID).setSetting('apri_youtube', '0')
         base.appunto('scelto', json.dumps({ident: scheda}))
@@ -82,10 +89,29 @@ def apri_fuori(ident, scheda=None, qui=True):
     return esito == esterno.APERTA
 
 
+def non_parte(ident, da, guasto):
+    """Un film o un canale non è partito: cerca il perché, lo annota e lo dice, con la strada per vederlo lo stesso."""
+    perche = esterno.errori_di_kodi(da)
+    base.registra('Riproduzione', '%s non è partito dentro Kodi: %s' % (ident, perche or 'Kodi non dice perché'))
+    if guasto:     # al posto del «Riproduzione non riuscita» di Kodi, che non dice perché né che cosa fare
+        xbmc.executebuiltin('Dialog.Close(okdialog,true)', True)
+    if ident.startswith('tv:'):
+        canale = tv.trova(ident[3:]) or {}
+        xbmcgui.Dialog().ok(base.NOME, '«%s» in questo momento non parte.[CR][CR]Riprova più tardi, o scegli un altro canale.' % canale.get('n', 'Il canale'))
+        return
+    motivo = 'Questo film non parte dentro Kodi.'
+    if ident.startswith('mds:') and re.search(r'drm|licen[sc]e|widevine|decrypt|protect|encrypt', perche, re.I):
+        catalogo.segna_protezioni({ident: 1})
+        motivo = 'Mediaset protegge questo film: dentro Kodi non può partire.'
+    proponi_app(ident, motivo)
+
+
 def proponi_app(ident, motivo):
     """Il film qui dentro non va: propone di aprirlo nella sua app, o di installarla se manca."""
     pacchetti, nome = app(ident)
-    if base.su_android() and esterno.manca(pacchetti):
+    if not pacchetti:
+        xbmcgui.Dialog().ok(base.NOME, '%s[CR][CR]Riprova più tardi: il motivo è scritto in Impostazioni, Registro errori.' % motivo)
+    elif base.su_android() and esterno.manca(pacchetti):
         if xbmcgui.Dialog().yesno(base.NOME, '%s[CR][CR]Si vede nella app %s, gratuita, che qui manca. La installo?' % (motivo, nome), nolabel='No', yeslabel='Installa', autoclose=90000, **base.subito_si()):
             xbmc.executebuiltin('PlayerControl(Stop)')
             esterno.negozio(pacchetti, nome)
@@ -159,9 +185,16 @@ def _da_la7(ident, scheda):
 
 def _da_mediaset(ident, scheda):
     try:
-        return _diretto(scheda, ident, mediaset.flusso(ident[4:]))
+        flusso = mediaset.flusso(ident[4:])
     except mediaset.Protetto:
+        catalogo.segna_protezioni({ident: 1})     # la prossima volta la scheda lo dice subito
         raise Altrove()
+    catalogo.segna_protezioni({ident: 0})
+    return _diretto(scheda, ident, flusso)
+
+
+def _da_wedotv(ident, scheda):
+    return _diretto(scheda, ident, wedotv.flusso(ident[5:]))
 
 
 def _da_arte(ident, scheda):
@@ -190,25 +223,21 @@ def _da_youtube(ident, scheda):
     _adattivo()     # senza, i film di YouTube si vedono ma non si sentono
     if base.presente(componenti.YOUTUBE):
         componenti.configura_youtube()
-    voce = _delegato(scheda, ident, componenti.YOUTUBE, youtube.riproduci_con_kodi(ident[3:]), 'I film di YouTube si vedono dentro Kodi.')
-    base.appunto('partenza', time.time())     # il servizio controlla che parta davvero
-    return voce
+    return _delegato(scheda, ident, componenti.YOUTUBE, youtube.riproduci_con_kodi(ident[3:]), 'I film di YouTube si vedono dentro Kodi.')
 
 
 def _da_pluto(ident, scheda):
     try:
-        voce = _diretto(scheda, ident, pluto.flusso(ident[6:]))
+        return _diretto(scheda, ident, pluto.flusso(ident[6:]))
     except pluto.Protetto:
         raise Altrove()
-    base.appunto('partenza', time.time())     # il servizio controlla che parta davvero
-    return voce
 
 
 def _solo_app(ident, scheda):
     raise Altrove()
 
 
-_FONTI = {'rai': _da_raiplay, 'la7': _da_la7, 'mds': _da_mediaset, 'arte': _da_arte, 'ia': _da_archivio, 'yt': _da_youtube, 'pluto': _da_pluto, 'rak': _solo_app, 'wedo': _solo_app,
+_FONTI = {'rai': _da_raiplay, 'la7': _da_la7, 'mds': _da_mediaset, 'arte': _da_arte, 'ia': _da_archivio, 'yt': _da_youtube, 'pluto': _da_pluto, 'rak': _solo_app, 'wedo': _da_wedotv,
           'lib': _da_libero}
 
 
@@ -250,12 +279,14 @@ def guarda_canale(maniglia, ident):
             'Controlla la connessione, oppure riprova più tardi.' if codice == 0 else 'In questo momento non trasmette. Riprova più tardi.'
         xbmcgui.Dialog().ok(base.NOME, '«%s» non si apre.[CR][CR]%s' % (canale['n'], motivo))
         return
+    base.appunto('in_visione', 'tv:' + ident)
+    base.appunto('partenza', time.time())
     _rispondi(maniglia, voce)
 
 
 def in_app(ident):
     """Vero se questo film si apre fuori da Kodi. YouTube si vede qui dentro, se chi guarda non preferisce la sua app."""
-    return ident.startswith(('rak:', 'wedo:')) or ident.startswith('yt:') and base.scelta('apri_youtube') == 1
+    return ident.startswith('rak:') or ident.startswith('yt:') and base.scelta('apri_youtube') == 1 or catalogo.protetto(ident)
 
 
 def _rispondi(maniglia, voce=None):
@@ -323,6 +354,7 @@ def guarda(maniglia, ident):
             return
         catalogo.segna_visto(ident, scheda)
         base.appunto('in_visione', candidato)
+        base.appunto('partenza', time.time())     # il servizio controlla che parta davvero
         _rispondi(maniglia, voce)
         return
     _rispondi(maniglia)
