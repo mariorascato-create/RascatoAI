@@ -1,20 +1,33 @@
 {
  "formato": 2,
- "creato": 1798765779,
- "film": 6635,
+ "creato": 1798797409,
+ "film": 6721,
  "conto": {
-  "rai": 666,
-  "yt": 4942,
-  "rak": 913,
+  "rai": 667,
+  "yt": 4941,
+  "rak": 1004,
   "ia": 40,
-  "la7": 42,
-  "mds": 445,
-  "arte": 37
+  "la7": 44,
+  "mds": 449,
+  "arte": 26
  },
- "nuovi": 0,
- "titoli_nuovi": [],
+ "nuovi": 98,
+ "titoli_nuovi": [
+  "Vita da gatto",
+  "Il sorpasso",
+  "Crazy night- Festa col morto",
+  "Tutti a bordo",
+  "Trolls 3 - Tutti insieme",
+  "Assassinio sull'Orient Express",
+  "Gladiatori di Roma",
+  "Little Monsters",
+  "Confusione di echi",
+  "L'inglese",
+  "Torbido inganno (Bound)",
+  "Lock e Stock – Pazzi Scatenati"
+ ],
  "problemi": [],
- "tv": 339,
- "byte": 2575275,
- "sha256": "db8d2d6c83bb8110ed97bad65c538cbd633d7e587d7f53593880d64be7c9c41d"
+ "tv": 341,
+ "byte": 2647757,
+ "sha256": "f4c051278e044774bb1d038d57d5a7596f67380270525e1c1127f3a00dbc5ba0"
 }
