@@ -22,11 +22,15 @@ _CONTORNO = re.compile(
     r'^film\s+(?:con|di|d[\'’]|western|horror|thriller|commedia|azione|action)\b|\bmoviedome\b|film\s?&\s?clips|filmisnow|'
     r'^(?:hd|full hd|4k|uhd|4k uhd|1080p|ita|italiano|in italiano|sub ita|film|restaurato|versione restaurata)$|'
     r'\bmovie\s+(?:in\s+)?ital|^(?:completo|intero|integrale|disaster movie|cult movie|italian movie|spaghetti western|b-?movie|family movie)$', re.I)
+_APERTURA = re.compile(r"^(?:full\s+|un\s+)?film\s+(?:d['’]\s*azione|di\s+(?:natale|guerra|fantascienza|avventura)|con|cult|classic\w+|zombie|sul(?:l[ae])?|horror|thriller|western|azione|commedia|"
+                       r"drammatic\w+|poliziesc\w+|poliziottesc\w+|romantic\w+|fantasy|mystery|erotic\w+|storic\w+|fantascien\w+|peplum|noir|giallo)\b(?!\s*:)", re.I)
+# «Agghiacciante Thriller in italiano | …», «Commedia italiana 2026 completa in HD | …»
+_ANNUNCIO = re.compile(r"^(?:[\w'’]+\s+){0,2}(?:thriller|horror|western|commedia|dramma|documentario|giallo)\s+(?:in\s+(?:italiano|u?hd|4k)|complet[oa]|italian[oa]|cult|natalizi[oa]|romantic[oa]|20\d\d)\b(?!\s*:)", re.I)
 _SOLO_GENERE = re.compile(r'^(?:%s)(?:\s*[/,&e+-]\s*(?:%s))*(?:\s+(?:all[\'’]italiana|hd|4k|uhd|4k uhd|complet[oiae]))*$' % (_GENERI, _GENERI), re.I)
 _ORPELLI = re.compile(
     r'(?:\bil\s+)?\bfilm\s*(?:completo|intero|completi|compelto)\b.*$|(?<=\w\s)(?<!nel\s)(?<!il\s)(?<!un\s)(?<!del\s)(?<!al\s)(?<!primo\s)(?<!come\s)\bfilm\s+(?:' + _GENERI + r')\s*(?:complet[oi].*)?$|\s+complet[oiae]\s*$|\bby\s+film\s?&\s?clips.*$|\bfull\s*(?:movie|film)\b.*$|'
-    r'\bin\s+(?:hd|4k|italiano|versione restaurata)\b|\b(?:full\s*hd|hd|4k|uhd|1080p|remastered)\b|\bversione\s+restaurata\b|'
-    r'[\(\[](?:ita|eng|sub|hd|4k|uhd|full|film|audio|restaur|cult)[^)\]]*[\)\]]', re.I)
+    r'\bfull\s+\w+\s+movie\b.*$|\bin\s+(?:hd|4k|italiano|versione restaurata)\b|\b(?:full\s*hd|hd|4k|uhd|1080p|remastered)\b|\bversione\s+restaurata\b|'
+    r'\bsub\.?\s*(?:ita|eng|fra|fr|deutsch|deu|ger|esp|spa|por|rus|pol)\b|[\(\[](?:ita|eng|sub|hd|4k|uhd|full|film|audio|restaur|cult)[^)\]]*[\)\]]', re.I)
 # «Il suo piano era quasi perfetto... | Il Vedovo - Film Completo»: il titolo vero è l'ultimo.
 _IN_FONDO = re.compile(r"\s*(.{3,40}?)\s*[-–—(]\s*film\s+(?:\w+\s+)?complet(?!.*full movie)", re.I)
 _NON_TITOLO = re.compile(r"^(?:con|regia|di|il miglior|il meglio|asian|un film|una? )\b|\b(?:cinema|cast|%s)\b|^\S+ \S+ (?:e|&) \S+ \S+$" % _GENERI, re.I)
@@ -145,7 +149,7 @@ def _pezzi(grezzo):
     """I pezzi del titolo separati dalle barre o dalle faccine, con l'anno e il segno di ciò che è solo contorno."""
     pezzi, anno = [], 0
     grezzo = re.sub(r'(?<=\w|[\)\]!?.…])\s*%s+\s*(?=[^\s|])' % _EMOJI, ' | ', str(grezzo or ''))
-    grezzo = _ETICHETTA.sub('', _FILM_DI.sub('', grezzo))
+    grezzo = re.sub(r'\bMc(?=[A-Z]{2})', 'MC', _ETICHETTA.sub('', _FILM_DI.sub('', grezzo)))
     for numero, pezzo in enumerate(_spezza(grezzo)):
         con_anno = _ANNO.search(pezzo)
         nudo = re.sub(_EMOJI, ' ', pezzo).strip()
@@ -157,6 +161,9 @@ def _pezzi(grezzo):
             continue
         if solo and re.search(r'\|\s*[^\W\d_]{2}', grezzo[len(pezzo):]) and not re.match(r'\s*[|｜]\s*film', grezzo[len(pezzo):], re.I):
             anno = anno or int(solo.group(1))  # «1976 | Un maestro, una seconda occasione»
+            continue
+        if not numero and not con_anno and (_APERTURA.match(nudo) or _ANNUNCIO.match(nudo)) and '|' in grezzo[len(pezzo):].replace('｜', '|'):
+            pezzi.append({'testo': _spazzola(nudo), 'anno': False, 'contorno': True, 'annuncio': True})
             continue
         contorno = bool(_CONTORNO.search(nudo) or _SOLO_GENERE.match(_spazzola(nudo) or nudo) or _SOLO_PAROLE.match(nudo) or _GENERE_CON.match(nudo))
         utile = pezzo
@@ -178,15 +185,16 @@ def _pezzi(grezzo):
 
 
 def candidati(grezzo):
-    """Tutti i pezzi che potrebbero essere il titolo vero, nell'ordine in cui compaiono."""
-    fuori = []
+    """Tutti i pezzi che potrebbero essere il titolo vero, nell'ordine in cui compaiono: {testo: vero se sta nel primo pezzo}."""
+    fuori, primo = {}, True
     for p in _pezzi(grezzo)[0]:
         if not p['testo'] or p['contorno']:
             continue
         for testo in (p['testo'], _urlato(p['testo']), re.sub(r'\s*[\(\[][^)\]]*[\)\]]\s*', ' ', p['testo']).strip()):
             testo = ordina(_taglia(testo)) if testo else ''
             if len(testo) > 1 and testo not in fuori:
-                fuori.append(testo)
+                fuori[testo] = primo
+        primo = False
     return fuori
 
 
@@ -224,7 +232,7 @@ def pulisci(grezzo):
     pezzi, anno = _pezzi(grezzo)
     buoni = [p for p in pezzi if p['testo'] and not p['contorno']]
     if not buoni:
-        buoni = [p for p in pezzi if p['testo']]
+        buoni = sorted((p for p in pezzi if p['testo']), key=lambda p: bool(p.get('annuncio') or _SOLO_GENERE.match(p['testo']) or _SOLO_PAROLE.match(p['testo'])))
     if not buoni:
         return ' '.join(str(grezzo or '').split()), anno
     scelto = buoni[0]

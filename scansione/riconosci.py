@@ -34,6 +34,13 @@ CANALI = {
     'cg': ('CG Entertainment', 'eWzte2dR3JMxhDgv-PWqTw', ''),
     'bigtime': ('Bigtime', 'k-xJGWCgWVr3V4xuCOIuIQ', ''),
     'whiterose': ('Whiterose Pictures', 'TWf4t474Zdr_oTvIb7p08A', ''),
+    'fchorror': ('Film&Clips Horror', 'eAvnOVayL-xmQUCnZvIVyw', 'horror'),
+    'poliziottesco': ('Cinema Poliziottesco', 'qvAAKgK9kRJwlEIdMCCKwA', 'thriller'),
+    'fffmalavita': ('FFF Malavita', 'nlIHy-GFS1wu0lhUrgDikQ', 'thriller'),
+    'peplum': ('Western e Peplum', 'rScQ_gQ_aJs-A7ZfadxbLg', ''),
+    'grjngo': ('Grjngo', 'ZycS8foaGIQ0cb2Lg61u1g', 'western'),
+    'docuvisione': ('DocuVisione', 'xHKHdQ8-s6k4NN_Coy7qBw', 'documentario'),
+    'filmeclips': ('Film&Clips', 'NT5YLfnn2cQGIxGw8iOxJQ', ''),
     'kult': ('Kult Movie', 'jY5y1JFEqzq-iJoMF9MqTA', ''),
     'movieon': ('Movie On', 'NaxIVFW4xvY6ZlZDNuML4A', ''),
     'boxoffice': ('Boxoffice Italia', 'zhkZlwOzhFVIDsF7AMFSaA', ''),
@@ -42,6 +49,12 @@ CANALI = {
     'winx': ('Winx Club', 'wk4BQN1c2R6rTZe_5d6kiQ', 'anime'),
     'stilton': ('Geronimo Stilton', 'btZJk5f58mkvdGBooT9_YA', 'anime'),
 }
+# Canali in più lingue: valgono solo i video che dicono di essere in italiano.
+MISTI = ('grjngo', 'filmeclips')
+# Il canale più grande, migliaia di video: si tengono solo i film di cui si conosce l'anno, così il titolo è sicuro.
+SOLO_CON_ANNO = ('filmeclips',)
+# Canali che mescolano film doppiati e film in inglese con i sottotitoli: si tengono i primi.
+SOLO_DOPPIATI = ('fchorror', 'peplum', 'docuvisione', 'grjngo', 'filmeclips')
 # Canali che sembrano di chi ha i diritti: il programma li controlla da solo e li aggiunge soltanto se è vero.
 DA_CONTROLLARE = ('f2oVybn_ljvXhg0bgbQLeg', 'vpdTOOXQHIqG5WZtFr-ihQ')
 # Raccolte per genere: (raccolta, codice del canale, genere)
@@ -107,7 +120,11 @@ _ALTRA_LINGUA = re.compile(r'\bin english\b|\benglish\b(?! sub)|\bin inglese\b|\
 _ITALIANO = re.compile(r'\bital|\bita\b', re.I)
 # «ITA - HD - Tesla - con Ethan Hawke»: le sigle in testa non fanno parte del titolo.
 _SIGLE = re.compile(r'^\s*(?:(?:SUB\s?ITA|ITA/\w{3}|ENG/ITA|ITA|ENG|FULL HD|HD|SD|4K|UHD)\s*[-–|]\s*)+', re.I)
-_SOTTOTITOLI = re.compile(r'\bsub\.?\s*(?:ita|in italiano)\b|sottotitol', re.I)
+_IN_ITALIANO = re.compile(r"\bfilm\s+(?:[\w'’]+\s+){0,3}(?:complet[oi]|inter[oi])\b|\bcomplet[oi]\s+in\s+ital|\bin\s+italiano\b|\|\s*(?:film\s+|western\s+)?italiano\b|\bita\b", re.I)
+_STRANIERO = re.compile(r'\bfull\s+(?:\w+\s+){0,2}(?:movie|film)\b|\binglese\b|\benglish\b|\bganzer\b|\bcały\b|\bfilme\b|\bpel[ií]cula|\bfilm complet\b|\bcapítulo\b|\baudio\s+(?:eng|originale)', re.I)
+# Il genere o la qualità scritti nel titolo: bastano se il video di un distributore dura quanto un film.
+_DA_FILM = re.compile(r'\b(?:thriller|horror|western|commedia|dramma(?:tico)?|giallo|azione|fantascienza|poliziesco|poliziottesco|peplum|romantico|avventura|documentario|film)\b.*(?:\b(?:hd|uhd|4k|ita|italiano|complet[oi])\b|$)', re.I)
+_SOTTOTITOLI = re.compile(r'\bsub\.?\s*(?:ita|in italiano)\b|sottotitol(?!\w*\s+(?:in\s+)?(?:ingl|franc|tedes|spagn|disponib))', re.I)
 _ADULTI = re.compile(r'\berotic|\berotom|\bsesso\b|\bdecameron|\bporno|\blicenzios|\bescort\b|\bprostitut|\bvogliose?\b|\bsexy\b|\bhot\b|v\.?m\.?\s?18|sexploitation|\bnud[aeio]\b|\bsoft ?core\b|\bosé\b', re.I)
 _ANNO = re.compile(r'[\(\[]\s*(19\d\d|20[0-4]\d)\s*[\)\]]')
 _CODA = re.compile(r'Film\s?&\s?Clips|Azione\s?360|Iscriviti|Buona visione|https?://|#\w|►|▶|➡|COPYRIGHT|©|Selezionato da', re.I)
@@ -139,8 +156,8 @@ def _descrizione(testo):
     return voce
 
 
-def scheda(video, titolo, testo='', canale='', genere='', certo=False):
-    """La scheda del film, oppure None se il video non è un film intero in italiano."""
+def scheda(video, titolo, testo='', canale='', genere='', certo=False, lungo=False):
+    """La scheda del film, oppure None se il video non è un film intero in italiano. lungo: il video dura quanto un film."""
     if not re.match(r'^[\w-]{11}$', video or '') or not titolo or titolo.lstrip().upper().startswith('SCADUTO'):
         return None
     titolo = _SIGLE.sub('', html.unescape(titolo))
@@ -149,6 +166,12 @@ def scheda(video, titolo, testo='', canale='', genere='', certo=False):
     a_episodi = 'anime' in (genere, del_canale)
     if _NON_FILM.search(senza_firma):
         return None
+    if canale in MISTI and (not _IN_ITALIANO.search(titolo) or _STRANIERO.search(titolo)):
+        return None
+    if canale in SOLO_DOPPIATI and (_SOTTOTITOLI.search(titolo) or re.search(r'italian sub', titolo, re.I) and not re.search(r'film\s+complet[oi]', titolo, re.I)):
+        return None
+    if _STRANIERO.search(titolo) and not _IN_ITALIANO.search(titolo) and not _ITALIANO.search(titolo):
+        return None  # «Full Movie by Film&Clips»: è la versione inglese
     if a_episodi:
         if not _EPISODIO.search(titolo):
             return None
@@ -156,7 +179,7 @@ def scheda(video, titolo, testo='', canale='', genere='', certo=False):
         if _PUNTATA.search(senza_firma):
             return None
         etichettato = _FILM.search(titolo + ' ' + testo) or (_ANNO.search(titolo) and generi.da_testo(senza_firma))
-        if not certo and not etichettato:
+        if not certo and not etichettato and not (lungo and (canale in MISTI or _DA_FILM.search(senza_firma))):
             return None
     if _ALTRA_LINGUA.search(titolo) and not _ITALIANO.search(titolo):
         return None

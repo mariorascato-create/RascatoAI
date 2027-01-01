@@ -43,7 +43,7 @@ def scheda(pagina, pulito, anno):
     titolo, trama = pulito(film['name']), pulito(film.get('description'), 700)
     suoi = {_GENERI[g] for g in _etichetta(pagina, 'Genere').lower().split(', ') if g in _GENERI} or set(generi.dal_racconto(titolo, trama))
     s = {'t': titolo, 'a': anno(_etichetta(pagina, 'Anno') or film.get('datePublished')), 'd': _secondi(film.get('duration')), 'g': sorted(suoi),
-         'r': ', '.join(nomi('director').split(', ')[:3]), 'c': ', '.join(nomi('actor').split(', ')[:8]), 'tr': trama, 'img': figura, 'loc': figura, 'sf': figura}
+         'r': ', '.join(nomi('director').split(', ')[:3]), 'c': ', '.join(nomi('actor').split(', ')[:8]), 'tr': trama, 'img': figura}
     return {k: v for k, v in s.items() if v}
 
 

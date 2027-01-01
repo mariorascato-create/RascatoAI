@@ -5,6 +5,7 @@ import re
 import time
 import urllib.parse
 
+import riconosci
 import titoli
 
 RAKUTEN = 'https://gizmo.rakuten.tv/v3/'
@@ -20,6 +21,11 @@ WIKIPEDIA, WIKIDATA = 'https://it.wikipedia.org/w/api.php?', 'https://www.wikida
 _CONTATTO = {'User-Agent': 'RascatoTV/4.2 (https://github.com/mariorascato-create/RascatoAI; scansione notturna)', 'Accept-Encoding': 'gzip'}
 _FILM = re.compile(r'\b(?:film|lungometraggio|movie|documentario)\b', re.I)
 _ANNO = re.compile(r'\b(19\d\d|20[0-3]\d)\b')
+# I generi di Wikidata (proprietà P136) nei nostri.
+_GENERI_WIKI = {'Q130232': ('drammatico',), 'Q157443': ('commedia',), 'Q859369': ('commedia', 'drammatico'), 'Q860626': ('commedia', 'romantico'), 'Q1054574': ('romantico',), 'Q188473': ('azione',),
+                'Q319221': ('azione',), 'Q2484376': ('thriller',), 'Q959790': ('thriller',), 'Q1200678': ('thriller',), 'Q200092': ('horror',), 'Q471839': ('fantascienza',), 'Q157394': ('fantascienza',),
+                'Q1535153': ('fantascienza',), 'Q172980': ('western',), 'Q369747': ('storico',), 'Q645928': ('storico',), 'Q17013749': ('storico',), 'Q202866': ('famiglia',), 'Q1361932': ('famiglia',),
+                'Q93204': ('documentario',)}
 TEMPO = 7 * 60          # quanto può durare al massimo ogni notte la ricerca su Wikipedia
 RITMO = 0.34            # secondi tra una domanda e l'altra: Wikipedia ne accetta poche al secondo
 
@@ -74,7 +80,7 @@ class Enciclopedia:
     """Le domande a Wikipedia e Wikidata, al ritmo giusto e con un tempo massimo."""
 
     def __init__(self, dati):
-        self.dati, self.scadenza, self.ultima, self.domande = dati, time.time() + TEMPO, 0, 0
+        self.dati, self.scadenza, self.ultima, self.domande, self.mute = dati, time.time() + TEMPO, 0, 0, 0
 
     def finito(self):
         return time.time() > self.scadenza
@@ -91,6 +97,7 @@ class Enciclopedia:
                 if getattr(e, 'code', 0) in (400, 403, 404):
                     raise
                 time.sleep(3 * (giro + 1))
+        self.mute += 1  # nessuna risposta: ciò che manca non va creduto
         return {}
 
     def pagine(self, nomi):
@@ -111,14 +118,20 @@ class Enciclopedia:
         return trovate
 
     def schede(self, codici):
-        """{codice: (durate in minuti, in quante lingue ne parla Wikipedia)}."""
+        """{codice: (durate in minuti, in quante lingue ne parla Wikipedia, generi)}."""
         fuori = {}
         for posto in range(0, len(codici), 50):
             for codice, e in (self.chiedi(WIKIDATA, action='wbgetentities', ids='|'.join(codici[posto:posto + 50]), props='claims|sitelinks').get('entities') or {}).items():
-                valori = [((c.get('mainsnak') or {}).get('datavalue') or {}).get('value') or {} for c in (e.get('claims') or {}).get('P2047') or []]
+                valori, generi = [[((c.get('mainsnak') or {}).get('datavalue') or {}).get('value') or {} for c in (e.get('claims') or {}).get(voce) or []] for voce in ('P2047', 'P136')]
                 minuti = [abs(float(v.get('amount') or 0)) / (60 if str(v.get('unit', '')).endswith('Q11574') else 1) for v in valori]
-                fuori[codice] = [round(m) for m in minuti if m > 30], sum(1 for nome in e.get('sitelinks') or {} if nome.endswith('wiki'))
+                fuori[codice] = ([round(m) for m in minuti if m > 30], sum(1 for nome in e.get('sitelinks') or {} if nome.endswith('wiki')),
+                                 sorted({g for v in generi for g in _GENERI_WIKI.get(v.get('id'), ())}))
         return fuori
+
+
+def _voci(trovati, schede):
+    vuota = ([], 0, [])
+    return [[int(_ANNO.search(d).group(1)), schede.get(c, vuota)[0], _regista(d), schede.get(c, vuota)[1], schede.get(c, vuota)[2]] for c, d in trovati.items()]
 
 
 def _regista(descrizione):
@@ -126,10 +139,16 @@ def _regista(descrizione):
     return m.group(1).strip() if m else ''
 
 
-def noti(film, dati, cartella):
-    """Mette l'anno ai film che non lo hanno e segna in «k» quanto sono conosciuti.
+def _stesso(regista, registi):
+    """Vero se il cognome del regista è tra quelli indicati dalla fonte."""
+    cognome = titoli.senza_accenti(regista).split()[-1:]
+    return bool(cognome) and cognome[0] in titoli.senza_accenti(registi).split()
 
-    Ciò che ha già trovato resta in noti.json: {titolo: [[anno, durate, regista, lingue]]}. Ogni notte cerca solo i titoli nuovi.
+
+def noti(film, dati, cartella):
+    """Mette l'anno e il genere ai film che non li hanno e segna in «k» quanto sono conosciuti.
+
+    Ciò che ha già trovato resta in noti.json: {titolo: [[anno, durate, regista, lingue, generi]]}. Ogni notte cerca solo i titoli nuovi.
     """
     file, memoria = os.path.join(cartella, 'noti.json'), {}
     if os.path.exists(file):
@@ -140,27 +159,31 @@ def noti(film, dati, cartella):
         if 'anime' not in (s.get('g') or ()) and not ident.startswith(('ia:', 'arte:')):
             gruppi.setdefault(titoli.senza_accenti(s['t']), []).append(ident)
     peso = lambda k: max((1e9 if not i.startswith('yt:') else 0) + (film[i].get('_viste') or film[i].get('w') or 0) for i in gruppi[k])
-    nuovi = sorted((k for k in gruppi if k not in memoria), key=peso, reverse=True)
+    senza_genere = lambda k: any(not film[i].get('g') for i in gruppi[k]) and any(len(n) < 5 for n in memoria[k] or ())
+    nuovi = sorted((k for k in gruppi if k not in memoria or senza_genere(k)), key=peso, reverse=True)
     libro = Enciclopedia(dati)
     # 1. le voci che si chiamano proprio come il film, cinquanta alla volta
     for posto in range(0, len(nuovi), 200):
-        pezzo = nuovi[posto:posto + 200]
+        pezzo, mute = nuovi[posto:posto + 200], libro.mute
         forme = {k: list(dict.fromkeys(v for i in gruppi[k][:3] for v in _varianti(film[i]['t'], film[i].get('a')))) for k in pezzo}
         pagine = libro.pagine(list(dict.fromkeys(v for voci in forme.values() for v in voci)))
         if libro.finito():
             break
         codici = {k: {c: d for c, d in (pagine[v] for v in voci if v in pagine) if _FILM.search(d) and _ANNO.search(d)} for k, voci in forme.items()}
         schede = libro.schede(list(dict.fromkeys(c for trovati in codici.values() for c in trovati)))
+        if libro.mute > mute:
+            continue
         for k, trovati in codici.items():
-            memoria[k] = [[int(_ANNO.search(d).group(1)), schede.get(c, ([], 0))[0], _regista(d), schede.get(c, ([], 0))[1]] for c, d in trovati.items()]
+            memoria[k] = _voci(trovati, schede)
     diretti = sum(bool(memoria.get(k)) for k in nuovi)
     # 2. per i film senza anno rimasti fuori, la ricerca di Wikidata: una domanda a titolo, finché c'è tempo
-    muti = [k for k in sorted(gruppi, key=peso, reverse=True) if memoria.get(k) == [] and not any(film[i].get('a') for i in gruppi[k])]
+    muti = [k for k in sorted(gruppi, key=peso, reverse=True) if memoria.get(k) == [] and not any(film[i].get('a') for i in gruppi[k])
+            and any(film[i].get('f') not in riconosci.SOLO_CON_ANNO for i in gruppi[k])]
     cercati = 0
     for k in muti:
         if libro.finito():
             break
-        titolo = re.sub(r'\s*[\(\[][^)\]]*[\)\]]', '', film[gruppi[k][0]]['t']).strip()
+        titolo, mute = re.sub(r'\s*[\(\[][^)\]]*[\)\]]', '', film[gruppi[k][0]]['t']).strip(), libro.mute
         trovati = {}
         for v in libro.chiedi(WIKIDATA, action='wbsearchentities', search=titolo, language='it', uselang='it', type='item', limit=10).get('search') or []:
             d, nomi = v.get('description') or '', {titoli.senza_accenti(v.get('label')), titoli.senza_accenti((v.get('match') or {}).get('text'))}
@@ -169,7 +192,8 @@ def noti(film, dati, cartella):
         schede = libro.schede(list(trovati)) if trovati else {}
         if libro.finito():
             break
-        memoria[k] = [[int(_ANNO.search(d).group(1)), schede.get(c, ([], 0))[0], _regista(d), schede.get(c, ([], 0))[1]] for c, d in trovati.items()] or None
+        if libro.mute == mute:
+            memoria[k] = _voci(trovati, schede) or None
         cercati += 1
     # 3. si usano solo gli abbinamenti sicuri
     messi = 0
@@ -182,6 +206,10 @@ def noti(film, dati, cartella):
             durata = lambda n: bool(n[1]) and bool(lungo) and min(abs(lungo - m) - (9 if ident.startswith('yt:') else .15 * m) for m in n[1]) <= 0
             if s.get('a'):
                 giusti = [n for n in conosciuti if abs(n[0] - s['a']) <= 1]
+                if ident.startswith('wedo:') and not giusti:  # «Banana Joe (2025)»: è l'anno in cui è stato ripubblicato
+                    giusti = [n for n in conosciuti if n[0] < s['a'] and _stesso(n[2], s.get('r'))]
+                    if len({n[0] for n in giusti}) == 1:
+                        s['a'] = giusti[0][0]
             else:
                 giusti = [n for n in conosciuti if durata(n)]
                 if not giusti and len({n[0] for n in conosciuti}) == 1 and ' ' in k:  # senza durata vale solo un titolo di più parole e senza omonimi
@@ -191,6 +219,8 @@ def noti(film, dati, cartella):
                 s.setdefault('a', giusti[0][0])
                 if giusti[0][2] and not s.get('r'):
                     s['r'] = giusti[0][2]
+                if not s.get('g') and giusti[0][4:] and giusti[0][4]:
+                    s['g'] = list(giusti[0][4])
                 if max(n[3] for n in giusti):
                     s['k'] = max(n[3] for n in giusti)
     with open(file, 'w', encoding='utf-8') as f:

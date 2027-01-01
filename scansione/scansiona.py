@@ -24,15 +24,21 @@ import generi
 import recenti
 import riconosci
 import titoli
+import wedotv
 
 AGENTE = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-FORMATO = 2
+FORMATO = 3                 # 3: c'è anche wedotv, che la 4.1.0 non sa aprire
 FILE, STATO = 'catalogo.json', 'catalogo-stato.json'     # «film.json» resta com'era per chi ha ancora la 4.0.0
 MINIMO = 40 * 60            # sotto i 40 minuti non è un film intero
 ORA = int(time.time())
 ANNO_ORA = time.gmtime(ORA).tm_year
-PRECEDENZA = {'rai': 0, 'la7': 1, 'mds': 2, 'arte': 3, 'ia': 4, 'yt': 5, 'rak': 6}
-_GENERICI = {'completo', 'cinema classico', 'dramma passione', 'documentario completo', 'film romantico', 'film horror completo', 'film western', 'film noir', 'thriller psicologico completo', 'spaghetti western cult', 'intero', 'film', 'commedia sexy', 'dramma familiare', 'thriller psicologico', 'commedia romantica', 'italian movie'}
+PRECEDENZA = {'rai': 0, 'la7': 1, 'mds': 2, 'arte': 3, 'ia': 4, 'yt': 5, 'rak': 6, 'wedo': 7}
+_GENERICI = {'completo', 'cinema classico', 'dramma passione', 'documentario completo', 'film romantico', 'film horror completo', 'film western', 'film noir', 'thriller psicologico completo', 'spaghetti western cult', 'intero', 'film', 'commedia sexy', 'dramma familiare', 'thriller psicologico', 'commedia romantica', 'italian movie',
+             'adolescenti', 'occidentale', 'film in italiano', 'guarda ora', 'film per sognare', 'sottotitoli disponibili', 'buon natale'}
+# Parole che in un titolo di YouTube fanno solo da etichetta: «Sci Fi», «Drama, Romance», «Film Comico».
+_VOCABOLI = set(('film cinema movie sci fi war animation animazione comedia comedy commedia drama dramma romance romantico romcom teen gratis docu documentario documentary comico christmas holiday sport '
+                 'history biography music musical musicale kids family famiglia slasher monster action azione adventure avventura horror mystery crime thriller fantasy western streaming ita italiano hd '
+                 'completo completa sub muto classico cult remake sequel prequel colorato in bianco e nero serie').split())
 
 
 # --- rete ------------------------------------------------------------------
@@ -104,10 +110,10 @@ RAI = 'https://www.raiplay.it'
 
 
 def raiplay():
-    """Tutti i film che RaiPlay offre oggi, con le raccolte della sua prima pagina."""
+    """Tutti i film che RaiPlay offre oggi, anche quelli girati per la TV, con le raccolte della sua prima pagina."""
     slug = re.compile(r'/programmi/([A-Za-z0-9][\w-]*)')
     indice = dati(RAI + '/tipologia/film/index.json')
-    raccolte, trovati = [], []
+    raccolte, trovati, fiction = [], [], set()
     for blocco in indice.get('contents') or []:
         dentro = list(dict.fromkeys(slug.findall(json.dumps(blocco.get('contents') or []))))
         trovati += dentro
@@ -116,8 +122,11 @@ def raiplay():
             raccolte.append({'nome': nome, 'film': ['rai:' + s for s in dentro]})
     az = dati(RAI + '/dl/RaiTV/RaiPlayMobile/Prod/Config/programmiAZ-elenco.json')
     for voce in (v for lettera in az.values() for v in lettera):
-        if voce.get('tipology') == 'Film' and slug.search(voce.get('PathID') or ''):
-            trovati.append(slug.search(voce['PathID']).group(1))
+        nome = slug.search(voce.get('PathID') or '')
+        if nome and voce.get('tipology') in ('Film', 'Fiction'):
+            trovati.append(nome.group(1))
+            if voce['tipology'] == 'Fiction':
+                fiction.add(nome.group(1))
     try:
         trovati += slug.findall(testo(RAI + '/film/', attesa=60))
     except OSError:
@@ -127,6 +136,8 @@ def raiplay():
     def uno(nome):
         try:
             p = dati(RAI + '/programmi/%s.json' % nome)
+            if nome in fiction and (p.get('program_info') or {}).get('layout') != 'single':
+                return nome, None  # una serie a puntate
             percorso = p.get('first_item_path') or ''
             if not percorso:
                 return nome, None
@@ -141,7 +152,9 @@ def raiplay():
     guasti = [e for _, e in esiti if isinstance(e, Exception)]
     if len(guasti) > len(trovati) // 10:
         raise RuntimeError('RaiPlay: %d schede su %d non lette (%s)' % (len(guasti), len(trovati), guasti[0]))
-    return {'rai:' + nome: s for nome, s in esiti if isinstance(s, dict)}, raccolte
+    film = {'rai:' + nome: s for nome, s in esiti if isinstance(s, dict)}
+    print('RaiPlay: %d titoli tra le fiction, %d sono film interi' % (len(fiction), sum('rai:' + n in film for n in fiction)), flush=True)
+    return film, raccolte
 
 
 def scheda_rai(p, v):
@@ -333,13 +346,14 @@ def youtube(dizionario, leggi=_raccolta):
     mute = [r[1] for r, v in zip(raccolte, lette) if v is None and r[0].startswith('UULF')]
     if len(mute) > 6:
         raise RuntimeError('YouTube: %d canali su %d non letti' % (len(mute), len(riconosci.CANALI)))
-    video, grezzi = {}, {}
+    video, grezzi, letti = {}, {}, {}
     for (raccolta, canale, genere), voci in zip(raccolte, lette):
         for posto, v in enumerate(voci or []):
             durata, codice = int(v.get('duration') or 0), v.get('id')
             if durata < 15 * 60 or v.get('live_status') in ('is_upcoming', 'is_live'):
                 continue
-            s = riconosci.scheda(codice, v.get('title') or '', '', canale, genere, raccolta.startswith('PL'))
+            letti[codice] = v.get('title') or ''
+            s = riconosci.scheda(codice, v.get('title') or '', '', canale, genere, raccolta.startswith('PL'), durata >= 70 * 60)
             if not s or durata < MINIMO + 600 and 'anime' not in (s.get('g') or []):
                 continue
             if codice in video:
@@ -347,37 +361,48 @@ def youtube(dizionario, leggi=_raccolta):
                 continue
             video[codice] = dict(s, d=durata, _posto=posto if raccolta.startswith('UULF') else 9999, _viste=v.get('view_count') or 0)
             grezzi[codice] = v.get('title') or ''
-    titolo_vero(video, grezzi, dizionario)
+    titolo_vero(video, grezzi, dizionario, letti)
     return {'yt:' + k: snella(v) for k, v in video.items()}, mute
 
 
-def titolo_vero(video, grezzi, dizionario):
+def titolo_vero(video, grezzi, dizionario, letti):
     """Nei titoli come «Una donna in fuga | Speed Kills | HD» sceglie il pezzo che è davvero un titolo.
 
-    È quello che compare in più video diversi, oppure che un'altra fonte conosce come film.
+    È quello che compare in più video diversi, oppure che un'altra fonte conosce come film. letti: i titoli di tutti i
+    video dei canali, anche di quelli che non sono film in italiano: servono a riconoscere quali pezzi sono titoli.
     """
-    pezzi, voti = {}, collections.defaultdict(set)
+    pezzi, voti, primi = {}, collections.defaultdict(set), collections.defaultdict(set)
     attori = {chiave(n) for noti in dizionario.values() for s in noti for n in re.split(r',\s*', '%s, %s' % (s.get('c') or '', s.get('r') or '')) if n} | {'toto'}
-    for codice, grezzo in grezzi.items():
-        if 'anime' in (video[codice].get('g') or []):
+    for codice, grezzo in letti.items():
+        if 'anime' in (video.get(codice, {}).get('g') or []):
             continue
-        pezzi[codice] = titoli.candidati(riconosci._SIGLE.sub('', grezzo))
-        for pezzo in pezzi[codice]:
+        suoi = titoli.candidati(riconosci._SIGLE.sub('', grezzo))
+        if codice in video:
+            pezzi[codice] = list(suoi)
+        for pezzo, primo in suoi.items():
             voti[chiave(pezzo)].add(chiave(grezzo))
+            if primo:
+                primi[chiave(pezzo)].add(chiave(grezzo))
 
     def forza(pezzo):
         k = chiave(pezzo)
-        if len(voti.get(k, ())) > 9 or k in _GENERICI or k in attori:
+        tanti, davanti, noto = len(voti.get(k, ())), len(primi.get(k, ())), k in dizionario and (len(k) > 9 or ' ' in k)
+        if k in _GENERICI or k in attori or not noto and (set(k.split()) <= _VOCABOLI or tanti > 9 and davanti < 0.3 * tanti):
             return -1  # «Dramma familiare», «Antonio Banderas»: un'etichetta usata per tanti film, non un titolo
-        noto = 3 if k in dizionario and (len(k) > 9 or ' ' in k) else 0
-        return noto + min(4, len(voti.get(k, ())) - 1)
+        return 3 * noto + min(4, tanti - 1)
 
     for codice, elenco in pezzi.items():
         s = video[codice]
         attuale = forza(s['t'])
+        if not any(forza(p) > 0 and p != s['t'] and chiave(s['t']).endswith(' ' + chiave(p)) for p in elenco) and re.search(re.escape(s['t']) + r'\s*[\(\[](?:19|20)\d\d[\)\]]', grezzi[codice], re.I):
+            attuale = max(attuale, 0) + 2  # «Giarrettiera Colt (1968)»: accanto all'anno c'è il titolo
         migliore = max(elenco, key=lambda p: (forza(p), -elenco.index(p)), default='')
         if migliore and forza(migliore) > attuale and (attuale <= 0 or forza(migliore) >= attuale + 3) and 2 < len(migliore) < 70:
             s['t'] = migliore
+        if ': ' in s['t'] and forza(s['t']) <= (2 if chiave(s['t'].split(': ', 1)[1]) in dizionario else 0):  # «Mitologia e terrore: Ercole al centro della Terra»
+            davanti, dietro = (x.strip() for x in s['t'].split(': ', 1))
+            if len(chiave(dietro)) > 6 and ' ' in dietro and chiave(davanti) not in dizionario and len(primi.get(chiave(davanti), ())) < 2 and (chiave(dietro) in dizionario or primi.get(chiave(dietro))):
+                s['t'] = titoli.ordina(dietro[:1].upper() + dietro[1:])
     noti = attori | {chiave(n) for grezzo in grezzi.values() for n in titoli.nomi(grezzo)}
     for codice in pezzi:
         titolo, chi = titoli.senza_attore(video[codice]['t'], noti)
@@ -425,7 +450,8 @@ def fondi(film):
             capo, resto, copie = sciolti[0], [], []
             for altro in sciolti[1:]:
                 a, b = film[capo], film[altro]
-                stesso_anno = not a.get('a') or not b.get('a') or abs(a['a'] - b['a']) <= 1
+                scarto = 3 if altro.startswith('wedo:') else 1  # wedotv indica spesso l'anno in cui il film è uscito in Italia
+                stesso_anno = not a.get('a') or not b.get('a') or abs(a['a'] - b['a']) <= scarto
                 simile = not a.get('d') or not b.get('d') or abs(a['d'] - b['d']) <= 0.12 * max(a['d'], b['d'])
                 (copie if stesso_anno and simile and 'anime' not in (a.get('g') or []) else resto).append(altro)
             scheda = dict(film[capo])
@@ -488,12 +514,18 @@ def scansiona(cartella):
     for ident, s in tutti.items():
         if ident.startswith(('rai:', 'rak:')) and s.get('a'):
             dizionario[chiave(s['t'])].append(s)
+    leggi('wedotv', 'wedo', lambda: wedotv.leggi(testo, insieme, pulito, anno, MINIMO))
+    for ident, s in tutti.items():
+        if ident.startswith('wedo:') and chiave(s['t']) not in dizionario:
+            dizionario[chiave(s['t'])].append(s)
     leggi('YouTube', 'yt', con_canali)
     completa(tutti, dizionario)
     try:
         recenti.noti(tutti, dati, cartella)
     except Exception as e:  # senza gli anni l'elenco vale lo stesso
         problemi.append('Wikipedia: %s' % e)
+    for ident in [i for i, s in tutti.items() if s.get('f') in riconosci.SOLO_CON_ANNO and not s.get('a')]:
+        del tutti[ident]
     elenco, stato = componi(tutti, raccolte or vecchio.get('raccolte') or [], problemi, vecchio, dizionario)
     elenco['tv'] = canali.raccogli(testo, vecchio.get('tv') or [], problemi)
     stato['tv'] = len(elenco['tv'])
