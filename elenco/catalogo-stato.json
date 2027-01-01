@@ -1,27 +1,36 @@
 {
  "formato": 3,
- "creato": 1798817017,
- "film": 7668,
+ "creato": 1798830170,
+ "film": 7678,
  "conto": {
-  "rai": 748,
-  "yt": 5742,
+  "rai": 750,
+  "yt": 5747,
   "rak": 933,
   "ia": 40,
-  "la7": 43,
-  "mds": 449,
+  "la7": 42,
+  "mds": 453,
   "arte": 37,
   "lib": 13,
   "wedo": 124
  },
- "nuovi": 3,
+ "nuovi": 12,
  "titoli_nuovi": [
-  "La ragazza con la pistola",
-  "La rivoluzione di Assunta contro il tradimento",
-  "una commedia cult da Oscar"
+  "Una clessidra per amarti",
+  "The fox",
+  "Il giardino segreto",
+  "Togo - Una grande amicizia",
+  "Non sposate le mie figlie! 2",
+  "Una tata per forza",
+  "Dragon Ball Z: l'invasione di Neo Nameck",
+  "Dragon Ball Z: le origini del mito",
+  "INSANITARIUM – I pazienti diventano assassini",
+  "RESURRECION – L’uomo che aveva scelto di sparire",
+  "Terry's Show",
+  "The Voices"
  ],
  "problemi": [],
  "tv": 329,
  "mondo": 101,
- "byte": 2988297,
- "sha256": "025a9063202fab323f1b86d6376d0847f8fa4c8bbc9fe35cca7331baab91d1a3"
+ "byte": 2994636,
+ "sha256": "1a626ab47d9e08ff40998621e16d7a2557889b9775da5fe70a0562e3a337b4f8"
 }
