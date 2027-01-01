@@ -26,7 +26,8 @@ import riconosci
 import titoli
 
 AGENTE = 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
-FORMATO = 1
+FORMATO = 2
+FILE, STATO = 'catalogo.json', 'catalogo-stato.json'     # «film.json» resta com'era per chi ha ancora la 4.0.0
 MINIMO = 40 * 60            # sotto i 40 minuti non è un film intero
 ORA = int(time.time())
 ANNO_ORA = time.gmtime(ORA).tm_year
@@ -405,6 +406,8 @@ def completa(film, dizionario):
             if n.get('g') and (not s.get('g') or ident.startswith('yt:')):
                 s['g'] = sorted(set(s.get('g') or []) | set(n['g']))
     for s in film.values():
+        if 'natale' not in (s.get('g') or []) and generi.di_natale(s):
+            s['g'] = sorted(set(s.get('g') or []) | {'natale'})
         if s.get('a') and s['a'] <= 1965 and 'muto' not in (s.get('g') or []) and 'anime' not in (s.get('g') or []):
             s['g'] = sorted(set(s.get('g') or []) | {'classici'})
 
@@ -427,7 +430,7 @@ def fondi(film):
                 (copie if stesso_anno and simile and 'anime' not in (a.get('g') or []) else resto).append(altro)
             scheda = dict(film[capo])
             for altro in copie:
-                for campo in ('a', 'r', 'c', 'tr'):
+                for campo in ('a', 'r', 'c', 'tr', 'k'):
                     if film[altro].get(campo) and not scheda.get(campo):
                         scheda[campo] = film[altro][campo]
                 if film[altro].get('g'):
@@ -443,8 +446,8 @@ def fondi(film):
 
 def scansiona(cartella):
     vecchio = {}
-    file = os.path.join(cartella, 'film.json')
-    if os.path.exists(file):
+    file = next((f for f in (os.path.join(cartella, n) for n in (FILE, 'film.json')) if os.path.exists(f)), None)
+    if file:
         with open(file, encoding='utf-8') as f:
             vecchio = json.load(f)
     prima = vecchio.get('film') or {}
@@ -488,9 +491,9 @@ def scansiona(cartella):
     leggi('YouTube', 'yt', con_canali)
     completa(tutti, dizionario)
     try:
-        recenti.anni(tutti, dati, insieme, cartella)
-    except Exception as e:  # senza anni l'elenco vale lo stesso
-        problemi.append('Wikidata: %s' % e)
+        recenti.noti(tutti, dati, cartella)
+    except Exception as e:  # senza gli anni l'elenco vale lo stesso
+        problemi.append('Wikipedia: %s' % e)
     elenco, stato = componi(tutti, raccolte or vecchio.get('raccolte') or [], problemi, vecchio, dizionario)
     elenco['tv'] = canali.raccogli(testo, vecchio.get('tv') or [], problemi)
     stato['tv'] = len(elenco['tv'])
@@ -507,6 +510,7 @@ def componi(tutti, raccolte, problemi, vecchio, dizionario):
     film = fondi(tutti)
     prima = vecchio.get('film') or {}
     conosciuti = set(prima) | {a for s in prima.values() for a in s.get('alt') or []}
+    fonti_di_ieri = {i.split(':')[0] for i in conosciuti}
     nuovi = []
     for ident, s in film.items():
         s.pop('_posto', None)
@@ -516,7 +520,7 @@ def componi(tutti, raccolte, problemi, vecchio, dizionario):
         vecchia = prima.get(ident) or next((prima[a] for a in s.get('alt') or [] if a in prima), None)
         if vecchia is not None or ident in conosciuti:
             s['n'] = (vecchia or {}).get('n', 0)
-        elif prima:
+        elif ident.split(':')[0] in fonti_di_ieri:  # una fonte appena aggiunta non riempie tutto di «Nuovo»
             s['n'] = ORA
             nuovi.append(ident)
         if not s.get('n'):
@@ -540,9 +544,9 @@ def scrivi(cartella, elenco, stato):
     os.makedirs(cartella, exist_ok=True)
     grezzo = json.dumps(elenco, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
     stato.update(byte=len(grezzo), sha256=hashlib.sha256(grezzo).hexdigest())
-    with open(os.path.join(cartella, 'film.json'), 'wb') as f:
+    with open(os.path.join(cartella, FILE), 'wb') as f:
         f.write(grezzo)
-    with open(os.path.join(cartella, 'stato.json'), 'w', encoding='utf-8') as f:
+    with open(os.path.join(cartella, STATO), 'w', encoding='utf-8') as f:
         json.dump(stato, f, ensure_ascii=False, indent=1)
 
 

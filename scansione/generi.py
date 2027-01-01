@@ -42,5 +42,19 @@ def da_testo(testo):
     return [codice for codice, spia in _SPIE if spia.search(testo or '')]
 
 
+_NATALE = re.compile(r'\bnatal|christmas|\bxmas\b|santa claus|babbo natale|\bvischio\b|\bsilent night\b|\bschiaccianoci\b', re.I)
+_FESTE = re.compile(r'natalizi|\bnatale\b|vigilia di natale|\bchristmas\b', re.I)
+
+
+def di_natale(scheda):
+    """Vero per i film di Natale: lo dice il titolo, oppure la trama di una commedia o di un film per famiglie."""
+    titolo, trama, suoi = scheda.get('t') or '', scheda.get('tr') or '', set(scheda.get('g') or ())
+    if 'documentario' in suoi or re.search(r'\bnatal(?:e|ia|ino) (?:ginzburg|di roma)|natalia', titolo, re.I):
+        return False
+    if _NATALE.search(titolo):
+        return True
+    return bool(suoi & {'romantico', 'famiglia', 'commedia'}) and (len(_FESTE.findall(trama)) >= 2 or bool(_FESTE.search(trama[:160])))
+
+
 def etichetta(codici):
     return ', '.join(NOMI[c] for c in codici if c in NOMI)
