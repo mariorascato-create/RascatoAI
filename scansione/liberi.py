@@ -38,7 +38,8 @@ def contenuto(grezzo):
     posto = grezzo.index(b'4:info') + 6
     impronta = hashlib.sha1(grezzo[posto:_leggi(grezzo, posto)[1]]).hexdigest()
     copie = tutto.get(b'url-list') or []
-    copie = [c.decode() for c in (copie if isinstance(copie, list) else [copie]) if c.startswith(b'https://')]
+    copie = [re.sub(r'^http://(?=archive\.org/)', 'https://', c.decode()) for c in (copie if isinstance(copie, list) else [copie])]
+    copie = [c for c in copie if c.startswith('https://')]
     nome = dentro[b'name'].decode('utf-8', 'replace')
     if b'files' in dentro:
         return impronta, copie, [(nome + '/' + '/'.join(p.decode('utf-8', 'replace') for p in f[b'path']), f[b'length']) for f in dentro[b'files']]
