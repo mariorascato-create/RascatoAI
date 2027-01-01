@@ -77,13 +77,13 @@ def _ora(quando):
     return time.strftime('%H:%M', time.localtime(quando))
 
 
-def _voce_sera(ident, f):
-    """La tessera di un film in onda stasera: la rete, l'ora e il titolo."""
+def _voce_sera(ident, f, subito):
+    """La tessera di un film di stasera: la rete, l'ora e il titolo. subito: si può vedere quando si vuole."""
     canale = tv.trova(f['c'])
-    voce = xbmcgui.ListItem('%s  %s' % (_ora(f['da']), f['t']), offscreen=True)
+    voce = xbmcgui.ListItem(f['t'] if subito else '%s  %s' % (_ora(f['da']), f['t']), offscreen=True)
     voce.setProperty('id', ident)
-    voce.setProperty('canale', canale['n'])
-    voce.setProperty('numero', str(canale.get('c') or ''))
+    voce.setProperty('canale', 'Quando vuoi' if subito else canale['n'])
+    voce.setProperty('numero', '' if subito else str(canale.get('c') or ''))
     voce.setArt({'thumb': tv.figura_rai(f.get('img', '')) or figura('tv_%s.jpg' % canale['g'])})
     return voce
 
@@ -238,26 +238,19 @@ class Pagina(xbmcgui.WindowXML):
     def _racconta_sera(self, f):
         titolo = misure.accorcia(f['t'], 52, self.TITOLO, 2, True)
         self.setProperty('due', '1' if len(misure.righe(titolo, 52, self.TITOLO, True)) > 1 else '')
-        self.setProperty('fonte', '%s  ·  %s' % ('IN ONDA ADESSO' if f['da'] <= time.time() else 'STASERA IN TV', tv.trova(f['c'])['n'].upper()))
+        copia, rete = f.get('k') if f.get('k') in self.film else '', tv.trova(f['c'])['n']
+        self.setProperty('fonte', 'QUANDO VUOI  ·  ' + catalogo.FONTI[catalogo.tipo(copia)].upper() if copia else '%s  ·  %s' % ('IN ONDA ADESSO' if f['da'] <= time.time() else 'STASERA IN TV', rete.upper()))
         self.setProperty('titolo', titolo)
-        self.setProperty('dati', 'Dalle %s alle %s%s' % (_ora(f['da']), _ora(f['al']), '  ·  %d' % f['a'] if f.get('a') else ''))
+        self.setProperty('dati', ('Gratis e dall\'inizio, all\'ora che vuoi tu' if copia else 'Dalle %s alle %s' % (_ora(f['da']), _ora(f['al']))) + ('  ·  %d' % f['a'] if f.get('a') else ''))
         self.setProperty('trama', misure.accorcia(f.get('tr') or '', 25, *self.RIGHE))
-        self.setProperty('cast', 'Puoi vederlo anche subito, dall\'inizio.' if f.get('k') in self.film else '')
+        self.setProperty('cast', 'Va anche in TV alle %s su %s.' % (_ora(f['da']), rete) if copia and f['da'] > time.time() else '')
 
     def _apri_sera(self, f):
-        """Se il film è cominciato parte il canale; altrimenti si dice quando comincia. Se è anche in elenco si può vederlo dall'inizio."""
-        canale, copia, adesso = tv.trova(f['c']), f.get('k') if f.get('k') in self.film else '', f['da'] - 120 <= time.time()
-        if adesso and not copia:
-            guarda_canale('tv:' + f['c'])
-            return
-        testo = '«%s» %s su %s.' % (f['t'], 'è già cominciato' if adesso else 'comincia alle ' + _ora(f['da']), canale['n'])
-        if copia:
-            scelta = xbmcgui.Dialog().yesnocustom(base.NOME, testo + '[CR][CR]È anche gratis su %s: lì lo vedi dall\'inizio.' % catalogo.FONTI[catalogo.tipo(copia)], 'Dall\'inizio', nolabel='Chiudi', yeslabel='Apri il canale')
-        else:
-            scelta = 1 if xbmcgui.Dialog().yesno(base.NOME, testo + '[CR][CR]Apro il canale adesso?', nolabel='No', yeslabel='Apri') else 0
-        if scelta == 2:
-            self.apri_film(copia)
-        elif scelta == 1:
+        """Se il film è anche in elenco si apre la sua scheda: si vede quando si vuole. Altrimenti parte il canale, o si dice quando comincia."""
+        if f.get('k') in self.film:
+            self.apri_film(f['k'])
+        elif f['da'] - 120 <= time.time() or xbmcgui.Dialog().yesno(
+                base.NOME, '«%s» comincia alle %s su %s.[CR][CR]Apro il canale adesso?' % (f['t'], _ora(f['da']), tv.trova(f['c'])['n']), nolabel='No', yeslabel='Apri'):
             guarda_canale('tv:' + f['c'])
 
     def racconta(self, ident):
@@ -463,7 +456,7 @@ class Casa(Pagina):
         scelti = tv.del_gruppo('miei', tutti)
         prime = scelti + [c for c in tv.del_gruppo('nazionali', tutti) if c not in scelti]
         file = [('TV in diretta', [('tv:' + c['i'], c) for c in prime[:40]], 'tv', len(tutti))] if prime else []
-        sera = tv.stasera()
+        sera = tv.stasera(self.film)
         if sera:
             file.append(('Film stasera in TV', [('st:%s:%d' % (f['c'], f['da']), f) for f in sera], 'stasera', len(sera)))
         return (file + catalogo.file_casa(self.film))[:QUANTE_FILE]
@@ -505,7 +498,7 @@ class Casa(Pagina):
             righe = [self.tessera(c) for _, c in elenco_film] + [_voce_pagina('Tutti i canali[CR]%s' % base.numero(quanti), 'tv')]
         elif chiave == 'stasera':
             self.sera = dict(elenco_film)
-            righe = [_voce_sera(i, f) for i, f in elenco_film]
+            righe = [_voce_sera(i, f, f.get('k') in self.film) for i, f in elenco_film]
         else:
             for ident, scheda in elenco_film:
                 self.film.setdefault(ident, scheda)

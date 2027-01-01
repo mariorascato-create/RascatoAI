@@ -60,9 +60,14 @@ def del_gruppo(codice, tutti=None):
     return [c for c in tutti if c.get('t') == codice] if codice != 'tutti' else tutti
 
 
-def stasera():
-    """I film in onda questa sera che non sono ancora finiti, dal primo che comincia."""
-    return [f for f in catalogo._base().get('stasera') or [] if f['al'] > time.time() and trova(f['c'])]
+TARDI = 22                  # un film che comincia dopo quest'ora interessa solo se si può vedere quando si vuole
+
+
+def stasera(film):
+    """I film di questa sera: prima quelli che sono anche in elenco, da vedere quando si vuole, poi quelli in onda a un'ora comoda."""
+    oggi = [f for f in catalogo._base().get('stasera') or [] if trova(f['c'])]
+    subito = list({f['k']: f for f in reversed(oggi) if f.get('k') in film and f['al'] > time.time() - 43200}.values())[::-1]
+    return subito + [f for f in oggi if f.get('k') not in film and f['al'] > time.time() and 12 <= time.localtime(f['da']).tm_hour < TARDI]
 
 
 def cerca(testo, massimo=5):

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.kodicinemaitalia" name="Rascato TV &amp; Cinema" version="4.7.0" provider-name="Mario - progetto indipendente">
+<addon id="plugin.video.kodicinemaitalia" name="Rascato TV &amp; Cinema" version="4.7.1" provider-name="Mario - progetto indipendente">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="inputstream.adaptive" version="2.0.0" optional="true"/>
@@ -18,7 +18,10 @@
         <language>it</language>
         <platform>all</platform>
         <license>MIT</license>
-        <news>4.7.0 (01/01/2027)
+        <news>4.7.1 (01/01/2027)
+- «Film stasera in TV»: davanti ci sono i film che puoi vedere quando vuoi, gratis e dall'inizio. Gli altri compaiono solo se cominciano prima delle 22
+
+4.7.0 (01/01/2027)
 - I canali in diretta di Pluto TV, gratis, con film e serie tutto il giorno: sono nella pagina TV, nel gruppo «Pluto TV». Sulle tessere si legge che cosa va in onda
 - Nella fila «Film stasera in TV» anche TV8 e Cielo
 

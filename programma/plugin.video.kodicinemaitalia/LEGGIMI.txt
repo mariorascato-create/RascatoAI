@@ -19,9 +19,9 @@ Sulle tessere di Rai e Mediaset si legge che cosa va in onda in quel momento.
 Una TV locale può essere spenta o cambiare indirizzo: ogni notte la scansione prova quali rispondono.
 
 FILM STASERA IN TV
-Sotto i canali c'è la fila dei film in onda dalle 19 all'una sulle reti Rai e Mediaset, su TV8 e su Cielo, presi dai loro palinsesti. Premi OK: se il film è cominciato parte il canale, altrimenti il programma ti dice a che ora comincia.
-Se lo stesso film è gratis anche in elenco, puoi scegliere «Dall'inizio» e vederlo subito.
-I film già finiti spariscono dalla fila. Le reti possono cambiare programma all'ultimo momento.
+La fila raccoglie i film della sera su Rai, Mediaset, TV8 e Cielo, presi dai loro palinsesti.
+Davanti ci sono quelli segnati «Quando vuoi»: sono anche nell'elenco dei film gratuiti, quindi li vedi dall'inizio all'ora che preferisci.
+Poi ci sono quelli che si vedono solo in diretta, con l'ora e il canale, se cominciano prima delle 22. Premi OK: se il film è cominciato parte il canale, altrimenti il programma ti dice a che ora comincia.
 
 I CANALI DI PLUTO TV
 Il gruppo «Pluto TV» raccoglie i suoi canali in diretta, gratis e con la sua pubblicità: film, serie, documentari, cartoni e musica tutto il giorno. Il programma li legge da solo pochi minuti dopo l'installazione e aggiorna i programmi ogni sei ore.
