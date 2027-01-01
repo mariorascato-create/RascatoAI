@@ -1,26 +1,38 @@
 """La TV in diretta: i canali dell'elenco, che cosa va in onda adesso e il flusso di chi trasmette."""
+import os
 import threading
 import time
 
 from resources.lib import base, catalogo, rete, titoli
-from resources.lib.fonti import raiplay, youtube
+from resources.lib.fonti import pluto, raiplay, youtube
 
-GRUPPI = (('tutti', 'Tutti'), ('miei', 'I miei'), ('nazionali', 'Nazionali'), ('ucraina', 'Ucraina'), ('russo', 'In russo'), ('mondo', 'Dal mondo'),
+GRUPPI = (('tutti', 'Tutti'), ('miei', 'I miei'), ('nazionali', 'Nazionali'), ('pluto', 'Pluto TV'), ('ucraina', 'Ucraina'), ('russo', 'In russo'), ('mondo', 'Dal mondo'),
           ('film', 'Film e serie'), ('notizie', 'Notizie'), ('bambini', 'Bambini'), ('cultura', 'Cultura'), ('sport', 'Sport'), ('musica', 'Musica'), ('campania', 'Campania'), ('locali', 'Altre regioni'))
 NOMI = {'rai': 'Rai', 'mediaset': 'Mediaset', 'discovery': 'Discovery', 'la7': 'LA7', 'altre': 'TV nazionale', 'campania': 'Campania', 'locali': 'TV locale',
-        'ucraina': 'Ucraina', 'russo': 'In russo', 'mondo': 'Dal mondo'}
+        'ucraina': 'Ucraina', 'russo': 'In russo', 'mondo': 'Dal mondo', 'pluto': 'Pluto TV'}
 VICINE, ESTERE = ('campania', 'locali'), ('ucraina', 'russo', 'mondo')
 MIEI = base.percorso('canali.json')
 _ONDA_RAI = 'https://www.raiplay.it/palinsesto/onAir.json'
 _ONDA_MEDIASET = 'https://static3.mediasetplay.mediaset.it/apigw/nownext/%s.json'
 VALE = 240                  # secondi prima di richiedere che cosa c'è in onda
 _onda, _blocco = {}, threading.Lock()
+_pluto = {}                 # i canali di Pluto TV già letti e di quando è il file
 
 
 def canali():
     """Tutti i canali: prima quelli con il numero del telecomando, in fondo le TV dal mondo nell'ordine della scansione."""
     return sorted(catalogo._base().get('tv') or [], key=lambda c: (c['g'] in VICINE, c['g'] == 'locali', c.get('c') or 9999, c['n'].lower())) \
-        + list(catalogo._base().get('mondo') or [])
+        + _di_pluto() + list(catalogo._base().get('mondo') or [])
+
+
+def _di_pluto():
+    """I canali di Pluto TV: li legge il servizio, perché cambiano secondo il Paese da cui ci si collega."""
+    if not base.opzione('pluto') or not os.path.exists(pluto.TV):
+        return []
+    di_quando = os.path.getmtime(pluto.TV)
+    if _pluto.get('quando') != di_quando:
+        _pluto.update(quando=di_quando, canali=base.leggi(pluto.TV, {}).get('canali') or [])
+    return _pluto['canali']
 
 
 def trova(ident):
@@ -42,8 +54,8 @@ def del_gruppo(codice, tutti=None):
         scelti = miei()
         return sorted((c for c in tutti if c['i'] in scelti), key=lambda c: scelti.index(c['i']))
     if codice == 'nazionali':
-        return [c for c in tutti if c['g'] not in VICINE + ESTERE and (c.get('c') or 999) < 100]
-    if codice in VICINE + ESTERE:
+        return [c for c in tutti if c['g'] not in VICINE + ESTERE + ('pluto',) and (c.get('c') or 999) < 100]
+    if codice in VICINE + ESTERE + ('pluto',):
         return [c for c in tutti if c['g'] == codice]
     return [c for c in tutti if c.get('t') == codice] if codice != 'tutti' else tutti
 
@@ -70,6 +82,9 @@ def figura_rai(percorso):
 
 def adesso(canale):
     """Il programma in onda già conosciuto: {'t': titolo, 'd': trama, 'da': inizio, 'a': fine, 'img': figura}, oppure vuoto."""
+    if canale['g'] == 'pluto':
+        ora = time.time()
+        return next(({'t': t, 'd': d, 'da': da, 'a': a, 'img': img} for da, a, t, d, img in canale.get('p') or [] if da <= ora < a), {})
     programma = _onda.get(canale.get('o') or '') or {}
     return programma if programma.get('a', 0) > time.time() else {}
 
@@ -142,6 +157,8 @@ def flusso(canale):
     url = canale['u']
     if url.startswith('rai:'):
         return dict(raiplay.flusso('/dirette/%s.json' % url[4:], diretta=True), adattivo=True)
+    if url.startswith('pluto:'):
+        return pluto.flusso(url[6:], 'channel')
     if url.startswith('yt:'):
         return {'video': youtube.in_onda(canale)}
     nazionale = canale['g'] not in VICINE

@@ -132,6 +132,7 @@ PROVE = (
     ('TV Discovery', lambda: _diretta(('Nove', 'DMAX', 'Real Time'))),
     ('TV8 e Cielo', lambda: _diretta(('TV8', 'Cielo'))),
     ('TV locali', lambda: _diretta(tuple(c['n'] for c in tv.del_gruppo('campania')[:3]))),
+    ('Canali di Pluto TV', lambda: _diretta(tuple(c['n'] for c in tv.del_gruppo('pluto')[:3])) if tv.del_gruppo('pluto') else 'arrivano entro qualche minuto'),
     ('TV ucraine', lambda: _diretta(('24 Kanal', '1+1', 'Espreso'))),
     ('TV dal mondo', lambda: _diretta(('Nastojaščee Vremja', 'France 24', 'Al Jazeera English'))),
     ('RaiPlay', _raiplay),

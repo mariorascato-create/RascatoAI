@@ -7,7 +7,7 @@ from resources.lib.fonti import la7, mediaset, pluto, raiplay
 
 STATO = base.percorso('ricerca.json')
 ORA, GIORNO = 3600, 86400
-OGNI = {'pluto': 3 * GIORNO, 'rai': 6 * ORA, 'la7': 6 * ORA, 'mds': 6 * ORA}
+OGNI = {'pluto': 3 * GIORNO, 'rai': 6 * ORA, 'la7': 6 * ORA, 'mds': 6 * ORA, 'ptv': 6 * ORA}
 
 
 def in_parallelo(funzione, elenco, quanti=4):
@@ -84,6 +84,13 @@ def giro(fermo, elenco_fermo):
                 base.registra('Pluto TV', 'elenco non letto', problemi[0])
         except rete.ErroreRete as e:
             base.registra('Pluto TV', 'elenco non letto', e)
+    if base.opzione('pluto') and _da_fare(quando, 'ptv') and not fermo():
+        quando['ptv'] = int(time.time()) - OGNI['ptv'] + ORA  # se non riesce, riprova fra un'ora
+        try:
+            if pluto.aggiorna_canali():
+                quando['ptv'] = int(time.time())
+        except (rete.ErroreRete, AttributeError, TypeError) as e:
+            base.registra('Pluto TV', 'canali in diretta non letti', e)
     if _da_fare(quando, 'mds') and not fermo():
         _protezioni(fermo)
         quando['mds'] = int(time.time()) if not fermo() else 0

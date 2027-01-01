@@ -282,6 +282,11 @@ def guarda_canale(maniglia, ident):
     except Serve as e:
         _installa_e_riparti(maniglia, e, azione='canale', id=ident)
         return
+    except pluto.Protetto:
+        _rispondi(maniglia)
+        if xbmcgui.Dialog().yesno(base.NOME, '«%s» in questo momento è protetto: si vede solo nella app Pluto TV, gratuita.[CR][CR]La apro?' % canale['n'], nolabel='No', yeslabel='Apri'):
+            esterno.apri(['https://pluto.tv/it/live-tv/' + canale['u'][6:]], pluto.APP, 'Pluto TV')
+        return
     except raiplay.Protetto as e:
         _rispondi(maniglia)
         if xbmcgui.Dialog().yesno(base.NOME, 'In questo momento la Rai trasmette un programma protetto su %s.[CR][CR]Lo apro fuori da Kodi?' % canale['n'], nolabel='No', yeslabel='Apri'):

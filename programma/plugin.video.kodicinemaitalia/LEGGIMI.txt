@@ -5,7 +5,7 @@ Fa vedere la TV italiana in diretta, le TV ucraine e quelle dal resto del mondo,
 
 COME SI USA
 - Freccia destra e sinistra: scorri una fila. Freccia giù: passi alla fila dopo. La prima è la TV, poi vengono le ultime uscite gratis e i film recenti.
-- OK su un canale: parte la diretta. OK di nuovo su «Tutti i canali» apre la pagina con i gruppi: Nazionali, Ucraina, In russo, Dal mondo, Film e serie, Notizie, Bambini, Cultura, Sport, Musica, Campania, Altre regioni.
+- OK su un canale: parte la diretta. OK di nuovo su «Tutti i canali» apre la pagina con i gruppi: Nazionali, Pluto TV, Ucraina, In russo, Dal mondo, Film e serie, Notizie, Bambini, Cultura, Sport, Musica, Campania, Altre regioni.
 - OK su un film: si apre la sua scheda. Da lì premi «Guarda».
 - Freccia a sinistra dal primo film: si apre il menu con Cerca, TV, Generi, Preferiti, Visti e Impostazioni.
 - Cerca: scrivi titolo, attore, regista, genere o anni. Vale anche «western anni 60».
@@ -19,9 +19,13 @@ Sulle tessere di Rai e Mediaset si legge che cosa va in onda in quel momento.
 Una TV locale può essere spenta o cambiare indirizzo: ogni notte la scansione prova quali rispondono.
 
 FILM STASERA IN TV
-Sotto i canali c'è la fila dei film in onda dalle 19 all'una sulle reti Rai e Mediaset, presi dai loro palinsesti. Premi OK: se il film è cominciato parte il canale, altrimenti il programma ti dice a che ora comincia.
+Sotto i canali c'è la fila dei film in onda dalle 19 all'una sulle reti Rai e Mediaset, su TV8 e su Cielo, presi dai loro palinsesti. Premi OK: se il film è cominciato parte il canale, altrimenti il programma ti dice a che ora comincia.
 Se lo stesso film è gratis anche in elenco, puoi scegliere «Dall'inizio» e vederlo subito.
 I film già finiti spariscono dalla fila. Le reti possono cambiare programma all'ultimo momento.
+
+I CANALI DI PLUTO TV
+Il gruppo «Pluto TV» raccoglie i suoi canali in diretta, gratis e con la sua pubblicità: film, serie, documentari, cartoni e musica tutto il giorno. Il programma li legge da solo pochi minuti dopo l'installazione e aggiorna i programmi ogni sei ore.
+Se non li vuoi, spegni «Pluto TV» in Impostazioni, Opzioni, Film.
 
 LE TV DAL MONDO
 Sono nei gruppi «Ucraina», «In russo» e «Dal mondo» della pagina TV. Arrivano da chi le trasmette gratis, dal suo indirizzo o dal suo canale ufficiale.

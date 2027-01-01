@@ -104,7 +104,7 @@ def canale(c):
     from resources.lib.fonti import tv
     programma = tv.adesso(c)
     voce = xbmcgui.ListItem(c['n'], offscreen=True)
-    figura = programma.get('img') or os.path.join(base.RADICE, 'resources', 'skins', 'Default', 'media', 'tv_%s.jpg' % c['g'])
+    figura = programma.get('img') or c.get('f') or os.path.join(base.RADICE, 'resources', 'skins', 'Default', 'media', 'tv_%s.jpg' % c['g'])
     voce.setArt({'thumb': figura, 'icon': figura, 'poster': figura, 'fanart': programma.get('img') or base.SFONDO})
     informazioni(voce, c['n'], '[B]%s[/B][CR]%s' % (programma['t'], programma.get('d', '')) if programma.get('t') else c.get('d') or 'In diretta')
     return voce

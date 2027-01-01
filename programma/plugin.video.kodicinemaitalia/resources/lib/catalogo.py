@@ -67,7 +67,8 @@ def canali():
 
 def canali_tv():
     """Quanti canali TV ci sono in elenco."""
-    return len(_base().get('tv') or ()) + len(_base().get('mondo') or ())
+    from resources.lib.fonti import tv
+    return len(tv.canali())
 
 
 def quanti(film):

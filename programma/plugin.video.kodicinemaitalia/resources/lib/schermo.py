@@ -60,7 +60,7 @@ def _veste_canale(voce, canale):
     """Scrive sulla tessera che cosa va in onda adesso, se si sa."""
     programma = tv.adesso(canale)
     voce.setLabel(programma.get('t') or canale.get('d') or ('In diretta' if canale['g'] not in tv.VICINE else tv.NOMI[canale['g']]))
-    voce.setArt({'thumb': programma.get('img') or figura('tv_%s.jpg' % canale['g'])})
+    voce.setArt({'thumb': programma.get('img') or canale.get('f') or figura('tv_%s.jpg' % canale['g'])})
 
 
 def _voce_canale(canale):

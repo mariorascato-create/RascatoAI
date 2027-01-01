@@ -1,4 +1,4 @@
-"""I film in onda stasera sulle reti gratuite, dai palinsesti di Rai e Mediaset. L'orario è quello italiano."""
+"""I film in onda stasera sulle reti gratuite, dai palinsesti di Rai, Mediaset e Sky (TV8 e Cielo). L'orario è quello italiano."""
 import datetime
 import re
 from concurrent.futures import ThreadPoolExecutor
@@ -10,6 +10,8 @@ ROMA = ZoneInfo('Europe/Rome')
 RAI = 'https://www.raiplay.it'
 RETI_RAI = {'rai-1': 'rai1', 'rai-2': 'rai2', 'rai-3': 'rai3', 'rai-4': 'rai4', 'rai-5': 'rai5', 'rai-movie': 'raimovie', 'rai-premium': 'raipremium'}
 MEDIASET = 'https://api-ott-prod-fe.mediaset.net/PROD/play/feed/allListingFeedEpg/v2.0?byListingTime=%d~%d&byCallSign=%s'
+SKY = 'https://apid.sky.it/gtv/v1/events?from=%s&to=%s&pageSize=999&pageNum=0&env=DTH&channels=%d'
+RETI_SKY = {8195: 'tv8', 8133: 'cielo'}
 MINIMO = 70 * 60            # un film con la pubblicità dura sempre di più
 
 
@@ -71,12 +73,31 @@ def _mediaset(sigla, canale, dati, pulito, anno):
     return [f for f in fuori if f['al'] - f['da'] >= MINIMO]
 
 
+def _sky(codice, canale, dati, pulito, anno):
+    inizio, fine = _serata()
+    utc = lambda x: x.astimezone(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+    fuori = []
+    for e in dati(SKY % (utc(inizio), utc(fine), codice)).get('events') or []:
+        cosa = e.get('content') or {}
+        if 'film' not in ((cosa.get('genre') or {}).get('name') or '').lower():
+            continue
+        da, al = (int(datetime.datetime.fromisoformat(str(e[k]).replace('Z', '+00:00')).timestamp()) for k in ('starttime', 'endtime'))
+        if not int(inizio.timestamp()) <= da < int(fine.timestamp()) or al - da < MINIMO:
+            continue
+        figure = {i.get('key'): (i.get('img') or {}).get('url') for i in cosa.get('imagesMap') or []}
+        figura = figure.get('background') or figure.get('cover') or ''
+        fuori.append({'t': pulito(cosa.get('contentTitle') or e.get('eventTitle')), 'a': anno(e.get('eventSynopsis')), 'tr': pulito(e.get('eventSynopsis'), 400),
+                      'img': 'https://guidatv.sky.it' + figura if figura.startswith('/') else figura, 'c': canale, 'da': da, 'al': al})
+    return fuori
+
+
 def raccogli(dati, pulito, anno, chiave, film, problemi):
     """[film in onda stasera]; k è lo stesso film già in elenco, per chi vuole vederlo dall'inizio."""
     lavori = [('Rai', lambda r=r: _rai(r, dati, pulito, anno)) for r in RETI_RAI]
     for _, nome, gruppo, temi, _, sigla in canali.NAZIONALI:
         if gruppo == 'mediaset' and sigla and temi not in ('bambini', 'notizie', 'cultura'):
             lavori.append(('Mediaset', lambda s=sigla, c=canali.scheda(0, nome, '', '', '')['i']: _mediaset(s, c, dati, pulito, anno)))
+    lavori += [('Sky', lambda n=n, c=c: _sky(n, c, dati, pulito, anno)) for n, c in RETI_SKY.items()]
     fuori, guasti = [], []
 
     def uno(lavoro):
