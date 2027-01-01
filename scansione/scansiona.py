@@ -495,12 +495,6 @@ def scansiona(cartella):
     except Exception as e:  # senza gli anni l'elenco vale lo stesso
         problemi.append('Wikipedia: %s' % e)
     elenco, stato = componi(tutti, raccolte or vecchio.get('raccolte') or [], problemi, vecchio, dizionario)
-    try:
-        elenco['uscite'] = recenti.uscite(dati, insieme, pulito, MINIMO, elenco['film'], vecchio.get('uscite') or {}, problemi)
-    except Exception as e:  # senza le uscite a pagamento l'elenco vale lo stesso
-        problemi.append('Ultime uscite: %s' % e)
-        elenco['uscite'] = vecchio.get('uscite') or {}
-    stato['uscite'] = len(elenco['uscite'])
     elenco['tv'] = canali.raccogli(testo, vecchio.get('tv') or [], problemi)
     stato['tv'] = len(elenco['tv'])
     return elenco, stato

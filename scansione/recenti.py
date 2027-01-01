@@ -1,4 +1,4 @@
-"""Film più nuovi: il catalogo di Rakuten TV, gratis e a noleggio, e da Wikipedia l'anno dei film di cui la fonte non lo dice."""
+"""Film più nuovi: il catalogo gratuito di Rakuten TV e, da Wikipedia, l'anno dei film di cui la fonte non lo dice."""
 import json
 import os
 import re
@@ -35,96 +35,28 @@ def _scheda_rakuten(v, pulito):
     return {k: x for k, x in s.items() if x}
 
 
-class Negozio:
-    """Le liste di Rakuten TV per l'Italia, lette una pagina alla volta."""
-
-    def __init__(self, dati, insieme):
-        self.dati, self.insieme = dati, insieme
-
-    def chiedi(self, percorso, altro=''):
+def rakuten(dati, insieme, pulito, minimo):
+    """{rak:codice: scheda} dei film che Rakuten TV offre gratis in Italia, con la pubblicità. Noleggi e acquisti restano fuori."""
+    def pagina(numero):
         for giro in range(3):
             try:
-                return self.dati('%s%s?%s%s' % (RAKUTEN, percorso, _CHI, altro), testa=_TESTA)
-            except (OSError, ValueError) as e:
-                if getattr(e, 'code', 0) == 404:
-                    return {}
+                return dati('%slists/free-all-movies/contents?%s&page=%d&per_page=50' % (RAKUTEN, _CHI, numero), testa=_TESTA)
+            except (OSError, ValueError):
                 time.sleep(2 * giro + 1)
         return {}
 
-    def liste(self, giardino):
-        """I codici delle liste di una pagina del negozio."""
-        voci = (self.chiedi('gardens/' + giardino).get('data') or {}).get('lists') or []
-        return [v['id'] for v in (voci.get('data') or [] if isinstance(voci, dict) else voci) if v and v.get('id')]
+    def gratis(v):
+        modi = {p.get('kind') for p in (v.get('labels') or {}).get('purchase_types') or []}
+        return not modi or 'avod' in modi
 
-    def film(self, lista, massimo=200):
-        """Le voci di una lista, nel suo ordine."""
-        pagina = lambda numero: self.chiedi('lists/%s/contents' % lista, '&page=%d&per_page=50' % numero)
-        prima = pagina(1)
-        quante = int(((prima.get('meta') or {}).get('pagination') or {}).get('total_pages') or 1)
-        return [v for r in [prima] + self.insieme(pagina, range(2, min(quante, massimo) + 1), 5) for v in r.get('data') or [] if v and v.get('type') == 'movies' and v.get('id') and v.get('title')]
-
-
-def rakuten(dati, insieme, pulito, minimo):
-    """{rak:codice: scheda} dei film che Rakuten TV offre gratis in Italia, con la pubblicità."""
-    voci = [v for v in Negozio(dati, insieme).film('free-all-movies') if (v.get('duration') or 0) * 60 >= minimo]
+    prima = pagina(1)
+    quante = int(((prima.get('meta') or {}).get('pagination') or {}).get('total_pages') or 1)
+    voci = [v for r in [prima] + insieme(pagina, range(2, min(quante, 200) + 1), 5) for v in r.get('data') or []
+            if v and v.get('type') == 'movies' and v.get('id') and v.get('title') and (v.get('duration') or 0) * 60 >= minimo and gratis(v)]
     sconosciuti = {g.get('id') for v in voci for g in v.get('genres') or []} - set(_GENERI) - _SENZA_NOSTRO
     if sconosciuti:
         print('Rakuten TV, generi senza traduzione:', ', '.join(sorted(map(str, sconosciuti))), flush=True)
     return {'rak:' + v['id']: _scheda_rakuten(v, pulito) for v in voci}
-
-
-# --- le ultime uscite, a pagamento -----------------------------------------
-
-def _prezzo(voce):
-    """(centesimi, «n» noleggio o «a» acquisto) del modo più economico per vederlo; (0, '') se non si paga o non si sa."""
-    m = re.match(r'\s*(\d+)[.,](\d\d)\s*€', voce.get('label') or '')
-    modi = {p.get('kind') for p in (voce.get('labels') or {}).get('purchase_types') or []}
-    if not m or not modi & {'rental', 'purchase'}:
-        return 0, ''
-    return int(m.group(1)) * 100 + int(m.group(2)), 'n' if 'rental' in modi else 'a'
-
-
-def uscite(dati, insieme, pulito, minimo, film, vecchie, problemi):
-    """{codice: scheda} dei film degli ultimi due anni a noleggio o in vendita su Rakuten TV, già in ordine: prima la sua scelta di novità.
-
-    «pz» è il prezzo in centesimi, «m» il modo, «of» segna le offerte del mese. Chi è già gratis nell'elenco resta fuori.
-    """
-    negozio, da = Negozio(dati, insieme), time.gmtime().tm_year - 2
-    liste = negozio.liste('store')
-    davanti = [l for l in ('store-top-nr', 'store-recently-added-to-rent', 'store-hottest', 'store-popular-to-rent') if l in liste]
-    fuori, scontati = {}, set()
-    for lista in davanti + [l for l in liste if l not in davanti]:
-        for v in negozio.film(lista, 25):
-            if lista == 'store-all-offers':
-                scontati.add(v['id'])
-            prezzo, modo = _prezzo(v)
-            if v['id'] in fuori or not prezzo or (v.get('year') or 0) < da or (v.get('duration') or 0) * 60 < minimo:
-                continue
-            fuori[v['id']] = dict(_scheda_rakuten(v, pulito), pz=prezzo, m=modo, _posto=len(fuori) if lista == 'store-top-nr' else 1000)
-    if len(fuori) < 40:
-        problemi.append('Rakuten TV, ultime uscite: solo %d titoli, tengo quelli di ieri' % len(fuori))
-        return vecchie
-    gratis = {}
-    for s in film.values():
-        gratis.setdefault(titoli.senza_accenti(s['t']), []).append(s.get('a') or 0)
-    fuori = {i: s for i, s in fuori.items() if not any(a and abs(a - s['a']) <= 1 for a in gratis.get(titoli.senza_accenti(s['t']), []))}
-    # Trama intera, regista e interpreti stanno nella scheda del film: si legge una volta sola.
-    nuovi = [i for i in fuori if not (vecchie.get(i) or {}).get('c')]
-
-    def dettagli(codice):
-        v = negozio.chiedi('movies/' + codice).get('data') or {}
-        nomi = lambda chiave, quanti: ', '.join(pulito(p['name']) for p in (v.get(chiave) or [])[:quanti] if p.get('name'))
-        return codice, {'tr': pulito(v.get('plot'), 600), 'c': nomi('actors', 5), 'r': nomi('directors', 2)}
-    letti = dict(insieme(dettagli, nuovi[:700], 6))
-    for codice, s in fuori.items():
-        altro = letti.get(codice) or {k: (vecchie.get(codice) or {}).get(k) for k in ('tr', 'c', 'r')}
-        s.update((k, x) for k, x in altro.items() if x)
-        if codice in scontati:
-            s['of'] = 1
-    ordine = sorted(fuori, key=lambda i: (fuori[i]['_posto'], -fuori[i]['a'], -(fuori[i].get('k') or 0), fuori[i]['t']))
-    print('Ultime uscite su Rakuten TV: %d, di cui %d a noleggio e %d in offerta; lette %d schede' % (
-        len(ordine), sum(s['m'] == 'n' for s in fuori.values()), sum(bool(s.get('of')) for s in fuori.values()), len(letti)), flush=True)
-    return {i: {k: x for k, x in fuori[i].items() if k != '_posto'} for i in ordine}
 
 
 # --- anno e notorietà da Wikipedia -----------------------------------------
