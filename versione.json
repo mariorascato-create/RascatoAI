@@ -1,12 +1,11 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "4.7.0",
-  "file": "versioni/Kodi-Cinema-Italia-4.7.0.zip",
-  "sha256": "6d163783af34ba7509748ef4b55a23e348a1815432020de918840185acaab7de",
-  "byte": 3475248,
+  "versione": "4.7.1",
+  "file": "versioni/Kodi-Cinema-Italia-4.7.1.zip",
+  "sha256": "6775a4c811e224762aded6898ea2ffa28fd7caf938e2263fdbb4b06dbb1bddb5",
+  "byte": 3475774,
   "kodi": 19,
   "novita": [
-    "I canali in diretta di Pluto TV, gratis, con film e serie tutto il giorno: sono nella pagina TV, nel gruppo «Pluto TV». Sulle tessere si legge che cosa va in onda",
-    "Nella fila «Film stasera in TV» anche TV8 e Cielo"
+    "«Film stasera in TV»: davanti ci sono i film che puoi vedere quando vuoi, gratis e dall'inizio. Gli altri compaiono solo se cominciano prima delle 22"
   ]
 }
