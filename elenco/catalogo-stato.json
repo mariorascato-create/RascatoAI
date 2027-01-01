@@ -1,9 +1,9 @@
 {
  "formato": 3,
- "creato": 1798839859,
- "film": 7679,
+ "creato": 1798840780,
+ "film": 7680,
  "conto": {
-  "rai": 750,
+  "rai": 751,
   "yt": 5748,
   "rak": 933,
   "ia": 40,
@@ -13,37 +13,47 @@
   "lib": 13,
   "wedo": 124
  },
- "nuovi": 2,
+ "nuovi": 1,
  "titoli_nuovi": [
-  "Ho una moglie pazza, pazza, pazza",
-  "Buona fortuna, Miss Wyckoff - Relazioni disperate"
+  "White Raid - Colpo nella tormenta"
  ],
  "problemi": [],
- "tv": 324,
- "mondo": 101,
+ "tv": 322,
+ "mondo": 102,
  "piattaforme": {
   "netflix": {
    "film": 6469,
    "completo": true,
-   "creato": 1798840394,
+   "creato": 1798841217,
    "byte": 1927400,
-   "sha256": "aac8fbcf99a5c4335394129cb46e4f8426e9cf5337f14760767a9ee9e2aa31bf"
+   "sha256": "aac8fbcf99a5c4335394129cb46e4f8426e9cf5337f14760767a9ee9e2aa31bf",
+   "metodo": 2
   },
   "prime": {
-   "film": 8000,
+   "film": 8990,
    "completo": true,
-   "creato": 1798840394,
-   "byte": 3155977,
-   "sha256": "d7e3ab17b2b913c2c31760b4cb3050bee464be5cd39d52f33daf15c7a0f6ccd8"
+   "metodo": 2,
+   "creato": 1798841217,
+   "byte": 3399165,
+   "sha256": "a1593f295c2b5edd4e3708e57e9cb5883191ce2eedfe01cca1bf19533be63c02"
   },
   "disney": {
    "film": 2430,
    "completo": true,
-   "creato": 1798840394,
+   "metodo": 2,
+   "creato": 1798841217,
    "byte": 861355,
-   "sha256": "e383c57fc4276ab53f1a5ef9fbc5076b74bcb017afd103e3a01ebab22127836c"
+   "sha256": "d39dddabd23bc0768821701ea8ca53575728df3b13a2f20aff4488777cb5713b"
+  },
+  "infinityplus": {
+   "film": 671,
+   "completo": true,
+   "metodo": 2,
+   "creato": 1798841217,
+   "byte": 846539,
+   "sha256": "8bcd00c28bd2bfd601facebdd8fe200cbb26e86dd365d5cfda0709e381d17341"
   }
  },
- "byte": 2994169,
- "sha256": "783b13570f5e162cdd3edb09ce498a8e2e1b6756ddf5028c4883f7f881f3c2ee"
+ "byte": 2995398,
+ "sha256": "b8ae6907988bd0aca6f1d264caf31002a98926dc4c7f615cedae8db40366e007"
 }
