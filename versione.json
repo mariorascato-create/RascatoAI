@@ -1,12 +1,11 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "4.8.0",
-  "file": "versioni/Kodi-Cinema-Italia-4.8.0.zip",
-  "sha256": "120113acec31336d47190fd8b2827c62c3a64b56e58a561bf73a0edc59debee9",
-  "byte": 3549590,
+  "versione": "4.8.1",
+  "file": "versioni/Kodi-Cinema-Italia-4.8.1.zip",
+  "sha256": "d5063353d87b72faa2ac24465dd4486acab1f2c599ad860c6ff2812d105cd2db",
+  "byte": 3549654,
   "kodi": 19,
   "novita": [
-    "Netflix, Prime Video e Disney+: accendi le tue in Impostazioni, Opzioni, Piattaforme. I loro film entrano nella ricerca e nella fila «Le tue piattaforme» della prima pagina, e si aprono nella loro app. Se spegni una piattaforma, i suoi film spariscono",
-    "Film di YouTube bloccati in Italia: il programma se ne accorge subito, li toglie e fa partire da solo l'altra copia, se c'è"
+    "Il numero dei film in alto si legge intero"
   ]
 }
