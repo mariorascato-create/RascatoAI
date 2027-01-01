@@ -1,29 +1,24 @@
-# sonda provvisoria: film liberi (Creative Commons e pubblico dominio) su Internet Archive e sui siti degli autori
-import json, re, urllib.parse
+# sonda provvisoria: che cosa contengono i film liberi scelti (video, sottotitoli, torrent ufficiale)
+import json, re, urllib.parse, urllib.request
 import scansiona as s
 A = 'https://archive.org/'
-def prova(f):
-    try: f()
-    except Exception as e: print('!!', f.__name__, type(e).__name__, str(e)[:200], flush=True)
-def cerca(q, righe=50, ordine='downloads desc'):
-    u = A + 'advancedsearch.php?' + urllib.parse.urlencode([('q', q), ('rows', righe), ('page', 1), ('output', 'json'), ('sort[]', ordine)] + [('fl[]', c) for c in ('identifier', 'title', 'creator', 'year', 'licenseurl', 'downloads', 'runtime', 'language')])
-    return s.dati(u, attesa=60)['response']
-def breve(d): return '%s | %s | %s | %s | %s | %s | %s | %s' % (d.get('identifier'), str(d.get('title'))[:70], str(d.get('creator'))[:50], d.get('year'), re.sub(r'https?://creativecommons.org/', '', str(d.get('licenseurl'))), d.get('runtime'), d.get('language'), d.get('downloads'))
-def italiani():
-    for q in ('mediatype:movies AND licenseurl:*creativecommons* AND (language:ita OR language:Italian OR language:italiano)', 'mediatype:movies AND licenseurl:*creativecommons* AND subject:(film OR lungometraggio OR documentario) AND (language:ita OR language:Italian OR language:italiano)'):
-        r = cerca(q, 400); print('\n== italiani CC', r['numFound'])
-        for d in r['docs']:
-            m = re.findall(r'\d+', str(d.get('runtime') or '')); minuti = 0
-            if len(m) >= 3: minuti = int(m[0]) * 60 + int(m[1])
-            elif len(m) == 2: minuti = int(m[0])
-            if minuti >= 50 or not m and (d.get('downloads') or 0) > 3000: print('  ', breve(d))
-NOTI = ['Sita Sings the Blues', 'Star Wreck In the Pirkinning', 'The Tunnel 2011 Distracted Media', 'Nasty Old People', 'Valkaama', 'RiP A Remix Manifesto', "The Internet's Own Boy", 'Steal This Film', 'The Yes Men Fix the World', 'Good Copy Bad Copy', 'The Boy Who Never Slept', 'Patent Absurdity',
-        'Zenith VODO', 'Snowblind 2010 open', 'Revolution OS', 'Big Buck Bunny', 'Sintel', 'Tears of Steel', 'Cosmos Laundromat', 'Elephants Dream', 'Caminandes', 'Spring Blender', 'Sprite Fright', 'Morevna', 'Iron Sky', 'TPB AFK', 'Kumare', 'Interstella open', 'Hyperland', 'Capulcu Voices from Gezi',
-        'InTransit 2012', 'La guerra dell acqua documentario', 'Home Yann Arthus-Bertrand', 'L5 Part 1', 'Pioneer One', 'Patient Zero', 'Route 66 ein amerikanischer albtraum', 'Cactuses', 'A Swarm of Angels', 'Stallman', 'Us Now', 'Teach']
-def noti():
-    for n in NOTI:
-        try: r = cerca('mediatype:movies AND title:(%s)' % re.sub(r'[^\w ]', ' ', n), 5)
-        except Exception as e: print(n, e); continue
-        print('\n#', n, r['numFound'])
-        for d in r['docs'][:4]: print('  ', breve(d))
-for f in (italiani, noti): prova(f)
+SCELTI = ['Sita_Sings_the_Blues', 'NastyOldPeople', 'nasty-old-people', 'valkaama', 'RipRemixManifesto', 'rip_a_remix_manifesto', 'TpbAfkThePirateBayAwayFromKeyboard', 'tpb-afk-1080p', 'tpb-afk', 'The.Yes.Men.Fix.The.World.P2P.Edition.2010.Xvid', 'the-yes-men-fix-the-world',
+          'VODO269StealThisFilm2.5', 'StealThisMovieII', 'Good_Copy_Bad_Copy-film', 'Patent_Absurdity', 'Sintel', 'Tears-of-Steel', 'BigBuckBunny_124', 'CosmosLaundromatFirstCycle', 'ElephantsDream', 'spring_blenderopenmovie', 'sprite-fright', 'CaminandesLlamigos', 'un-altro-mondo-thomas-torelli-2014', '11-9-misteri-da-vendere', 'Star_Wreck_In_the_Pirkinning_VOScastellano']
+def prova(f, *a):
+    try: f(*a)
+    except Exception as e: print('!!', f.__name__, a[:1], type(e).__name__, str(e)[:200], flush=True)
+def dentro(i):
+    d = s.dati(A + 'metadata/' + i, attesa=60); m = d.get('metadata') or {}; ff = d.get('files') or []
+    print('\n##', i, '|', m.get('title'), '|', m.get('creator'), '|', m.get('year') or m.get('date'), '|', m.get('licenseurl'), '|', m.get('language'), '|', m.get('runtime'), '| caricato da', m.get('uploader'))
+    print('   video:', [(f['name'][-70:], f.get('format'), '%d MB' % (int(f.get('size') or 0) // 1048576), f.get('length'), f.get('height')) for f in ff if re.search(r'\.(mp4|mkv|avi|ogv|webm|m4v)$', f['name'], re.I)][:9])
+    print('   sottotitoli:', [f['name'][-60:] for f in ff if re.search(r'\.(srt|vtt|sub|ass)$', f['name'], re.I)][:60]); print('   torrent:', [f['name'] for f in ff if f['name'].endswith('.torrent')])
+def altri():
+    for q in ('title:(internet own boy) AND mediatype:movies', 'creator:(Blender) AND mediatype:movies AND year:[2017 TO 2027]', 'title:(star wreck) AND mediatype:movies', 'title:(sita sings) AND title:(subtitles OR italian)', 'mediatype:movies AND creator:(VODO)', 'collection:(vodo) AND mediatype:movies'):
+        u = A + 'advancedsearch.php?' + urllib.parse.urlencode([('q', q), ('rows', 14), ('output', 'json'), ('sort[]', 'downloads desc')] + [('fl[]', c) for c in ('identifier', 'title', 'creator', 'year', 'licenseurl', 'runtime', 'downloads')]); r = s.dati(u, attesa=60)['response']
+        print('\n@@', q, r['numFound']); [print('  ', json.dumps(d, ensure_ascii=False)[:260]) for d in r['docs']]
+def blender():
+    for u in ('https://download.blender.org/durian/subs/', 'https://download.blender.org/durian/movies/', 'https://download.blender.org/mango/', 'https://download.blender.org/demo/movies/', 'https://download.blender.org/demo/movies/ToS/', 'https://download.blender.org/demo/movies/ToS/subtitles/', 'https://download.blender.org/demo/movies/BBB/', 'https://webtorrent.io/free-torrents', 'https://studio.blender.org/films/', 'https://www.sitasingstheblues.com/subtitles.html'):
+        try: t = s.testo(u, attesa=30); print('\n%%', u, len(t), re.findall(r'href="([^"?]+)"', t)[:60])
+        except Exception as e: print('\n%%', u, str(e)[:80])
+for i in SCELTI: prova(dentro, i)
+for f in (altri, blender): prova(f)
