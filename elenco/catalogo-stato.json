@@ -1,10 +1,10 @@
 {
  "formato": 3,
- "creato": 1798810255,
- "film": 7661,
+ "creato": 1798817017,
+ "film": 7668,
  "conto": {
   "rai": 748,
-  "yt": 5735,
+  "yt": 5742,
   "rak": 933,
   "ia": 40,
   "la7": 43,
@@ -13,13 +13,15 @@
   "lib": 13,
   "wedo": 124
  },
- "nuovi": 1,
+ "nuovi": 3,
  "titoli_nuovi": [
-  "If Only She Knew – La verità del cuore"
+  "La ragazza con la pistola",
+  "La rivoluzione di Assunta contro il tradimento",
+  "una commedia cult da Oscar"
  ],
  "problemi": [],
  "tv": 329,
  "mondo": 101,
- "byte": 2987477,
- "sha256": "b74a13057831a61ae3ee9f32c4bbb45d41dfdc5985e67cde7cac1b7663d534fc"
+ "byte": 2988297,
+ "sha256": "025a9063202fab323f1b86d6376d0847f8fa4c8bbc9fe35cca7331baab91d1a3"
 }
