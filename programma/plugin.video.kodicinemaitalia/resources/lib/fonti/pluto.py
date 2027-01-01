@@ -3,6 +3,7 @@ import re
 
 from resources.lib import generi, rete
 
+APP = ('tv.pluto.android',)
 API = 'https://api.pluto.tv/v3/vod/categories'
 PER_PAGINA = 100
 

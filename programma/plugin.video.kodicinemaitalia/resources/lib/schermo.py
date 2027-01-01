@@ -857,6 +857,8 @@ class Film(Pagina):
         if fuori:
             return 'Il film si apre nella app %s. Per tornare qui premi il tasto Home e riapri Kodi.' % nome if base.su_android() else 'Il film si apre nel sito di %s.' % nome
         tipo = catalogo.tipo(ident)
+        if tipo == 'lib':
+            return 'Opera libera, licenza %s. Viene dal torrent ufficiale e si vede dentro Kodi.' % (scheda.get('li') or 'Creative Commons')
         if tipo == 'mds':
             return 'Se il film è protetto si apre nella app Mediaset Infinity, con il tuo account gratuito.'
         if scheda.get('fin') and 0 < scheda['fin'] - time.time() < 10 * 86400:

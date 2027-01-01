@@ -17,7 +17,7 @@ GENERI = (
     ('classici', 'Grandi classici'),
     ('muto', 'Cinema muto'),
 )
-NOMI = dict(GENERI)
+NOMI = dict(GENERI, corto='Cortometraggio')     # i corti non hanno una sezione loro
 _SPIE = (
     ('azione', r'azion|\baction\b|avventur|adventure|arti marziali|kung ?fu|spionaggio|cappa (?:e|&) spada|peplum|mitolog|\bpirat'),
     ('commedia', r'commedi|\bcomedy\b|comic[oi]\b|satir|grottesco'),

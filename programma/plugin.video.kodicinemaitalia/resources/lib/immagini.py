@@ -39,6 +39,8 @@ def sfondo(ident, scheda):
     if tipo in ('pluto', 'ia'):
         return ''  # figure piccole o in piedi: ingrandite starebbero male
     figura = scheda.get('sf') or scheda.get('img') or ''
+    if 'archive.org/services/img' in figura:
+        return ''
     if tipo == 'wedo':
         return _wedotv(figura, '800/3')
     return _rai(figura, '1280x720') if tipo == 'rai' else _rakuten(figura, 1280) if tipo == 'rak' else figura
@@ -51,5 +53,7 @@ def locandina(ident, scheda):
         return scheda.get('img') or ''
     if tipo == 'wedo':
         return _wedotv(scheda.get('img') or '', '350/2')
+    if tipo == 'lib':
+        return ''  # hanno solo figure larghe
     figura = scheda.get('loc') or ''
     return _rai(figura, '450x600') if tipo == 'rai' else _rakuten(figura, 450) if tipo == 'rak' else figura

@@ -84,6 +84,18 @@ def _youtube():
     return 'dentro Kodi, ' + _versione(componenti.YOUTUBE)
 
 
+def _liberi():
+    """Chiede il primo byte di qualche film libero, finché una copia diretta risponde."""
+    male = []
+    for _, scheda in _film('lib')[:PROVATI]:
+        try:
+            rete.scarica(scheda['u'], solo_testa=True)
+            return '«%s» pronto' % scheda['t']
+        except rete.ErroreRete as e:
+            male.append(str(e))
+    raise rete.ErroreRete('; '.join(dict.fromkeys(male)))
+
+
 def _pluto():
     categorie = rete.dati(pluto.API + '?includeItems=false&deviceType=web&offset=400&page=1').get('categories') or []
     return '%d sezioni' % len(categorie)
@@ -93,7 +105,7 @@ def _app():
     if not base.su_android():
         return 'sul PC si aprono i siti'
     presenti = esterno.installate()
-    servono = [('Mediaset Infinity', mediaset.APP), ('Rakuten TV', rakuten.APP), ('wedotv', wedotv.APP)]
+    servono = [('Mediaset Infinity', mediaset.APP), ('Rakuten TV', rakuten.APP), ('wedotv', wedotv.APP), ('Pluto TV', pluto.APP)]
     servono += [(piattaforme.nome(c), piattaforme.SERVIZI[c][1]) for c in piattaforme.attive() if c != 'infinity']
     return ', '.join('%s %s' % (nome, 'c\'è' if esterno.trova(app, nome, presenti) else 'manca') for nome, app in servono)
 
@@ -116,6 +128,7 @@ PROVE = (
     ('ARTE', lambda: _prova('arte', arte.flusso, ())),
     ('YouTube', _youtube),
     ('Internet Archive', lambda: _prova('ia', archivio_libero.flusso, ())),
+    ('Film liberi dai torrent', _liberi),
     ('Pluto TV', _pluto),
     ('InputStream Adaptive', lambda: _versione('inputstream.adaptive')),
     ('App per i film', _app),

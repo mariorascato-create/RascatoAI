@@ -19,13 +19,18 @@ Sulle tessere di Rai e Mediaset si legge che cosa va in onda in quel momento.
 Una TV locale può essere spenta o cambiare indirizzo: ogni notte la scansione prova quali rispondono.
 
 DOVE SI APRONO I FILM
-Dentro Kodi: RaiPlay, LA7, ARTE, Internet Archive e i film di Mediaset senza protezione.
+Dentro Kodi: RaiPlay, LA7, ARTE, Internet Archive, i film liberi e i film di Mediaset senza protezione.
 Nella app YouTube: i film dei canali ufficiali su YouTube. Sul PC si vedono dentro Kodi. Si cambia in Impostazioni, Opzioni, Visione.
 Nella app Mediaset Infinity: i film di Mediaset protetti. Serve il tuo account gratuito.
 Nella app Rakuten TV: i film gratis con la pubblicità di Rakuten TV.
 Nella app wedotv: i film gratis con la pubblicità di wedotv. Non serve registrarsi.
 Nella app Pluto TV: i film di Pluto TV.
 Se un'app manca, il programma apre la sua pagina nel negozio della Fire Stick, così la installi. Per non vedere i film di Rakuten TV, wedotv o Pluto TV spegni la loro voce in Impostazioni, Opzioni, Film.
+
+I TORRENT LEGALI
+La fila «Film liberi, dai torrent autorizzati» raccoglie opere che gli stessi autori lasciano diffondere con una licenza libera (Creative Commons). Sono poche, scelte a mano, con i sottotitoli in italiano oppure senza dialoghi.
+Due volte al giorno GitHub legge il torrent ufficiale di ognuna, controlla che contenga proprio quell'opera e ricava l'indirizzo della copia diretta. Sulla Fire Stick si apre quella: non serve un motore torrent e la tua connessione non condivide nulla.
+I torrent dei film appena usciti non ci sono: quelli che girano sono copie pirata.
 
 NIENTE A PAGAMENTO
 Nell'elenco ci sono solo film gratuiti: niente noleggi, acquisti o abbonamenti. Se sei abbonato a Netflix, Prime Video o Disney+ puoi accenderle in Impostazioni, Opzioni, Piattaforme: compaiono in cima a ogni ricerca e si aprono nelle loro app.

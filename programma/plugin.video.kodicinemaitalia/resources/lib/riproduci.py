@@ -55,7 +55,7 @@ def apri_fuori(ident, scheda=None):
         esterno.apri([pagina(ident, scheda or catalogo.carica(con_tolti=True).get(ident))], mediaset.APP, 'Mediaset Infinity')
     elif tipo == 'yt':
         esterno.apri([pagina(ident)], esterno.YOUTUBE, 'YouTube')
-    elif tipo in ('rak', 'wedo'):
+    elif tipo in ('rak', 'wedo', 'pluto'):
         esterno.apri([pagina(ident)], _PAGINE[tipo].APP, catalogo.FONTI[tipo])
     else:
         esterno.apri([pagina(ident)])
@@ -139,6 +139,16 @@ def _da_archivio(ident, scheda):
     return _diretto(scheda, ident, archivio_libero.flusso(ident[3:]))
 
 
+def _da_libero(ident, scheda):
+    """Un film con il torrent autorizzato: si apre la copia diretta che la scansione ha ricavato dal torrent."""
+    if not scheda.get('u'):
+        raise NonDisponibile('manca l\'indirizzo del video')
+    voce = _diretto(scheda, ident, {'url': scheda['u'], 'tipo': 'hls' if '.m3u8' in scheda['u'] else 'file'})
+    if scheda.get('sub'):
+        voce.setSubtitles([scheda['sub']])
+    return voce
+
+
 def _da_youtube(ident, scheda):
     if youtube.esiste(ident[3:]) is False:
         raise NonDisponibile('YouTube non ha più il film', True)
@@ -152,7 +162,8 @@ def _da_pluto(ident, scheda):
     raise Altrove()
 
 
-_FONTI = {'rai': _da_raiplay, 'la7': _da_la7, 'mds': _da_mediaset, 'arte': _da_arte, 'ia': _da_archivio, 'yt': _da_youtube, 'pluto': _da_pluto, 'rak': _da_pluto, 'wedo': _da_pluto}
+_FONTI = {'rai': _da_raiplay, 'la7': _da_la7, 'mds': _da_mediaset, 'arte': _da_arte, 'ia': _da_archivio, 'yt': _da_youtube, 'pluto': _da_pluto, 'rak': _da_pluto, 'wedo': _da_pluto,
+          'lib': _da_libero}
 
 
 def guarda_canale(maniglia, ident):
