@@ -59,7 +59,7 @@ def _voce(ident, scheda):
 def _veste_canale(voce, canale):
     """Scrive sulla tessera che cosa va in onda adesso, se si sa."""
     programma = tv.adesso(canale)
-    voce.setLabel(programma.get('t') or ('In diretta' if canale['g'] not in ('campania', 'locali') else tv.NOMI[canale['g']]))
+    voce.setLabel(programma.get('t') or canale.get('d') or ('In diretta' if canale['g'] not in tv.VICINE else tv.NOMI[canale['g']]))
     voce.setArt({'thumb': programma.get('img') or figura('tv_%s.jpg' % canale['g'])})
 
 
@@ -214,7 +214,7 @@ class Pagina(xbmcgui.WindowXML):
         self.setProperty('due', '1' if len(misure.righe(titolo, 52, self.TITOLO, True)) > 1 else '')
         self.setProperty('fonte', 'IN DIRETTA  ·  ' + (canale['n'] if programma.get('t') else tv.NOMI[canale['g']]).upper())
         self.setProperty('titolo', titolo)
-        self.setProperty('dati', 'Dalle %s alle %s' % (ore(programma['da']), ore(programma['a'])) if programma.get('da') else 'Canale %d' % canale['c'] if canale.get('c') else tv.NOMI[canale['g']])
+        self.setProperty('dati', 'Dalle %s alle %s' % (ore(programma['da']), ore(programma['a'])) if programma.get('da') else 'Canale %d' % canale['c'] if canale.get('c') else canale.get('d') or tv.NOMI[canale['g']])
         self.setProperty('trama', breve)
         self.setProperty('cast', '')
 

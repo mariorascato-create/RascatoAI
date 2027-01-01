@@ -129,6 +129,8 @@ def _riapri_se_vecchia(guardia):
         if libera < 3:
             if guardia.waitForAbort(0.8):
                 return
+            guardia.guarda_blocchi()
+            guardia.guarda_partenze()
             continue
         base.registra('Versione', 'la pagina aperta era di una versione precedente: la riapro')
         base.avvisa('Riapro il programma con la versione %s.' % base.VERSIONE, durata=4000)

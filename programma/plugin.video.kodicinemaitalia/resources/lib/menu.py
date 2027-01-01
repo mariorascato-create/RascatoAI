@@ -43,7 +43,7 @@ class Pagine:
         righe = [voci.voce_menu('Apri la grafica cinema', 'film', 'Locandine, file di film e scheda completa.', cartella=False, azione='cinema'),
                  voci.voce_menu('Cerca un film', 'cerca', 'Scrivi titolo, attore, regista, genere o anni.', cartella=False, azione='cerca')]
         if catalogo.canali_tv():
-            righe.append(voci.voce_menu('TV in diretta  [COLOR FF9FB2BE]%d[/COLOR]' % catalogo.canali_tv(), 'tv', 'Rai, Mediaset, Discovery e le altre reti italiane che si vedono gratis.', pagina='tv'))
+            righe.append(voci.voce_menu('TV in diretta  [COLOR FF9FB2BE]%d[/COLOR]' % catalogo.canali_tv(), 'tv', 'Le reti italiane che si vedono gratis, le TV ucraine e quelle dal resto del mondo.', pagina='tv'))
         for nome, _, chiave, quanti in catalogo.file_casa(film, 40, True):
             codice = chiave.partition(':')[2] if chiave.startswith('genere:') else {'ultime': 'novita', 'recenti': 'film', 'novita': 'novita', 'visti': 'visti', 'preferiti': 'preferiti'}.get(chiave, 'portali')
             righe.append(voci.voce_menu('%s  [COLOR FF9FB2BE]%s[/COLOR]' % (nome, base.numero(quanti)) if quanti else nome, codice, pagina='film', k=chiave))

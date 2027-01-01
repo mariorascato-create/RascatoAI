@@ -43,12 +43,13 @@ def _dove(url):
     return p.netloc + p.path
 
 
-def scarica(url, agente=AGENTE, attesa=10, tentativi=2, solo_testa=False, inizio=0):
-    """Restituisce (byte, indirizzo finale). Alza ErroreRete con il motivo vero. inizio: bastano i primi byte."""
+def scarica(url, agente=AGENTE, attesa=10, tentativi=2, solo_testa=False, inizio=0, altre=None):
+    """Restituisce (byte, indirizzo finale). Alza ErroreRete con il motivo vero. inizio: bastano i primi byte; altre: intestazioni in più."""
     intestazioni = {'User-Agent': agente, 'Accept': '*/*', 'Accept-Language': 'it-IT,it;q=0.9',
                     'Accept-Encoding': 'gzip'}
     if inizio:
         intestazioni.update({'Range': 'bytes=0-%d' % (inizio - 1), 'Accept-Encoding': 'identity'})
+    intestazioni.update(altre or {})
     ultimo = None
     for _ in range(tentativi):
         if interrotto():

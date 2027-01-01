@@ -1,11 +1,11 @@
 RASCATO TV & CINEMA
 
 CHE COSA FA
-Fa vedere la TV italiana in diretta e mette in un solo elenco i film completi, gratuiti e in italiano offerti da chi ne ha i diritti. Funziona su Fire Stick, telefono e PC.
+Fa vedere la TV italiana in diretta, le TV ucraine e quelle dal resto del mondo, e mette in un solo elenco i film completi, gratuiti e in italiano offerti da chi ne ha i diritti. Funziona su Fire Stick, telefono e PC.
 
 COME SI USA
 - Freccia destra e sinistra: scorri una fila. Freccia giù: passi alla fila dopo. La prima è la TV, poi vengono le ultime uscite gratis e i film recenti.
-- OK su un canale: parte la diretta. OK di nuovo su «Tutti i canali» apre la pagina con i gruppi: Nazionali, Film e serie, Notizie, Bambini, Cultura, Sport, Musica, Campania, Altre regioni.
+- OK su un canale: parte la diretta. OK di nuovo su «Tutti i canali» apre la pagina con i gruppi: Nazionali, Ucraina, In russo, Dal mondo, Film e serie, Notizie, Bambini, Cultura, Sport, Musica, Campania, Altre regioni.
 - OK su un film: si apre la sua scheda. Da lì premi «Guarda».
 - Freccia a sinistra dal primo film: si apre il menu con Cerca, TV, Generi, Preferiti, Visti e Impostazioni.
 - Cerca: scrivi titolo, attore, regista, genere o anni. Vale anche «western anni 60».
@@ -17,6 +17,12 @@ I canali si aprono dentro Kodi, dall'indirizzo di chi li trasmette. Rai, Mediase
 LA7 e LA7 Cinema usano il componente gratuito «LA7 Play»: il programma lo installa per te la prima volta.
 Sulle tessere di Rai e Mediaset si legge che cosa va in onda in quel momento.
 Una TV locale può essere spenta o cambiare indirizzo: ogni notte la scansione prova quali rispondono.
+
+LE TV DAL MONDO
+Sono nei gruppi «Ucraina», «In russo» e «Dal mondo» della pagina TV. Arrivano da chi le trasmette gratis, dal suo indirizzo o dal suo canale ufficiale.
+Molte reti ucraine (1+1, ICTV, STB, Novyj Kanal, Inter, 5 Kanal, Espreso) fuori dal loro Paese si vedono gratis sul loro canale YouTube. Il programma cerca la diretta del momento e la apre dentro Kodi con il componente gratuito «YouTube». Può essere diversa da ciò che la rete manda in onda sulla TV normale.
+In russo ci sono solo emittenti indipendenti o di altri Paesi: Nastojaščee Vremja, Dožd, FREEDOM, Euronews e DW. Le TV di Stato russe non ci sono: l'Unione Europea ne ha sospeso la trasmissione.
+Tieni premuto OK su un canale per metterlo tra i tuoi: lo trovi per primo nella pagina iniziale.
 
 DOVE SI APRONO I FILM
 Dentro Kodi: RaiPlay, LA7, YouTube, Pluto TV, wedotv, ARTE, Internet Archive, i film liberi e i film di Mediaset senza protezione.

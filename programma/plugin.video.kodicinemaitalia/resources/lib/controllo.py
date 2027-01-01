@@ -63,7 +63,8 @@ def _diretta(nomi):
             tv.flusso(canale)
             buone.append(nome)
         except (rete.ErroreRete, raiplay.Protetto) as e:
-            male.append('%s: %s' % (nome, 'solo da una connessione italiana, senza VPN' if getattr(e, 'codice', 0) in (403, 451) else e))
+            chiuso = getattr(e, 'codice', 0) in (403, 451) and canale and canale['g'] not in tv.ESTERE
+            male.append('%s: %s' % (nome, 'solo da una connessione italiana, senza VPN' if chiuso else e))
     if male:
         raise rete.ErroreRete('; '.join(male) + ('. Vanno: ' + ', '.join(buone) if buone else ''))
     return ', '.join(buone)
@@ -131,6 +132,8 @@ PROVE = (
     ('TV Discovery', lambda: _diretta(('Nove', 'DMAX', 'Real Time'))),
     ('TV8 e Cielo', lambda: _diretta(('TV8', 'Cielo'))),
     ('TV locali', lambda: _diretta(tuple(c['n'] for c in tv.del_gruppo('campania')[:3]))),
+    ('TV ucraine', lambda: _diretta(('24 Kanal', '1+1', 'Espreso'))),
+    ('TV dal mondo', lambda: _diretta(('Nastojaščee Vremja', 'France 24', 'Al Jazeera English'))),
     ('RaiPlay', _raiplay),
     ('LA7', _la7),
     ('Mediaset Infinity', lambda: _prova('mds', mediaset.flusso, mediaset.Protetto)),

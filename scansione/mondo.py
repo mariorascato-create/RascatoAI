@@ -5,9 +5,8 @@ Restano fuori:
 - i canali che l'Unione Europea vieta di ritrasmettere (Pervyj Kanal, Rossija 1 e 24, NTV, REN TV, TV Centr, Zvezda, RT e gli altri);
 - le TV delle zone occupate dell'Ucraina;
 - i siti che ritrasmettono canali altrui, e chi apre i canali solo dalla propria pagina con una chiave.
-Indirizzi: http… è il flusso di chi trasmette, yt:@nome la diretta del suo canale YouTube, dm:codice quella su Dailymotion.
+Indirizzi: http… è il flusso di chi trasmette, yt:@nome la diretta del suo canale YouTube.
 """
-import http.cookiejar
 import json
 import re
 import unicodedata
@@ -63,12 +62,11 @@ TABELLA = {
         ('Nastojaščee Vremja', 'Настоящее Время · notizie', 'https://rferl-ingest.akamaized.net/hls/live/2121657/tvmc05/playlist.m3u8'),
         ('Dožd', 'Дождь · notizie', 'https://wl.tvrain.tv/transcode/ngrp:ses_all/playlist.m3u8'),
         ('FREEDOM', 'FREEДОМ · TV ucraina in russo', 'yt:@FREEDOM_TV', 'прямой эфир'),
-        ('Euronews in russo', 'Euronews по-русски · notizie', 'dm:xar7xr2'),
+        ('Euronews in russo', 'Euronews по-русски · notizie', 'yt:@euronewsru'),
         ('DW in russo', 'DW на русском · notizie', 'yt:@dwrussian', '24/7'),
-        ('ETV+', 'ETV+ · TV estone in russo', 'https://sb.err.ee/live/etvpluss.m3u8'),
     ],
     'mondo': [
-        ('Euronews in italiano', 'Notizie, in italiano', 'dm:xar7up2'),
+        ('Euronews Italia', 'Notizie, in italiano', 'yt:@euronewsit'),
         ('TeleTicino', 'Svizzera, in italiano', 'https://vstream-cdn.ch/hls/teleticino_720p/index.m3u8'),
         ('BBC News', 'Notizie, in inglese', 'yt:@BBCNews', 'watch bbc'),
         ('CNN Headlines', 'Notizie, in inglese', 'yt:@CNN', '24/7'),
@@ -76,7 +74,7 @@ TABELLA = {
         ('Al Jazeera English', 'Notizie, in inglese', 'https://live-hls-apps-aje-fa.getaj.net/AJE/index.m3u8'),
         ('DW English', 'Notizie, in inglese', DW % ('102', '2015525', '102')),
         ('France 24 English', 'Notizie, in inglese', F24 % ('2037218', 'F24_EN')),
-        ('Euronews English', 'Notizie, in inglese', 'dm:xar7p26'),
+        ('Euronews English', 'Notizie, in inglese', 'yt:@euronews'),
         ('CBS News', 'Notizie, in inglese', 'https://dai.google.com/linear/hls/event/Sid4xiTQTkCT1SLu6rjUSQ/master.m3u8'),
         ('ABC News', 'Notizie, in inglese', 'yt:@ABCNews', '24/7'),
         ('NBC News', 'Notizie, in inglese', 'yt:@NBCNews', 'news now'),
@@ -91,22 +89,20 @@ TABELLA = {
         ('NASA', 'La Terra dalla Stazione spaziale', 'yt:@NASA', 'international space station'),
         ('France 24', 'Notizie, in francese', F24 % ('2037179-b', 'F24_FR')),
         ('BFM TV', 'Notizie, in francese', 'https://ncdn-live-bfm.pfd.sfr.net/shls/LIVE$BFM_TV/index.m3u8?end=END&start=LIVE'),
-        ('Euronews français', 'Notizie, in francese', 'dm:xar7rqu'),
+        ('Euronews français', 'Notizie, in francese', 'yt:@euronewsfr'),
         ('RTVE 24h', 'Notizie, in spagnolo', 'https://rtvelivestream.rtve.es/rtvesec/24h/24h_main_dvr.m3u8'),
         ('France 24 Español', 'Notizie, in spagnolo', F24 % ('2037220', 'F24_ES')),
         ('DW Español', 'Notizie, in spagnolo', DW % ('104', '2015530', '104')),
-        ('Euronews español', 'Notizie, in spagnolo', 'dm:xar7r9y'),
+        ('Euronews español', 'Notizie, in spagnolo', 'yt:@euronewses'),
         ('Canal 26', 'Argentina, in spagnolo', 'https://stream-gtlc.telecentro.net.ar/hls/canal26hls/main.m3u8'),
         ('tagesschau24', 'Notizie, in tedesco', 'https://tagesschau.akamaized.net/hls/live/2020115/tagesschau/tagesschau_1/master.m3u8'),
-        ('Euronews deutsch', 'Notizie, in tedesco', 'dm:xar7mp6'),
+        ('Euronews deutsch', 'Notizie, in tedesco', 'yt:@euronewsde'),
         ('Deluxe Music', 'Musica, dalla Germania', 'https://sdn-global-live-streaming-packager-cache.3qsdn.com/13456/13456_264_live.m3u8'),
         ('RTP África', 'In portoghese', 'https://streaming-live.rtp.pt/liverepeater/smil:rtpafrica.smil/playlist.m3u8'),
         ('TV Brasil', 'Brasile, in portoghese', 'https://tvbrasil-stream.ebc.com.br/index.m3u8'),
-        ('Euronews português', 'Notizie, in portoghese', 'dm:xar7x6q'),
         ('TVR Internațional', 'Romania', 'https://tvr-international.lg.mncdn.com/tvrinternational/smil:tvrinternational.smil/playlist.m3u8'),
         ('TVR 1', 'Romania', 'https://tvr-1.lg.mncdn.com/tvr1/smil:tvr1.smil/playlist.m3u8'),
         ('Antena 3 CNN', 'Romania, notizie', 'https://live3vox.antenaplay.ro/a3free/a3free.m3u8'),
-        ('Digi24', 'Romania, notizie', 'https://edge-ar.rcs-rds.ro/digi24ar/index.m3u8'),
         ('Realitatea Plus', 'Romania, notizie', 'https://stream.realitatea.net/realitatea/plus_md/ts:playlist.m3u8'),
         ('Moldova 1', 'Moldavia', 'https://v0.trm.md/static/streaming-playlists/hls/9b79338b-1870-4cd7-91d4-0f6ce5cac7ca/master.m3u8'),
         ('Moldova 2', 'Moldavia', 'https://v0.trm.md/static/streaming-playlists/hls/d5fafab0-9c37-4746-9e7a-b2d6c0427015/master.m3u8'),
@@ -138,13 +134,13 @@ TABELLA = {
         ('Aaj Tak', 'India, in hindi', 'https://feeds.intoday.in/aajtak/api/master.m3u8'),
     ],
 }
-NOTIZIE_IN_ITALIANO = ('Euronews in italiano',)     # stanno anche nel gruppo «Notizie»
+NOTIZIE_IN_ITALIANO = ('Euronews Italia',)     # stanno anche nel gruppo «Notizie»
 _CONTINUA = re.compile(r'прям\w+ (?:еф|эф|трансл)|24/7|онлайн|наживо|\blive\b|телемарафон|directo?\b|diretta', re.I)
 _COMPUTER = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36'
 
 
-def _leggi(apri, url, **altre):
-    with apri(urllib.request.Request(url, headers=dict({'User-Agent': _COMPUTER, 'Accept-Language': 'uk,en'}, **altre)), timeout=20) as x:
+def _leggi(url, **altre):
+    with urllib.request.urlopen(urllib.request.Request(url, headers=dict({'User-Agent': _COMPUTER, 'Accept-Language': 'uk,en'}, **altre)), timeout=20) as x:
         return x.read(6000000).decode('utf-8', 'replace')
 
 
@@ -175,32 +171,21 @@ def scegli(trovate, parole):
 
 
 def _youtube(voce):
-    trovata = scegli(dirette(_leggi(urllib.request.urlopen, 'https://www.youtube.com/%s/streams' % urllib.parse.quote(voce['u'][3:], safe='@/'), Cookie='SOCS=CAI')), voce.get('w', ''))
+    trovata = scegli(dirette(_leggi('https://www.youtube.com/%s/streams' % urllib.parse.quote(voce['u'][3:], safe='@/'), Cookie='SOCS=CAI')), voce.get('w', ''))
     if not trovata:
         return 'non è in onda'
     voce['v'] = trovata[0]
     return 'ok'
 
 
-def _dailymotion(voce):
-    """Come il lettore di Dailymotion: i dati del video, poi il flusso con gli stessi biscotti."""
-    apri = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())).open
-    dati = json.loads(_leggi(apri, 'https://www.dailymotion.com/player/metadata/video/' + voce['u'][3:]))
-    url = (((dati.get('qualities') or {}).get('auto') or [{}])[0]).get('url')
-    if not url:
-        return str((dati.get('error') or {}).get('title') or 'senza flusso')
-    return 'ok' if '#EXTM3U' in _leggi(apri, url, Referer='https://geo.dailymotion.com/', Origin='https://geo.dailymotion.com') else 'non è un flusso'
-
-
 def prova(voce):
     """«ok» se trasmette, altrimenti il motivo. Di un canale YouTube segna anche il video in onda."""
-    come = {'yt:': _youtube, 'dm:': _dailymotion}.get(voce['u'][:3])
-    if not come:
+    if not voce['u'].startswith('yt:'):
         return canali.prova(voce['u'])
     motivo = ''
     for _ in range(2):
         try:
-            motivo = come(voce)
+            motivo = _youtube(voce)
             if motivo == 'ok':
                 break
         except Exception as e:  # rete, pagina cambiata

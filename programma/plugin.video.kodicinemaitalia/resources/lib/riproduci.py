@@ -97,7 +97,11 @@ def non_parte(ident, da, guasto):
         xbmc.executebuiltin('Dialog.Close(okdialog,true)', True)
     if ident.startswith('tv:'):
         canale = tv.trova(ident[3:]) or {}
-        xbmcgui.Dialog().ok(base.NOME, '«%s» in questo momento non parte.[CR][CR]Riprova più tardi, o scegli un altro canale.' % canale.get('n', 'Il canale'))
+        motivo = '«%s» in questo momento non parte.' % canale.get('n', 'Il canale')
+        if canale.get('u', '').startswith('yt:') and base.appunto('diretta'):
+            proponi_app('yt:' + base.appunto('diretta'), motivo)
+        else:
+            xbmcgui.Dialog().ok(base.NOME, motivo + '[CR][CR]Riprova più tardi, o scegli un altro canale.')
         return
     motivo = 'Questo film non parte dentro Kodi.'
     if ident.startswith('mds:') and re.search(r'drm|licen[sc]e|widevine|decrypt|protect|encrypt', perche, re.I):
@@ -257,6 +261,18 @@ def guarda_canale(maniglia, ident):
             if not base.presente(componenti.LA7):
                 raise Serve(componenti.LA7, 'Per vedere %s in diretta.' % canale['n'])
             voce.setPath('plugin://%s/?mode=diretta_%s' % (componenti.LA7, canale['u'][4:]))
+        elif canale['u'].startswith('yt:'):
+            video = tv.flusso(canale)['video']
+            base.appunto('diretta', video)
+            if base.scelta('apri_youtube') == 1:
+                _rispondi(maniglia)
+                apri_fuori('yt:' + video, {'t': canale['n']})
+                return
+            _adattivo()
+            if not base.presente(componenti.YOUTUBE):
+                raise Serve(componenti.YOUTUBE, '%s trasmette su YouTube.' % canale['n'])
+            componenti.configura_youtube()
+            voce.setPath(youtube.riproduci_con_kodi(video))
         else:
             flusso, agente = tv.flusso(canale), 'User-Agent=' + urllib.parse.quote(rete.AGENTE)
             _prepara(voce, flusso, agente)
@@ -275,7 +291,8 @@ def guarda_canale(maniglia, ident):
         base.registra('TV', canale['n'], e)
         _rispondi(maniglia)
         codice = getattr(e, 'codice', None)
-        motivo = 'Si vede solo da una connessione italiana, senza VPN.' if codice in (401, 403, 451) or 'Italia' in str(e) else \
+        motivo = 'Chi lo trasmette non lo apre da questa connessione.' if codice in (401, 403, 451) and canale['g'] in tv.ESTERE else \
+            'Si vede solo da una connessione italiana, senza VPN.' if codice in (401, 403, 451) or 'Italia' in str(e) else \
             'Controlla la connessione, oppure riprova più tardi.' if codice == 0 else 'In questo momento non trasmette. Riprova più tardi.'
         xbmcgui.Dialog().ok(base.NOME, '«%s» non si apre.[CR][CR]%s' % (canale['n'], motivo))
         return

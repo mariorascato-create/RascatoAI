@@ -3,11 +3,13 @@ import threading
 import time
 
 from resources.lib import base, catalogo, rete, titoli
-from resources.lib.fonti import raiplay
+from resources.lib.fonti import raiplay, youtube
 
-GRUPPI = (('tutti', 'Tutti'), ('miei', 'I miei'), ('nazionali', 'Nazionali'), ('film', 'Film e serie'), ('notizie', 'Notizie'), ('bambini', 'Bambini'),
-          ('cultura', 'Cultura'), ('sport', 'Sport'), ('musica', 'Musica'), ('campania', 'Campania'), ('locali', 'Altre regioni'))
-NOMI = {'rai': 'Rai', 'mediaset': 'Mediaset', 'discovery': 'Discovery', 'la7': 'LA7', 'altre': 'TV nazionale', 'campania': 'Campania', 'locali': 'TV locale'}
+GRUPPI = (('tutti', 'Tutti'), ('miei', 'I miei'), ('nazionali', 'Nazionali'), ('ucraina', 'Ucraina'), ('russo', 'In russo'), ('mondo', 'Dal mondo'),
+          ('film', 'Film e serie'), ('notizie', 'Notizie'), ('bambini', 'Bambini'), ('cultura', 'Cultura'), ('sport', 'Sport'), ('musica', 'Musica'), ('campania', 'Campania'), ('locali', 'Altre regioni'))
+NOMI = {'rai': 'Rai', 'mediaset': 'Mediaset', 'discovery': 'Discovery', 'la7': 'LA7', 'altre': 'TV nazionale', 'campania': 'Campania', 'locali': 'TV locale',
+        'ucraina': 'Ucraina', 'russo': 'In russo', 'mondo': 'Dal mondo'}
+VICINE, ESTERE = ('campania', 'locali'), ('ucraina', 'russo', 'mondo')
 MIEI = base.percorso('canali.json')
 _ONDA_RAI = 'https://www.raiplay.it/palinsesto/onAir.json'
 _ONDA_MEDIASET = 'https://static3.mediasetplay.mediaset.it/apigw/nownext/%s.json'
@@ -16,8 +18,9 @@ _onda, _blocco = {}, threading.Lock()
 
 
 def canali():
-    """Tutti i canali, prima quelli con il numero del telecomando."""
-    return sorted(catalogo._base().get('tv') or [], key=lambda c: (c['g'] in ('campania', 'locali'), c['g'] == 'locali', c.get('c') or 9999, c['n'].lower()))
+    """Tutti i canali: prima quelli con il numero del telecomando, in fondo le TV dal mondo nell'ordine della scansione."""
+    return sorted(catalogo._base().get('tv') or [], key=lambda c: (c['g'] in VICINE, c['g'] == 'locali', c.get('c') or 9999, c['n'].lower())) \
+        + list(catalogo._base().get('mondo') or [])
 
 
 def trova(ident):
@@ -39,8 +42,8 @@ def del_gruppo(codice, tutti=None):
         scelti = miei()
         return sorted((c for c in tutti if c['i'] in scelti), key=lambda c: scelti.index(c['i']))
     if codice == 'nazionali':
-        return [c for c in tutti if c['g'] not in ('campania', 'locali') and (c.get('c') or 999) < 100]
-    if codice in ('campania', 'locali'):
+        return [c for c in tutti if c['g'] not in VICINE + ESTERE and (c.get('c') or 999) < 100]
+    if codice in VICINE + ESTERE:
         return [c for c in tutti if c['g'] == codice]
     return [c for c in tutti if c.get('t') == codice] if codice != 'tutti' else tutti
 
@@ -130,7 +133,9 @@ def flusso(canale):
     url = canale['u']
     if url.startswith('rai:'):
         return dict(raiplay.flusso('/dirette/%s.json' % url[4:], diretta=True), adattivo=True)
-    nazionale = canale['g'] not in ('campania', 'locali')
+    if url.startswith('yt:'):
+        return {'video': youtube.in_onda(canale)}
+    nazionale = canale['g'] not in VICINE
     rete.testo(url, attesa=10, tentativi=2 if nazionale else 1)  # se non risponde si sa subito, e con il motivo
     # Le locali hanno flussi semplici e a volte imperfetti: il lettore interno di Kodi li digerisce meglio.
-    return {'url': url, 'tipo': 'dash' if '.mpd' in url else 'hls', 'sottotitoli': [], 'adattivo': nazionale}
+    return {'url': url, 'tipo': 'dash' if '.mpd' in url else 'hls', 'sottotitoli': [], 'adattivo': nazionale and not canale.get('k')}
