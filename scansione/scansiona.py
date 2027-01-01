@@ -22,6 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 import canali
 import generi
 import liberi
+import mondo
 import recenti
 import riconosci
 import titoli
@@ -533,6 +534,12 @@ def scansiona(cartella):
     elenco, stato = componi(tutti, raccolte or vecchio.get('raccolte') or [], problemi, vecchio, dizionario)
     elenco['tv'] = canali.raccogli(testo, vecchio.get('tv') or [], problemi)
     stato['tv'] = len(elenco['tv'])
+    try:
+        elenco['mondo'] = mondo.raccogli(vecchio.get('mondo') or [], problemi)
+    except Exception as e:  # senza le TV dal mondo di oggi valgono quelle di ieri
+        problemi.append('TV dal mondo: %s' % e)
+        elenco['mondo'] = vecchio.get('mondo') or []
+    stato['mondo'] = len(elenco['mondo'])
     return elenco, stato
 
 
