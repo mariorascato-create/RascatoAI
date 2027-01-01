@@ -1,16 +1,16 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "4.4.0",
-  "file": "versioni/Kodi-Cinema-Italia-4.4.0.zip",
-  "sha256": "16359e4512fa179084bd6d852c93c0ce25b506db48bcb1654b6795538cb808ab",
-  "byte": 3365990,
+  "versione": "4.4.1",
+  "file": "versioni/Kodi-Cinema-Italia-4.4.1.zip",
+  "sha256": "d7cb0eda6f490c29e52c9b642dae44ba33ef9f7aad7e1371c1f1fd56f7ffa83f",
+  "byte": 3370222,
   "kodi": 19,
   "novita": [
-    "I film di YouTube si vedono dentro Kodi, senza la sua app: serve il componente gratuito YouTube, che il programma installa al primo film",
-    "Anche i film di Pluto TV si vedono dentro Kodi, con la loro pubblicità",
-    "Se un film di YouTube o di Pluto TV non parte dentro Kodi, il programma propone da solo la sua app e, se manca, ti porta a installarla",
-    "Rakuten TV, wedotv e i film protetti di Mediaset si vedono solo nella loro app: se manca, il pulsante dice «Installa»",
-    "In Impostazioni c'è la voce «App gratuite per i film»: vedi quelle che hai e quelle da installare",
-    "Corretto: se mancava una app il film non si apriva e il programma non diceva nulla"
+    "I film di wedotv ora si vedono dentro Kodi, senza la sua app",
+    "Corretto: i film protetti di Mediaset davano «Riproduzione non riuscita». Ora il programma li riconosce e ti porta alla app Mediaset Infinity",
+    "Se un film o un canale non parte, al posto del messaggio di Kodi trovi che cosa fare. Il motivo resta nel Registro errori",
+    "Rakuten TV si apre sulla scheda del film, non più sulla pagina iniziale",
+    "Una app appena installata viene riconosciuta anche se sulla Fire Stick ha un altro nome",
+    "Dopo un aggiornamento il programma si riapre da solo"
   ]
 }
