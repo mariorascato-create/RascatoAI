@@ -7,3 +7,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: pip install -q -U yt-dlp && python3 scansione/sonda.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: esce
+          path: esce
+          retention-days: 1

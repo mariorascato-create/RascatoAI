@@ -42,6 +42,18 @@ def da_testo(testo):
     return [codice for codice, spia in _SPIE if spia.search(testo or '')]
 
 
+# Per le fonti che non dicono il genere: le parole di chi racconta una storia d'amore e quelle di chi racconta un delitto.
+_RACCONTO = (('thriller', re.compile(r'omicid|assassin|\bkiller\b|\bucci[sd]|rapit|rapiment|ricatt|scompar|minacc|vendett|ossession|stalker|\bserial\b|cadaver|delitt|\bpolizi|pericolos|persegu|\bmort[eiao]\b', re.I)),
+             ('romantico', re.compile(r'innamor|\bamor[ei]\b|matrimoni|\bnozze\b|\bspos[aeio]|fidanzat|romantic|anima gemella|\bcuor[ei]\b|sentiment|appuntament', re.I)))
+
+
+def dal_racconto(titolo, trama):
+    """Il genere che si capisce dal titolo e dalla trama; niente se non è chiaro."""
+    voti = {codice: 2 * len(spia.findall(titolo or '')) + len(spia.findall(trama or '')) for codice, spia in _RACCONTO}
+    primo, secondo = sorted(voti, key=voti.get, reverse=True)
+    return [primo] if voti[primo] >= 2 and voti[primo] > voti[secondo] else []
+
+
 _NATALE = re.compile(r'\bnatal|christmas|\bxmas\b|santa claus|babbo natale|\bvischio\b|\bsilent night\b|\bschiaccianoci\b', re.I)
 _FESTE = re.compile(r'natalizi|\bnatale\b|vigilia di natale|\bchristmas\b', re.I)
 
