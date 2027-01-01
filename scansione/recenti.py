@@ -212,6 +212,8 @@ def noti(film, dati, cartella):
                         s['a'] = giusti[0][0]
             else:
                 giusti = [n for n in conosciuti if durata(n)]
+                if ident.startswith('yt:'):  # un film noto appena uscito non è gratis su YouTube: è un altro con lo stesso titolo
+                    giusti = [n for n in giusti if n[0] < time.gmtime().tm_year - 3 or n[3] < 5]
                 if not giusti and len({n[0] for n in conosciuti}) == 1 and ' ' in k:  # senza durata vale solo un titolo di più parole e senza omonimi
                     giusti = [n for n in conosciuti if not n[1]]
             if giusti and len({n[0] for n in giusti}) == 1:
