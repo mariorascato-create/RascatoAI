@@ -2,11 +2,13 @@
 import time
 
 import xbmc
+import xbmcgui
 
 from resources.lib import base
 
 RESPIRO = 60              # secondi tra un controllo e l'altro
 AVVIO_FILM = 45           # secondi lasciati liberi a un film appena scelto
+NESSUNA_FINESTRA = 9999   # ciò che risponde Kodi quando non c'è nessuna finestra di dialogo
 BLOCCO = 25               # secondi fermi prima di dire che un film di YouTube è bloccato
 PARTENZA = 15             # secondi concessi a un film o a un canale per partire
 
@@ -83,15 +85,27 @@ class Sorvegliante(xbmc.Monitor):
         riproduci.non_parte(ident, quando, guasto)
 
 
-def _versione_nuova(guardia):
+def _finestra_aperta():
+    """Vero se sopra alla pagina c'è una finestra di dialogo: chi guarda sta rispondendo a qualcosa."""
+    return xbmcgui.getCurrentWindowDialogId() != NESSUNA_FINESTRA
+
+
+def _versione_nuova(guardia, primo_giro=False):
     """Vero se il programma è stato aggiornato, da solo o a mano."""
     from resources.lib import versione
     if base.appunto('riparti'):
         base.appunto('riparti', '')
         return True
+    aperto = base.appunto('appena aperto')
+    base.appunto('appena aperto', '')
     try:
-        # Con la grafica cinema aperta si aspetta: i file non si cambiano sotto a chi sta scegliendo un film.
-        return not guardia.occupato() and not base.appunto('cinema') and versione.da_controllare() and versione.da_solo()
+        if guardia.occupato():
+            return False
+        if base.appunto('cinema'):
+            # I file non si cambiano sotto a chi sta scegliendo un film, a meno che non abbia appena aperto il programma:
+            # in quel caso si aggiorna subito, e la pagina si riapre da sola con la versione nuova.
+            return bool(aperto) and versione.da_controllare(True) and versione.da_solo(lambda: guardia.occupato() or _finestra_aperta())
+        return versione.da_controllare(primo_giro) and versione.da_solo(guardia.occupato)
     except Exception as e:  # un aggiornamento andato male non deve fermare il resto
         base.registra('Versione', 'aggiornamento non riuscito', e)
         return False
@@ -104,12 +118,32 @@ def _annuncia(nuovi):
     base.avvisa(testo, 'Un film nuovo' if len(nuovi) == 1 else 'Film nuovi')
 
 
+def _riapri_se_vecchia(guardia):
+    """Dopo un aggiornamento la pagina già aperta usa ancora i comandi vecchi: la chiude e la riapre con quelli nuovi."""
+    from resources.lib import menu
+    libera = 0
+    while menu.cinema_vecchia():
+        # Si aspetta che chi guarda abbia chiuso le finestre di dialogo e non stia vedendo nulla.
+        # Due volte di fila, perché dopo un aggiornamento chiesto a mano la pagina si sta già chiudendo da sola.
+        libera = 0 if guardia.lettore.isPlaying() or _finestra_aperta() else libera + 1
+        if libera < 3:
+            if guardia.waitForAbort(0.8):
+                return
+            continue
+        base.registra('Versione', 'la pagina aperta era di una versione precedente: la riapro')
+        base.avvisa('Riapro il programma con la versione %s.' % base.VERSIONE, durata=4000)
+        if menu.chiudi_vecchia():
+            xbmc.executebuiltin('RunPlugin(plugin://%s/?azione=cinema)' % base.ID)
+        return
+
+
 def avvia():
     """Lavora finché Kodi è aperto. Restituisce vero se deve ripartire con il codice nuovo."""
     from resources.lib import menu
     menu.prima_volta()
     guardia = Sorvegliante()
-    attesa = 10
+    _riapri_se_vecchia(guardia)
+    attesa, primo_giro = 10, True
     while True:
         fine = time.time() + attesa
         while time.time() < fine:
@@ -117,11 +151,15 @@ def avvia():
                 return False
             guardia.guarda_blocchi()
             guardia.guarda_partenze()
-            if base.appunto('riparti'):
+            if base.appunto('riparti') or base.appunto('appena aperto'):
                 break
-        attesa = RESPIRO
-        if _versione_nuova(guardia):
+        appena_aperto, attesa = base.appunto('appena aperto'), RESPIRO
+        if _versione_nuova(guardia, primo_giro):
             return True
+        primo_giro = False
+        if appena_aperto:
+            attesa = 20  # mentre la pagina si apre la Fire Stick ha già il suo da fare: il resto può aspettare
+            continue
         if guardia.occupato():
             continue
         from resources.lib import aggiorna, catalogo, elenco

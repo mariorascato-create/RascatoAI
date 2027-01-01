@@ -16,6 +16,7 @@ from resources.lib import base, rete
 SITI = ('https://mariorascato-create.github.io/RascatoAI/',
         'https://raw.githubusercontent.com/mariorascato-create/RascatoAI/gh-pages/')
 OGNI = 12 * 3600
+APPENA_APERTO = 600        # quando si apre il programma si ricontrolla subito, ma non più spesso di così
 DOPO_ERRORE = 3600
 _ULTIMO = base.percorso('versione.json')
 _PROVVISORIO = '.nuovo'
@@ -104,42 +105,51 @@ def _sostituisci(file):
                 _togli(percorso)
 
 
-def installa(sito, scheda):
-    """Scarica, verifica e installa. Alla fine Kodi conosce già la versione nuova."""
+def installa(sito, scheda, occupato=None):
+    """Scarica, verifica e installa. Alla fine Kodi conosce già la versione nuova.
+
+    occupato(): se nel frattempo è stato scelto un film non si tocca nulla e si riprova più tardi. Falso se non ha installato."""
     try:
         grezzo = rete.scarica(sito + scheda['file'], attesa=30)[0]
     except rete.ErroreRete as e:
         raise ErroreAggiornamento(str(e))
-    _sostituisci(_apri(grezzo, scheda))
+    file = _apri(grezzo, scheda)
+    if occupato and occupato():
+        return False
+    _sostituisci(file)
     xbmc.executebuiltin('UpdateLocalAddons', True)
     controllo = xbmc.Monitor()
     for _ in range(40):
         if xbmcaddon.Addon(base.ID).getAddonInfo('version') == scheda['versione'] or controllo.waitForAbort(0.25):
             break
     base.registra('Versione', 'programma aggiornato dalla %s alla %s' % (base.VERSIONE, scheda['versione']))
+    return True
 
 
-def da_controllare():
-    """Vero se è passato abbastanza tempo e in questo momento nessuno sta usando il programma."""
+def da_controllare(appena_aperto=False):
+    """Vero se è il momento di cercare una versione nuova: appena si apre il programma, oppure ogni mezza giornata."""
     if not base.opzione('aggiorna_programma') or xbmc.getInfoLabel('Container.PluginName') == base.ID:
         return False
-    passato = time.time() - (base.leggi(_ULTIMO, {}).get('prossimo') or 0)
+    ultimo, ora = base.leggi(_ULTIMO, {}), time.time()
+    if appena_aperto:
+        return not 0 <= ora - (ultimo.get('fatto') or 0) < APPENA_APERTO
+    passato = ora - (ultimo.get('prossimo') or 0)
     return passato >= 0 or passato < -2 * OGNI
 
 
-def da_solo():
+def da_solo(occupato=None):
     """Il controllo automatico. Vero se il programma è cambiato e il servizio deve ripartire."""
     ora = int(time.time())
     try:
         sito, scheda = pubblicata()
         nuova = piu_nuova(scheda)
-        if nuova:
-            installa(sito, scheda)
+        if nuova and not installa(sito, scheda, occupato):
+            return False
     except ErroreAggiornamento as e:
         base.registra('Versione', 'aggiornamento rimandato', e)
-        base.salva(_ULTIMO, {'prossimo': ora + DOPO_ERRORE})
+        base.salva(_ULTIMO, {'fatto': ora, 'prossimo': ora + DOPO_ERRORE})
         return False
-    base.salva(_ULTIMO, {'prossimo': ora + OGNI})
+    base.salva(_ULTIMO, {'fatto': ora, 'prossimo': ora + OGNI})
     if nuova:
         base.avvisa('; '.join(scheda.get('novita') or []) or 'Non devi fare nulla.', 'Programma aggiornato alla %s' % scheda['versione'])
     return nuova

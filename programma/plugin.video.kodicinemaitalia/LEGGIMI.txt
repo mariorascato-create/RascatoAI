@@ -43,7 +43,8 @@ La Fire Stick scarica l'elenco già pronto, solo quando è cambiato. Il flusso d
 Se per quattro giorni l'elenco non arriva, il programma legge RaiPlay e LA7 da solo.
 
 GLI AGGIORNAMENTI DEL PROGRAMMA
-Due volte al giorno, con Kodi aperto, controlla se c'è una versione nuova e la installa da solo. La scarica da https://mariorascato-create.github.io/RascatoAI/
+Quando lo apri, e due volte al giorno con Kodi aperto, controlla se c'è una versione nuova e la installa da solo. La scarica da https://mariorascato-create.github.io/RascatoAI/
+Se la trova mentre lo stai aprendo, la pagina si chiude e si riapre da sola con la versione nuova.
 Se non vuoi, spegni «Aggiorna il programma da solo» in Impostazioni, Opzioni. Per controllare subito usa Impostazioni, Aggiorna il programma.
 
 CHE COSA SERVE

@@ -243,14 +243,43 @@ def comando(azione, parametri):
         xbmcgui.Dialog().textviewer('Registro errori', base.testo_registro() or 'Nessun errore registrato.')
 
 
+def _cinema_aperta():
+    battito = base.appunto('cinema')
+    return bool(battito) and 0 <= time.time() - int(battito) < 5
+
+
+def cinema_vecchia():
+    """Vero se la pagina aperta è quella di prima di un aggiornamento: userebbe ancora i comandi vecchi."""
+    return _cinema_aperta() and base.appunto('cinema versione') != base.VERSIONE
+
+
+def chiudi_vecchia():
+    """Torna indietro una pagina alla volta finché il programma vecchio si chiude. Vero se si è chiuso."""
+    controllo = xbmc.Monitor()
+    for _ in range(14):
+        if not _cinema_aperta():
+            return True
+        finestra = base.appunto('finestra')
+        if finestra and xbmcgui.getCurrentWindowId() != int(finestra):
+            xbmc.executebuiltin('ActivateWindow(%s)' % finestra, True)
+            xbmc.sleep(300)
+        xbmc.executebuiltin('Action(Back)')
+        if controllo.waitForAbort(0.8):
+            return False
+    return not _cinema_aperta()
+
+
 def apri_cinema():
     """La grafica cinema. Se per qualche motivo non si apre, resta l'elenco classico."""
-    battito = base.appunto('cinema')
-    if battito and 0 <= time.time() - int(battito) < 5:
+    if cinema_vecchia():
+        chiudi_vecchia()
+    elif _cinema_aperta():
         # È già aperta, forse dietro alla pagina iniziale di Kodi: la riporta davanti.
         xbmc.executebuiltin('ActivateWindow(%s)' % base.appunto('finestra'))
         return
     base.appunto('cinema', int(time.time()))
+    base.appunto('cinema versione', base.VERSIONE)
+    base.appunto('appena aperto', 'si')  # il servizio controlla subito se c'è una versione nuova
     try:
         from resources.lib import schermo
         schermo.avvia()

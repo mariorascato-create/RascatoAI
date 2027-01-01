@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.kodicinemaitalia" name="Rascato TV &amp; Cinema" version="4.4.1" provider-name="Mario - progetto indipendente">
+<addon id="plugin.video.kodicinemaitalia" name="Rascato TV &amp; Cinema" version="4.4.2" provider-name="Mario - progetto indipendente">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="inputstream.adaptive" version="2.0.0" optional="true"/>
@@ -18,7 +18,11 @@
         <language>it</language>
         <platform>all</platform>
         <license>MIT</license>
-        <news>4.4.1 (01/01/2027)
+        <news>4.4.2 (01/01/2027)
+- Corretto: dopo un aggiornamento restava aperta la pagina vecchia, e wedotv e Rakuten TV usavano ancora i comandi di prima. Ora si chiude e si riapre da sola
+- Ogni volta che apri il programma controlla subito se c'è una versione nuova e la installa
+
+4.4.1 (01/01/2027)
 - I film di wedotv ora si vedono dentro Kodi, senza la sua app
 - Corretto: i film protetti di Mediaset davano «Riproduzione non riuscita». Ora il programma li riconosce e ti porta alla app Mediaset Infinity
 - Se un film o un canale non parte, al posto del messaggio di Kodi trovi che cosa fare. Il motivo resta nel Registro errori
