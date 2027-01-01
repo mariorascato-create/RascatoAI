@@ -1,0 +1,25 @@
+{
+ "formato": 2,
+ "creato": 1798764055,
+ "film": 7086,
+ "conto": {
+  "rai": 666,
+  "yt": 4942,
+  "rak": 914,
+  "ia": 40,
+  "la7": 42,
+  "mds": 445,
+  "arte": 37
+ },
+ "nuovi": 4,
+ "titoli_nuovi": [
+  "Indovina Chi Viene a Cena?",
+  "Dark shadows",
+  "Le vere luci del Natale",
+  "Countdown Armageddon"
+ ],
+ "problemi": [],
+ "tv": 337,
+ "byte": 2562941,
+ "sha256": "add53b5877ffd5482946dee88672e323af18c4a835142e08a91d73380795ce4d"
+}
