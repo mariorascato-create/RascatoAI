@@ -1,12 +1,12 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "4.6.0",
-  "file": "versioni/Kodi-Cinema-Italia-4.6.0.zip",
-  "sha256": "c7b3aef893ebaf88c0411338f0bd5d35e5f9ec12a735580252ff557b256b31bf",
-  "byte": 3449738,
+  "versione": "4.7.0",
+  "file": "versioni/Kodi-Cinema-Italia-4.7.0.zip",
+  "sha256": "6d163783af34ba7509748ef4b55a23e348a1815432020de918840185acaab7de",
+  "byte": 3475248,
   "kodi": 19,
   "novita": [
-    "Nuova fila «Film stasera in TV»: i film in onda dalle 19 sulle reti Rai e Mediaset, con l'ora e il canale. Premi e si apre il canale",
-    "Se il film di stasera è anche gratis in elenco, puoi vederlo subito dall'inizio"
+    "I canali in diretta di Pluto TV, gratis, con film e serie tutto il giorno: sono nella pagina TV, nel gruppo «Pluto TV». Sulle tessere si legge che cosa va in onda",
+    "Nella fila «Film stasera in TV» anche TV8 e Cielo"
   ]
 }
