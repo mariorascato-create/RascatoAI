@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rascato TV &amp; Cinema</title>
-<meta name="description" content="Film completi in italiano, gratis, in Kodi. Per Fire Stick, telefono Android e PC.">
+<meta name="description" content="TV italiana in diretta e film completi in italiano, gratis, in Kodi. Per Fire Stick, telefono Android e PC.">
 <meta name="theme-color" content="#050b12">
 <link rel="icon" href="icona.png">
 <style>
@@ -53,9 +53,9 @@ footer{margin-top:2.5rem;border-top:1px solid #1d4252;padding-top:1.25rem}
 <body>
 <header><div class="largo">
 <div class="testa"><img src="icona.png" alt="" width="88" height="88"><h1>Rascato <span>TV &amp; Cinema</span></h1></div>
-<p>Film completi, gratuiti e in italiano offerti da chi ne ha i diritti, in un solo elenco dentro Kodi. Per Fire Stick, telefono Android e PC.</p>
-<ul class="conto"><li><b id="film">6.153</b> film in elenco</li><li>Elenco del <b id="quando">1 gennaio 2027</b></li></ul>
-<a class="bottone" href="Kodi-Cinema-Italia.zip" download>Scarica il programma</a><span class="peso">Versione 4.0.0, 2,6 MB</span>
+<p>La TV italiana in diretta e i film completi, gratuiti e in italiano offerti da chi ne ha i diritti, in un solo programma dentro Kodi. Per Fire Stick, telefono Android e PC.</p>
+<ul class="conto"><li><b id="film">7.086</b> film</li><li><b id="tv">337</b> canali TV</li><li>Elenco del <b id="quando">1 gennaio 2027</b></li></ul>
+<a class="bottone" href="Kodi-Cinema-Italia.zip" download>Scarica il programma</a><span class="peso">Versione 4.1.0, 3,0 MB</span>
 </div></header>
 <main class="largo">
 <img class="schermo" src="schermata.jpg" width="1600" height="900" alt="La pagina dei generi: tessere colorate per Azione, Commedia, Drammatico, Fantascienza e gli altri, ognuna con il numero dei film.">
@@ -109,25 +109,26 @@ footer{margin-top:2.5rem;border-top:1px solid #1d4252;padding-top:1.25rem}
 </ol>
 </div>
 </details>
-<h2>Novità della 4.0.0</h2>
+<h2>Novità della 4.1.0</h2>
 <ul>
-<li>Tutti i film si vedono subito in elenco: niente più pagine vuote</li>
-<li>L'elenco viene preparato ogni notte e arriva già pronto</li>
-<li>Nuova grafica cinema: sfondi, file di film e scheda completa</li>
-<li>In alto a destra il contatore dei film</li>
-<li>Tolti TV straniere, Alexa ed elenchi personali</li>
-<li>Preferiti e film visti restano al loro posto</li>
+<li>TV in diretta: Rai, Mediaset con Focus, DMAX e gli altri Discovery, TV8, Cielo, Sky TG24, LA7, reti tematiche e TV locali</li>
+<li>Sulle tessere Rai e Mediaset si legge che cosa va in onda adesso</li>
+<li>I film recenti stanno davanti, nella prima pagina, nei generi e nella ricerca</li>
+<li>Nuova fonte: oltre mille film gratis su Rakuten TV</li>
+<li>La ricerca trova anche i canali: scrivi «Focus» e parte la diretta</li>
+<li>In alto a destra anche il contatore dei canali TV</li>
 </ul>
 <h2>I file</h2>
 <ul class="semplice">
-<li><a href="Kodi-Cinema-Italia.zip">Kodi-Cinema-Italia.zip</a> <span class="tenue">versione 4.0.0, 2,6 MB</span></li>
+<li><a href="Kodi-Cinema-Italia.zip">Kodi-Cinema-Italia.zip</a> <span class="tenue">versione 4.1.0, 3,0 MB</span></li>
 <li><a href="versioni/">Versioni precedenti</a></li>
 </ul>
-<footer>Programma indipendente e gratuito, non legato alle emittenti e ai canali citati. Usa solo film messi a disposizione da chi ne ha i diritti. Licenza MIT.</footer>
+<footer>Programma indipendente e gratuito, non legato alle emittenti e ai canali citati. Usa solo film e dirette messi a disposizione da chi li trasmette. Licenza MIT.</footer>
 </main>
 <script>
-fetch('elenco/stato.json').then(function(r){return r.json()}).then(function(s){
+fetch('elenco/catalogo-stato.json').then(function(r){return r.json()}).then(function(s){
   document.getElementById('film').textContent=s.film.toLocaleString('it-IT',{useGrouping:'always'});
+  document.getElementById('tv').textContent=s.tv;
   document.getElementById('quando').textContent=new Date(s.creato*1000).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
 }).catch(function(){});
 </script>

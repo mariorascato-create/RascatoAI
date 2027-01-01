@@ -1,16 +1,16 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "4.0.0",
-  "file": "versioni/Kodi-Cinema-Italia-4.0.0.zip",
-  "sha256": "3eca9228a6dd3c3005420b7fd622f6d91cf88e52e0139cc1a4c2c92bc97bbd32",
-  "byte": 2701900,
+  "versione": "4.1.0",
+  "file": "versioni/Kodi-Cinema-Italia-4.1.0.zip",
+  "sha256": "601754145c979c09e73340510a095cdb74dad8d4fff1b5d1bd38ce7335dde2a7",
+  "byte": 3170917,
   "kodi": 19,
   "novita": [
-    "Tutti i film si vedono subito in elenco: niente più pagine vuote",
-    "L'elenco viene preparato ogni notte e arriva già pronto",
-    "Nuova grafica cinema: sfondi, file di film e scheda completa",
-    "In alto a destra il contatore dei film",
-    "Tolti TV straniere, Alexa ed elenchi personali",
-    "Preferiti e film visti restano al loro posto"
+    "TV in diretta: Rai, Mediaset con Focus, DMAX e gli altri Discovery, TV8, Cielo, Sky TG24, LA7, reti tematiche e TV locali",
+    "Sulle tessere Rai e Mediaset si legge che cosa va in onda adesso",
+    "I film recenti stanno davanti, nella prima pagina, nei generi e nella ricerca",
+    "Nuova fonte: oltre mille film gratis su Rakuten TV",
+    "La ricerca trova anche i canali: scrivi «Focus» e parte la diretta",
+    "In alto a destra anche il contatore dei canali TV"
   ]
 }
