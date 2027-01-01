@@ -48,6 +48,11 @@ def del_gruppo(codice, tutti=None):
     return [c for c in tutti if c.get('t') == codice] if codice != 'tutti' else tutti
 
 
+def stasera():
+    """I film in onda questa sera che non sono ancora finiti, dal primo che comincia."""
+    return [f for f in catalogo._base().get('stasera') or [] if f['al'] > time.time() and trova(f['c'])]
+
+
 def cerca(testo, massimo=5):
     """I canali che si chiamano come il testo: «focus», «rai 1», «canale 21»."""
     chiave = titoli.senza_accenti(testo)
@@ -58,6 +63,10 @@ def cerca(testo, massimo=5):
 
 
 # --- che cosa c'è in onda --------------------------------------------------
+
+def figura_rai(percorso):
+    return 'https://www.raiplay.it/cropgd/640x360' + percorso if percorso.startswith('/') else percorso
+
 
 def adesso(canale):
     """Il programma in onda già conosciuto: {'t': titolo, 'd': trama, 'da': inizio, 'a': fine, 'img': figura}, oppure vuoto."""
@@ -85,7 +94,7 @@ def _leggi_rai():
             continue
         figura = str(v.get('image') or '')
         fuori[c.get('channel')] = {'t': str(v.get('name') or '').strip(), 'd': str(v.get('description') or '').strip(), 'da': da, 'a': da + ore * 3600 + minuti * 60 + secondi,
-                                   'img': 'https://www.raiplay.it/cropgd/640x360' + figura if figura.startswith('/') else figura}
+                                   'img': figura_rai(figura)}
     return fuori
 
 

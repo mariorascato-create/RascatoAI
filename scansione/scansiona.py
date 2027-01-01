@@ -25,6 +25,7 @@ import liberi
 import mondo
 import recenti
 import riconosci
+import stasera
 import titoli
 import wedotv
 
@@ -540,6 +541,10 @@ def scansiona(cartella):
         problemi.append('TV dal mondo: %s' % e)
         elenco['mondo'] = vecchio.get('mondo') or []
     stato['mondo'] = len(elenco['mondo'])
+    try:
+        elenco['stasera'] = stasera.raccogli(dati, pulito, anno, chiave, elenco['film'], problemi)
+    except Exception as e:  # senza il palinsesto l'elenco vale lo stesso
+        problemi.append('Film stasera in TV: %s' % e)
     return elenco, stato
 
 

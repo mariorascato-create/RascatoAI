@@ -18,6 +18,11 @@ LA7 e LA7 Cinema usano il componente gratuito «LA7 Play»: il programma lo inst
 Sulle tessere di Rai e Mediaset si legge che cosa va in onda in quel momento.
 Una TV locale può essere spenta o cambiare indirizzo: ogni notte la scansione prova quali rispondono.
 
+FILM STASERA IN TV
+Sotto i canali c'è la fila dei film in onda dalle 19 all'una sulle reti Rai e Mediaset, presi dai loro palinsesti. Premi OK: se il film è cominciato parte il canale, altrimenti il programma ti dice a che ora comincia.
+Se lo stesso film è gratis anche in elenco, puoi scegliere «Dall'inizio» e vederlo subito.
+I film già finiti spariscono dalla fila. Le reti possono cambiare programma all'ultimo momento.
+
 LE TV DAL MONDO
 Sono nei gruppi «Ucraina», «In russo» e «Dal mondo» della pagina TV. Arrivano da chi le trasmette gratis, dal suo indirizzo o dal suo canale ufficiale.
 Molte reti ucraine (1+1, ICTV, STB, Novyj Kanal, Inter, 5 Kanal, Espreso) fuori dal loro Paese si vedono gratis sul loro canale YouTube. Il programma cerca la diretta del momento e la apre dentro Kodi con il componente gratuito «YouTube». Può essere diversa da ciò che la rete manda in onda sulla TV normale.
