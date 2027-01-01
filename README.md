@@ -1,6 +1,6 @@
 # RascatoAI
 
-Qui si scarica **Rascato TV & Cinema**, un programma per Kodi con la TV italiana in diretta, le TV ucraine e quelle dal resto del mondo e, in un solo elenco, i film completi, gratuiti e in italiano offerti da chi ne ha i diritti.
+Qui si scarica **Rascato TV & Cinema**, un programma per Kodi con la TV italiana in diretta, le TV ucraine e quelle dal resto del mondo e, in un solo elenco, i film completi, gratuiti e in italiano offerti da chi ne ha i diritti. Chi ha un abbonamento a Netflix, Prime Video o Disney+ può aggiungere anche quei film: si aprono nelle loro app.
 
 - Pagina con le istruzioni per Fire Stick, telefono e PC: https://mariorascato-create.github.io/RascatoAI/
 - `programma/`: il componente per Kodi.
@@ -9,4 +9,4 @@ Qui si scarica **Rascato TV & Cinema**, un programma per Kodi con la TV italiana
 
 Per pubblicare una versione nuova: cambia numero e novità in `programma/plugin.video.kodicinemaitalia/addon.xml`, poi `python strumenti/pubblica.py <cartella del ramo gh-pages>`.
 
-Programma indipendente e gratuito, non legato alle emittenti e ai canali che cita. Licenza MIT.
+Programma indipendente e gratuito, non legato alle emittenti e ai canali che cita. I dati dei film in abbonamento vengono da Wikidata e da TMDB, la disponibilità da JustWatch. Usa l'API di TMDB ma non è approvato né certificato da TMDB. Licenza MIT.

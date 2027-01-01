@@ -32,7 +32,7 @@ def testata(x, largo, base):
 def contatori():
     """Quanti film e quanti canali TV ci sono: due targhe in alto a destra, prima dell'ora. Quella vuota non compare."""
     fuori = ''
-    for chiave, simbolo, colore, largo in (('conto_film', 'i_film.png', AMBRA, 206), ('conto_tv', 'i_tv.png', CIANO, 238)):
+    for chiave, simbolo, colore, largo in (('conto_film', 'i_film.png', AMBRA, 226), ('conto_tv', 'i_tv.png', CIANO, 238)):
         x = 1690 - largo
         fuori += '<control type="group"><visible>!String.IsEmpty(Window.Property(%s))</visible>' % chiave
         if chiave == 'conto_film':  # con i canali TV accanto, il contatore dei film si sposta a sinistra

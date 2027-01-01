@@ -951,7 +951,8 @@ class Film(Pagina):
         scheda = self.film.get(ident) or catalogo.preferiti().get(ident) or catalogo.visti().get(ident) or {}
         self.setProperty('sfondo', immagini.sfondo(ident, scheda))
         self.setProperty('locandina', immagini.locandina(ident, scheda))
-        self.setProperty('figura', immagini.carta(ident, scheda))
+        codice = catalogo.ABBONAMENTI.get(catalogo.tipo(ident))
+        self.setProperty('figura', immagini.carta(ident, scheda) or (figura('tv_%s.jpg' % codice) if codice else ''))
         self.racconta(ident)
         self.setProperty('dati', _dati(scheda, 5))
         self.setProperty('regia', 'Regia di ' + scheda['r'] if scheda.get('r') else '')
