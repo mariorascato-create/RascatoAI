@@ -93,19 +93,42 @@ def ammesso(nome, url):
     return not (_MAI_DA.search(url) or _A_PAGAMENTO.search(nome) or re.match(r'^[\d.]+$', host))
 
 
+def _leggi(apri, url, quanto):
+    with apri(urllib.request.Request(url, headers={'User-Agent': AGENTE, 'Accept': '*/*'}), timeout=12) as x:
+        return x.geturl(), x.read(quanto)
+
+
+def _fino_al_video(url):
+    """Segue la diretta come fa un lettore: elenco delle qualità, elenco dei pezzi, primo pezzo di video."""
+    apri = urllib.request.build_opener(urllib.request.HTTPCookieProcessor()).open
+    dove = url
+    for _ in range(3):
+        dove, grezzo = _leggi(apri, dove, 600000)
+        testo = grezzo.decode('utf-8', 'replace')
+        if 'SAMPLE-AES' in testo or '<ContentProtection' in testo:
+            return 'protetto'
+        if '#EXTM3U' not in testo[:400]:
+            return 'non è un flusso'
+        voci = [r.strip() for r in testo.splitlines() if r.strip() and not r.startswith('#')]
+        if not voci:
+            return 'elenco vuoto'
+        if '#EXTINF' in testo:
+            if '#EXT-X-ENDLIST' in testo:
+                return 'non è una diretta'
+            pezzo = _leggi(apri, urllib.parse.urljoin(dove, voci[max(0, len(voci) - 2)]), 2000)[1]
+            return 'ok' if len(pezzo) > 180 and not pezzo.lstrip().startswith(b'<') else 'nessun video'
+        dove = urllib.parse.urljoin(dove, voci[0])
+    return 'elenchi senza fine'
+
+
 def prova(url):
-    """«ok», «estero» se risponde solo dall'Italia, «protetto», oppure il motivo per cui non va."""
+    """«ok» se arriva il video, «estero» se risponde solo dall'Italia, «protetto», oppure il motivo per cui non va."""
     motivo = ''
     for _ in range(2):
         try:
-            r = urllib.request.Request(url, headers={'User-Agent': AGENTE, 'Accept': '*/*'})
-            with urllib.request.urlopen(r, timeout=12) as x:
-                testo = x.read(20000).decode('utf-8', 'replace')
-            if 'SAMPLE-AES' in testo or '<ContentProtection' in testo:
-                return 'protetto'
-            if '#EXTM3U' in testo[:400]:
-                return 'ok'
-            motivo = 'non è un flusso'
+            motivo = _fino_al_video(url)
+            if motivo in ('ok', 'protetto', 'non è una diretta'):
+                return motivo
         except urllib.error.HTTPError as e:
             if e.code in (401, 403, 451):
                 return 'estero'
@@ -171,6 +194,10 @@ def raccogli(scarica, prima=(), problemi=None):
         fuori.append(buono)
     ordine = {'altre': 0, 'campania': 1, 'locali': 2}
     fuori.sort(key=lambda c: (ordine[c['g']], c.get('c') or 9999, c['n'].lower()))
+    mie = [c for c in canali if c['u'].startswith('http')]
+    with ThreadPoolExecutor(12) as operai:
+        print('Reti scritte qui:', ', '.join('%s %s' % (c['n'], e) for c, e in zip(mie, operai.map(lambda c: prova(c['u']), mie))))
+    print('Rispondono solo dall\'Italia:', ', '.join(g[0]['n'] for g, e in zip(gruppi, esiti) if 'estero' in e and 'ok' not in e))
     print('Canali TV: %d nazionali scritti qui, %d da elenchi pubblici, %d non rispondono: %s' % (len(canali), len(fuori), len(morti), '; '.join(morti)[:1500]))
     return canali + fuori
 

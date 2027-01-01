@@ -66,11 +66,11 @@ def pubblica(dove):
     scrivi(os.path.join(dove, 'versione.json'), json.dumps(
         {'id': ID, 'versione': versione, 'file': nome, 'sha256': hashlib.sha256(grezzo).hexdigest(), 'byte': len(grezzo), 'kodi': 19, 'novita': novita},
         ensure_ascii=False, indent=2) + '\n')
-    stato = json.loads(leggi(os.path.join(dove, 'elenco', 'stato.json')))
+    stato = json.loads(leggi(os.path.join(dove, 'elenco', 'catalogo-stato.json')))
     quando = time.localtime(stato['creato'])
     peso = ('%.1f MB' % (len(grezzo) / 1048576)).replace('.', ',')
     pagina = leggi(os.path.join(PAGINA, 'index.html'))
-    for segno, valore in (('versione', versione), ('peso', peso), ('film', '{:,}'.format(stato['film']).replace(',', '.')),
+    for segno, valore in (('versione', versione), ('peso', peso), ('film', '{:,}'.format(stato['film']).replace(',', '.')), ('tv', str(stato['tv'])),
                           ('quando', '%d %s %d' % (quando.tm_mday, MESI[quando.tm_mon - 1], quando.tm_year)),
                           ('novita', '\n'.join('<li>%s</li>' % html.escape(n, quote=False) for n in novita))):
         pagina = pagina.replace('{%s}' % segno, valore)

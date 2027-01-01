@@ -1,25 +1,33 @@
 RASCATO TV & CINEMA
 
 CHE COSA FA
-Mette in un solo elenco i film completi, gratuiti e in italiano offerti da chi ne ha i diritti, e te li fa vedere dalla Fire Stick, dal telefono o dal PC.
+Fa vedere la TV italiana in diretta e mette in un solo elenco i film completi, gratuiti e in italiano offerti da chi ne ha i diritti. Funziona su Fire Stick, telefono e PC.
 
 COME SI USA
-- Freccia destra e sinistra: scorri i film di una fila. Freccia giù: passi alla fila dopo.
+- Freccia destra e sinistra: scorri una fila. Freccia giù: passi alla fila dopo. La prima è la TV, poi vengono i film recenti.
+- OK su un canale: parte la diretta. OK di nuovo su «Tutti i canali» apre la pagina con i gruppi: Nazionali, Film e serie, Notizie, Bambini, Cultura, Sport, Musica, Campania, Altre regioni.
 - OK su un film: si apre la sua scheda. Da lì premi «Guarda».
-- Freccia a sinistra dal primo film: si apre il menu con Cerca, Generi, Preferiti, Visti e Impostazioni.
+- Freccia a sinistra dal primo film: si apre il menu con Cerca, TV, Generi, Preferiti, Visti e Impostazioni.
 - Cerca: scrivi titolo, attore, regista, genere o anni. Vale anche «western anni 60».
-- Tieni premuto OK su un film (o premi il tasto menu) per metterlo tra i preferiti o nasconderlo.
+- Tieni premuto OK su un film (o premi il tasto menu) per metterlo tra i preferiti o nasconderlo. Su un canale lo metti tra i tuoi: starà per primo.
 - Indietro: torni in cima alla pagina, poi alla pagina di prima.
+
+LA TV IN DIRETTA
+I canali si aprono dentro Kodi, dall'indirizzo di chi li trasmette. Rai, Mediaset, TV8, Cielo e Sky TG24 si vedono solo da una connessione italiana, senza VPN.
+LA7 e LA7 Cinema usano il componente gratuito «LA7 Play»: il programma lo installa per te la prima volta.
+Sulle tessere di Rai e Mediaset si legge che cosa va in onda in quel momento.
+Una TV locale può essere spenta o cambiare indirizzo: ogni notte la scansione prova quali rispondono.
 
 DOVE SI APRONO I FILM
 Dentro Kodi: RaiPlay, LA7, ARTE, Internet Archive e i film di Mediaset senza protezione.
 Nella app YouTube: i film dei canali ufficiali su YouTube. Sul PC si vedono dentro Kodi. Si cambia in Impostazioni, Opzioni, Visione.
 Nella app Mediaset Infinity: i film di Mediaset protetti. Serve il tuo account gratuito.
+Nella app Rakuten TV: i film gratis con la pubblicità di Rakuten TV. Se non ce l'hai, installala dal negozio della Fire Stick. Per non vederli spegni «Mostra Rakuten TV» in Opzioni.
 Nella app Pluto TV: i film di Pluto TV.
 Netflix, Prime Video, Disney+ e Mediaset Infinity compaiono in cima a ogni ricerca e si aprono nelle loro app, con il tuo abbonamento.
 
 L'ELENCO DEI FILM
-Ogni notte un programma su GitHub legge tutte le fonti, aggiunge i film nuovi e toglie quelli spariti. La Fire Stick scarica l'elenco già pronto, solo quando è cambiato. Il flusso di un film si prova quando premi «Guarda»: nessun film viene nascosto prima.
+Ogni notte un programma su GitHub legge tutte le fonti, aggiunge i film nuovi, toglie quelli spariti e prova i canali TV. I film degli ultimi anni stanno sempre davanti. La Fire Stick scarica l'elenco già pronto, solo quando è cambiato. Il flusso di un film si prova quando premi «Guarda»: nessun film viene nascosto prima.
 Se per quattro giorni l'elenco non arriva, il programma legge RaiPlay e LA7 da solo.
 
 GLI AGGIORNAMENTI DEL PROGRAMMA
@@ -31,7 +39,7 @@ Per i film di LA7 serve il componente gratuito «LA7 Play» del catalogo ufficia
 Alcuni film si vedono solo dall'Italia: se usi una VPN, spegnila.
 
 SE QUALCOSA NON VA
-Apri Impostazioni, poi Controllo funzionamento: prova tutte le fonti e dice quale risponde e quale no.
+Apri Impostazioni, poi Controllo funzionamento: prova le fonti dei film e alcune dirette e dice quale risponde e quale no.
 Se la grafica cinema non ti piace, spegnila in Impostazioni, Opzioni, Film: resta l'elenco normale di Kodi.
 
 Icone: Pictogrammers Material Design Icons, licenza Apache 2.0.

@@ -9,13 +9,19 @@ def _rai(percorso, misura):
     return _RAI % (misura, percorso) if percorso.startswith('/') else percorso
 
 
+def _rakuten(figura, larga):
+    """Rakuten TV rimpicciolisce le sue immagini: le misure stanno nel nome del file."""
+    nome, punto, tipo = figura.rpartition('.')
+    return '%s-width%d-quality80.%s' % (nome, larga, tipo) if punto and tipo in ('jpeg', 'jpg') else figura
+
+
 def carta(ident, scheda):
     """L'immagine larga (16:9) che si vede nelle file."""
     tipo, codice = ident.split(':', 1)
     if tipo == 'yt':
         return _YOUTUBE % (codice, 'hqdefault')
     figura = scheda.get('img') or scheda.get('sf') or scheda.get('loc') or ''
-    return _rai(figura, '480x270') if tipo == 'rai' else figura
+    return _rai(figura, '480x270') if tipo == 'rai' else _rakuten(figura, 480) if tipo == 'rak' else figura
 
 
 def sfondo(ident, scheda):
@@ -26,7 +32,7 @@ def sfondo(ident, scheda):
     if tipo in ('pluto', 'ia'):
         return ''  # figure piccole o in piedi: ingrandite starebbero male
     figura = scheda.get('sf') or scheda.get('img') or ''
-    return _rai(figura, '1280x720') if tipo == 'rai' else figura
+    return _rai(figura, '1280x720') if tipo == 'rai' else _rakuten(figura, 1280) if tipo == 'rak' else figura
 
 
 def locandina(ident, scheda):
@@ -34,4 +40,5 @@ def locandina(ident, scheda):
     tipo = ident.split(':', 1)[0]
     if tipo == 'pluto':
         return scheda.get('img') or ''
-    return _rai(scheda.get('loc') or '', '450x600') if tipo == 'rai' else scheda.get('loc') or ''
+    figura = scheda.get('loc') or ''
+    return _rai(figura, '450x600') if tipo == 'rai' else _rakuten(figura, 450) if tipo == 'rak' else figura

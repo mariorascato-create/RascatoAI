@@ -8,7 +8,7 @@ from resources.lib import base, rete
 
 SITI = ('https://mariorascato-create.github.io/RascatoAI/elenco/',
         'https://raw.githubusercontent.com/mariorascato-create/RascatoAI/gh-pages/elenco/')
-FORMATO = 1
+FORMATO = 2
 MINIMO = 500               # un elenco più corto è di sicuro sbagliato
 FILE = base.percorso('elenco.json')
 STATO = base.percorso('elenco-stato.json')
@@ -40,7 +40,7 @@ def _pubblicato():
     ultimo = None
     for sito in SITI:
         try:
-            scheda = rete.dati(sito + 'stato.json')
+            scheda = rete.dati(sito + 'catalogo-stato.json')
             if scheda.get('formato') != FORMATO or not scheda.get('sha256'):
                 raise ErroreElenco('scheda dell\'elenco non valida')
             return sito, scheda
@@ -60,7 +60,7 @@ def aggiorna():
         grezzo = None
         for posto in (sito,) + tuple(s for s in SITI if s != sito):
             try:
-                pezzo = rete.scarica(posto + 'film.json', attesa=40)[0]
+                pezzo = rete.scarica(posto + 'catalogo.json', attesa=40)[0]
             except rete.ErroreRete:
                 continue
             if hashlib.sha256(pezzo).hexdigest() == scheda['sha256']:

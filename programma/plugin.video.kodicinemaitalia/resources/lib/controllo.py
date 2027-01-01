@@ -6,7 +6,7 @@ import xbmcaddon
 import xbmcgui
 
 from resources.lib import aggiorna, base, catalogo, componenti, elenco, esterno, rete, versione
-from resources.lib.fonti import archivio_libero, arte, la7, mediaset, piattaforme, pluto, raiplay
+from resources.lib.fonti import archivio_libero, arte, la7, mediaset, piattaforme, pluto, raiplay, tv
 
 PROVATI = 4     # film provati per ogni fonte prima di dire che non va
 
@@ -52,6 +52,23 @@ def _la7():
     return '%d film' % len(la7.elenco())
 
 
+def _diretta(nomi):
+    """Prova le dirette date e dice quali rispondono."""
+    buone, male = [], []
+    for nome in nomi:
+        canale = next((c for c in tv.canali() if c['n'] == nome), None)
+        try:
+            if canale is None:
+                raise rete.ErroreRete('non è in elenco')
+            tv.flusso(canale)
+            buone.append(nome)
+        except (rete.ErroreRete, raiplay.Protetto) as e:
+            male.append('%s: %s' % (nome, 'solo da una connessione italiana, senza VPN' if getattr(e, 'codice', 0) in (403, 451) else e))
+    if male:
+        raise rete.ErroreRete('; '.join(male) + ('. Vanno: ' + ', '.join(buone) if buone else ''))
+    return ', '.join(buone)
+
+
 def _versione(addon_id):
     if not base.presente(addon_id):
         raise componenti.ErroreComponente('non installato')
@@ -86,6 +103,11 @@ def _programma():
 
 PROVE = (
     ('Elenco dei film', _elenco),
+    ('TV Rai', lambda: _diretta(('Rai 1', 'Rai Movie', 'Rai News 24'))),
+    ('TV Mediaset', lambda: _diretta(('Canale 5', 'Iris', 'Focus'))),
+    ('TV Discovery', lambda: _diretta(('Nove', 'DMAX', 'Real Time'))),
+    ('TV8 e Cielo', lambda: _diretta(('TV8', 'Cielo'))),
+    ('TV locali', lambda: _diretta(tuple(c['n'] for c in tv.del_gruppo('campania')[:3]))),
     ('RaiPlay', _raiplay),
     ('LA7', _la7),
     ('Mediaset Infinity', lambda: _prova('mds', mediaset.flusso, mediaset.Protetto)),
@@ -105,7 +127,8 @@ def _riassunto():
     for ident in film:
         conto[catalogo.tipo(ident)] = conto.get(catalogo.tipo(ident), 0) + 1
     creato, visto = stato.get('creato') or 0, stato.get('controllato') or 0
-    righe = ['Film in elenco: %s (%s)' % (base.numero(len(film)), ', '.join('%s %s' % (nome, base.numero(conto[c])) for c, nome in catalogo.FONTI.items() if c in conto)),
+    righe = ['Film in elenco: %s (%s)' % (base.numero(catalogo.quanti(film)), ', '.join('%s %s' % (nome, base.numero(conto[c])) for c, nome in catalogo.FONTI.items() if c in conto)),
+             'Canali TV in elenco: %d' % catalogo.canali_tv(),
              'Ultima scansione: ' + (time.strftime('%d/%m alle %H:%M', time.localtime(creato)) if creato else 'uso l\'elenco arrivato con il programma'),
              'Ultimo controllo da qui: ' + (time.strftime('%d/%m alle %H:%M', time.localtime(visto)) if visto else 'non ancora fatto'),
              'Pluto TV letto: ' + (time.strftime('%d/%m alle %H:%M', time.localtime(base.leggi(aggiorna.STATO, {}).get('letto') or 0)) if base.leggi(aggiorna.STATO, {}).get('letto') else 'non ancora'),

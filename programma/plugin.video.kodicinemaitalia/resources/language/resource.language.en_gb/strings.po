@@ -50,85 +50,93 @@ msgid "Its films open in the Pluto TV app or website."
 msgstr ""
 
 msgctxt "#30011"
-msgid "Hide erotic films"
+msgid "Show Rakuten TV"
 msgstr ""
 
 msgctxt "#30012"
-msgid "Leaves erotic titles out of lists and search."
+msgid "Free films with adverts: they open in the Rakuten TV app or website."
 msgstr ""
 
 msgctxt "#30013"
-msgid "Playback"
+msgid "Hide erotic films"
 msgstr ""
 
 msgctxt "#30014"
-msgid "YouTube films open"
+msgid "Leaves erotic titles out of lists and search."
 msgstr ""
 
 msgctxt "#30015"
-msgid "Automatic: in the YouTube app on Fire Stick, TV and phone; inside Kodi on a PC."
+msgid "Playback"
 msgstr ""
 
 msgctxt "#30016"
-msgid "Automatic"
+msgid "YouTube films open"
 msgstr ""
 
 msgctxt "#30017"
-msgid "In the YouTube app"
+msgid "Automatic: in the YouTube app on Fire Stick, TV and phone; inside Kodi on a PC."
 msgstr ""
 
 msgctxt "#30018"
-msgid "Inside Kodi"
+msgid "Automatic"
 msgstr ""
 
 msgctxt "#30019"
-msgid "RaiPlay subtitles"
+msgid "In the YouTube app"
 msgstr ""
 
 msgctxt "#30020"
-msgid "Shown when the film has them."
+msgid "Inside Kodi"
 msgstr ""
 
 msgctxt "#30021"
-msgid "Updates"
+msgid "RaiPlay subtitles"
 msgstr ""
 
 msgctxt "#30022"
-msgid "Tell me when new films arrive"
+msgid "Shown when the film has them."
 msgstr ""
 
 msgctxt "#30023"
-msgid "A short message in the corner with the titles found."
+msgid "Updates"
 msgstr ""
 
 msgctxt "#30024"
-msgid "Update the program by itself"
+msgid "Tell me when new films arrive"
 msgstr ""
 
 msgctxt "#30025"
-msgid "Looks for a new version twice a day and installs it."
+msgid "A short message in the corner with the titles found."
 msgstr ""
 
 msgctxt "#30026"
-msgid "Platforms"
+msgid "Update the program by itself"
 msgstr ""
 
 msgctxt "#30027"
-msgid "Netflix"
+msgid "Looks for a new version twice a day and installs it."
 msgstr ""
 
 msgctxt "#30028"
-msgid "Shows it at the top of the search."
+msgid "Platforms"
 msgstr ""
 
 msgctxt "#30029"
-msgid "Prime Video"
+msgid "Netflix"
 msgstr ""
 
 msgctxt "#30030"
-msgid "Disney+"
+msgid "Shows it at the top of the search."
 msgstr ""
 
 msgctxt "#30031"
+msgid "Prime Video"
+msgstr ""
+
+msgctxt "#30032"
+msgid "Disney+"
+msgstr ""
+
+msgctxt "#30033"
 msgid "Mediaset Infinity"
 msgstr ""

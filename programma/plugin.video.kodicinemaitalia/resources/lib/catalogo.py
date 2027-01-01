@@ -14,10 +14,10 @@ VISTI = base.percorso('visti.json')
 VISTI_MASSIMI = 60
 NUOVO_PER = 7 * 86400
 
-FONTI = {'rai': 'RaiPlay', 'la7': 'LA7', 'mds': 'Mediaset Infinity', 'arte': 'ARTE', 'yt': 'YouTube', 'ia': 'Internet Archive', 'pluto': 'Pluto TV'}
+FONTI = {'rai': 'RaiPlay', 'la7': 'LA7', 'mds': 'Mediaset Infinity', 'arte': 'ARTE', 'yt': 'YouTube', 'ia': 'Internet Archive', 'pluto': 'Pluto TV', 'rak': 'Rakuten TV'}
 # A parità di film si parte dalla fonte più affidabile.
 _PRECEDENZA = {codice: posto for posto, codice in enumerate(FONTI)}
-FUORI = ('yt', 'pluto')     # si aprono nella loro app
+FUORI = ('yt', 'pluto', 'rak')     # si aprono nella loro app
 _dati = {}
 
 
@@ -39,7 +39,7 @@ def _base():
         interno, scaricato = None, None
         if os.path.exists(elenco.FILE):
             scaricato = base.leggi(elenco.FILE, None)
-        if not isinstance(scaricato, dict) or not scaricato.get('film'):
+        if not isinstance(scaricato, dict) or not scaricato.get('film') or scaricato.get('formato') != elenco.FORMATO:  # o è quello della versione prima
             interno = base.leggi(INIZIALE, {})
         elif (scaricato.get('creato') or 0) < _creato_interno():
             interno = base.leggi(INIZIALE, {})
@@ -62,8 +62,13 @@ def canali():
 
 
 def canali_tv():
-    """Quanti canali TV ci sono in elenco. La TV arriva con il prossimo passo: per ora nessuno."""
+    """Quanti canali TV ci sono in elenco."""
     return len(_base().get('tv') or ())
+
+
+def quanti(film):
+    """Quanti film sono davvero: gli episodi dei cartoni non contano."""
+    return sum('anime' not in (s.get('g') or ()) for s in film.values())
 
 
 def dimentica():
@@ -81,9 +86,9 @@ def carica(con_tolti=False):
     if con_tolti:
         return film
     tolti, adesso = base.leggi(TOLTI, {}), time.time()
-    niente_pluto, niente_erotici = not base.opzione('pluto'), base.opzione('nascondi_adulti')
+    niente_pluto, niente_rakuten, niente_erotici = not base.opzione('pluto'), not base.opzione('rakuten'), base.opzione('nascondi_adulti')
     return {i: s for i, s in film.items() if i not in tolti and not (s.get('fin') and s['fin'] < adesso)
-            and not (niente_pluto and i.startswith('pluto:')) and not (niente_erotici and s.get('x'))}
+            and not (niente_pluto and i.startswith('pluto:')) and not (niente_rakuten and i.startswith('rak:')) and not (niente_erotici and s.get('x'))}
 
 
 # --- elenchi --------------------------------------------------------------
@@ -129,9 +134,42 @@ def dentro_kodi(ident):
     return tipo(ident) not in FUORI
 
 
+def eta(scheda):
+    """0: dal 2020; 1: dal 2010; 2: dal 2000; 3: anno non indicato; 4: più vecchio."""
+    anno = scheda.get('a') or 0
+    return 0 if anno >= 2020 else 1 if anno >= 2010 else 2 if anno >= 2000 else 4 if anno else 3
+
+
+# Un film della TV vale come uno più nuovo di due anni; i canali di YouTube hanno soprattutto film minori.
+_PESO = {'rai': 2, 'la7': 2, 'mds': 2, 'yt': -2}
+_ALTROVE = {'documentario', 'anime', 'natale'}     # hanno la loro sezione
+_D_EPOCA = ('western', 'classici', 'muto')
+
+
 def ordina(voci):
-    """Prima i film che si vedono qui dentro, dal più recente; poi quelli che si aprono nelle app, dai più visti."""
-    return sorted(voci, key=lambda v: (not dentro_kodi(v[0]), 0 if dentro_kodi(v[0]) else -(v[1].get('w') or 0), -(v[1].get('a') or 0), v[1].get('t') or ''))
+    """Dal film più nuovo al più vecchio, con davanti quelli delle reti televisive e i più conosciuti; in fondo quelli senza anno."""
+    def posto(v):
+        ident, s = v
+        anno = s.get('a') or 0
+        return (-(anno + _PESO.get(tipo(ident), 0) + min(3, (s.get('k') or 0) / 12.0)) if anno else 0, -(s.get('w') or 0), s.get('t') or '')
+    return sorted(voci, key=posto)
+
+
+def _d_epoca(voci):
+    """Western e classici: prima quelli che si vedono qui dentro, poi i più visti su YouTube."""
+    return sorted(voci, key=lambda v: (not dentro_kodi(v[0]), -(v[1].get('a') or 0) if dentro_kodi(v[0]) else -(v[1].get('w') or 0), v[1].get('t') or ''))
+
+
+def _di_natale():
+    """Vero dall'ultima settimana di novembre all'Epifania: solo allora i film di Natale stanno davanti."""
+    oggi = time.localtime()
+    return oggi.tm_mon == 12 or oggi.tm_mon == 11 and oggi.tm_mday > 23 or oggi.tm_mon == 1 and oggi.tm_mday < 7
+
+
+def recenti(film, anni=7):
+    """I film degli ultimi anni. Documentari, cartoni a episodi e film di Natale hanno la loro sezione."""
+    da = time.localtime().tm_year - anni
+    return senza_doppioni(ordina([(i, s) for i, s in film.items() if (s.get('a') or 0) >= da and not _ALTROVE & set(s.get('g') or ())]))
 
 
 def del_genere(film, codice=''):
@@ -139,14 +177,11 @@ def del_genere(film, codice=''):
     if codice == 'anime':
         return per_titolo([(i, s) for i, s in film.items() if 'anime' in (s.get('g') or ())])
     voci = [(i, s) for i, s in film.items() if 'anime' not in (s.get('g') or ()) and (not codice or codice in (s.get('g') or ()))]
-    return senza_doppioni(ordina(voci))
+    return senza_doppioni(_d_epoca(voci) if codice in _D_EPOCA else ordina(voci))
 
 
 def della_fonte(film, codice):
-    voci = [(i, s) for i, s in film.items() if tipo(i) == codice]
-    if codice == 'yt':
-        return sorted(voci, key=lambda v: -(v[1].get('w') or 0))
-    return sorted(voci, key=lambda v: (-(v[1].get('p') or 0), v[1].get('t') or '')) if codice in ('la7', 'mds', 'arte') else ordina(voci)
+    return ordina([(i, s) for i, s in film.items() if tipo(i) == codice])
 
 
 def raccolte(film):
@@ -165,9 +200,12 @@ def nuovo(scheda):
 
 
 def novita(film, quanti=120):
-    """Gli ultimi arrivati: prima quelli scoperti dalla scansione, poi le novità di ogni fonte, alternate."""
-    scoperti = sorted((v for v in film.items() if nuovo(v[1]) and 'anime' not in (v[1].get('g') or ())), key=lambda v: (not dentro_kodi(v[0]), -v[1]['n']))
-    gruppi = [next((voci for nome, voci in raccolte(film) if nome.lower().startswith('novit')), []), della_fonte(film, 'la7'), della_fonte(film, 'mds')[:40]]
+    """Gli ultimi aggiunti dalle fonti: prima quelli scoperti dalla scansione. I film vecchi restano nelle loro sezioni."""
+    da = time.localtime().tm_year - 17
+    buono = lambda v: 'anime' not in (v[1].get('g') or ()) and ((v[1].get('a') or 0) >= da or not v[1].get('a') and dentro_kodi(v[0]))
+    scoperti = sorted((v for v in film.items() if nuovo(v[1]) and buono(v)), key=lambda v: (not dentro_kodi(v[0]), -v[1]['n'], -(v[1].get('a') or 0)))
+    arrivi = lambda codice: sorted((v for v in film.items() if tipo(v[0]) == codice and v[1].get('p') and buono(v)), key=lambda v: -v[1]['p'])
+    gruppi = [[v for nome, voci in raccolte(film) if nome.lower().startswith('novit') for v in voci if buono(v)], arrivi('mds')[:40], arrivi('la7')]
     insieme = scoperti[:60]
     for posto in range(max([len(g) for g in gruppi] or [0])):
         for gruppo in gruppi:
@@ -181,59 +219,69 @@ _NON_IN_CASA = re.compile(r'^novit|lingua originale|fuori orario|^top 10|pi. vis
 
 
 def _assaggio(film, codice, quanti=28):
-    """Una scelta che cambia ogni giorno: prima i film che si vedono qui dentro, poi i più amati delle app."""
-    voci = del_genere(film, codice)
+    """Una scelta di film recenti del genere, diversa ogni giorno e ordinata dal più nuovo."""
+    voci = [v for v in del_genere(film, codice) if codice == 'natale' or 'natale' not in (v[1].get('g') or ())]
+    if codice in _D_EPOCA:
+        return voci[:quanti]
     dado = random.Random('%s %s' % (codice, time.strftime('%Y%m%d')))
-    qui = [v for v in voci if dentro_kodi(v[0])]
-    altrove = [v for v in voci if not dentro_kodi(v[0])][:60]
-    recenti, resto = qui[:len(qui) // 2], qui[len(qui) // 2:]
-    scelti = dado.sample(recenti, min(len(recenti), quanti * 2 // 3))
-    scelti += dado.sample(resto, min(len(resto), quanti - len(scelti)))
-    dado.shuffle(scelti)
-    return scelti + dado.sample(altrove, min(len(altrove), max(0, quanti - len(scelti)), 14))
+    nuovi = [v for v in voci if eta(v[1]) <= 1]
+    qui, altrove = [v for v in nuovi if dentro_kodi(v[0])], [v for v in nuovi if not dentro_kodi(v[0])][:120]
+    scelti = dado.sample(qui, min(len(qui), quanti * 2 // 3))
+    scelti += dado.sample(altrove, min(len(altrove), quanti - len(scelti)))
+    if len(scelti) < quanti:
+        presi = {i for i, _ in scelti}
+        scelti += [v for v in voci if v[0] not in presi][:quanti - len(scelti)]
+    return ordina(scelti)
 
 
-def file_casa(film, massimo=22):
-    """Le file della prima pagina: [(titolo, film da mostrare, chiave della pagina intera, quanti sono in tutto)]."""
-    file = [('Appena arrivati', novita(film, 40), 'novita', 0)]
+def file_casa(film, massimo=21):
+    """Le file di film della prima pagina: [(titolo, film da mostrare, chiave della pagina intera, quanti sono in tutto)]."""
+    nuovi = recenti(film)
+    file = [('Film recenti', nuovi[:40], 'recenti', len(nuovi))]
     visti_qui = ultimi_visti(film)
     if visti_qui:
         file.append(('Visti di recente', visti_qui[:20], 'visti', len(visti_qui)))
     scelti = i_preferiti()
     if scelti:
         file.append(('I miei preferiti', scelti[:20], 'preferiti', len(scelti)))
+    arrivati = novita(film, 40)
+    file.append(('Appena aggiunti', arrivati, 'novita', 0))
     gruppi = raccolte(film)
     for posto, (nome, voci) in enumerate(gruppi):
         if re.search(r'pi. visti', nome, re.I):
             file.append(('I più visti su RaiPlay', voci, 'raccolta:%d' % posto, len(voci)))
             break
-    la7, mds = della_fonte(film, 'la7'), della_fonte(film, 'mds')
-    if la7:
-        file.append(('Cinema su LA7', la7[:30], 'fonte:la7', len(la7)))
-    quanti = lambda codice: len(del_genere(film, codice))
-    def genere(codice, nome=''):
+
+    def fonte(codice, nome, quanti=30):
+        voci = [v for v in della_fonte(film, codice) if not {'documentario', 'anime'} & set(v[1].get('g') or ())]
+        if codice in FUORI:  # dalle app solo i recenti: gli altri sono nelle loro pagine
+            voci = [v for v in voci if eta(v[1]) <= 1 and 'natale' not in (v[1].get('g') or ())]
+        if len(voci) >= 5:
+            file.append((nome, voci[:quanti], 'fonte:' + codice, len(voci)))
+
+    def genere(codice):
         voci = _assaggio(film, codice)
         if len(voci) >= 5:
-            file.append((nome or generi.NOMI[codice], voci, 'genere:' + codice, quanti(codice)))
+            file.append((generi.NOMI[codice], voci, 'genere:' + codice, len(del_genere(film, codice))))
+    fonte('mds', 'Gratis su Mediaset Infinity')
     genere('commedia')
-    editoriali = [(posto, nome, voci) for posto, (nome, voci) in enumerate(gruppi) if not _NON_IN_CASA.search(nome)]
-    for posto, nome, voci in editoriali[:2]:
-        file.append((nome, voci, 'raccolta:%d' % posto, len(voci)))
     genere('azione')
-    if mds:
-        file.append(('Gratis su Mediaset Infinity', [v for v in mds if 'documentario' not in (v[1].get('g') or ())][:30], 'fonte:mds', len(mds)))
+    fonte('rak', 'Gratis su Rakuten TV')
     genere('thriller')
-    genere('drammatico')
-    for posto, nome, voci in editoriali[2:4]:
-        file.append((nome, voci, 'raccolta:%d' % posto, len(voci)))
-    for codice in ('famiglia', 'romantico', 'western', 'horror', 'fantascienza', 'storico'):
+    if _di_natale():
+        genere('natale')
+    for posto, (nome, voci) in enumerate(gruppi):
+        if not _NON_IN_CASA.search(nome) and (_di_natale() or not re.search('natal', nome, re.I)):
+            file.append((nome, voci, 'raccolta:%d' % posto, len(voci)))
+            break
+    for codice in ('drammatico', 'famiglia'):
         genere(codice)
-    yt = [v for v in della_fonte(film, 'yt') if 'anime' not in (v[1].get('g') or ())]
-    if yt:
-        file.append(('Film completi su YouTube', yt[:30], 'fonte:yt', len(yt)))
-    genere('classici')
-    genere('documentario')
-    genere('muto')
+    fonte('yt', 'Recenti su YouTube')
+    for codice in ('romantico', 'horror', 'fantascienza', 'storico'):
+        genere(codice)
+    fonte('la7', 'Cinema su LA7')
+    for codice in ('documentario', 'western', 'classici', 'muto'):
+        genere(codice)
     return [f for f in file if f[1]][:massimo]
 
 
@@ -254,7 +302,9 @@ def pagina(film, chiave):
     if nome == 'cerca':
         return 'Ricerca: ' + valore, cerca(film, valore)
     if nome == 'novita':
-        return 'Appena arrivati', novita(film)
+        return 'Appena aggiunti', novita(film)
+    if nome == 'recenti':
+        return 'Film recenti', recenti(film)
     return 'Tutti i film', del_genere(film)
 
 
@@ -338,7 +388,7 @@ def cerca(film, testo):
                 voto = 4
             else:
                 continue
-        trovati.append((voto, not dentro_kodi(ident), -(s.get('w') or 0) // 10000, -(s.get('a') or 0), titolo, ident, s))
+        trovati.append((voto, eta(s), not dentro_kodi(ident), -(s.get('a') or 0), titolo, ident, s))
     trovati.sort(key=lambda v: v[:6])
     return senza_doppioni([(v[5], v[6]) for v in trovati])
 

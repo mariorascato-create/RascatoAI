@@ -1,0 +1,136 @@
+"""La TV in diretta: i canali dell'elenco, che cosa va in onda adesso e il flusso di chi trasmette."""
+import threading
+import time
+
+from resources.lib import base, catalogo, rete, titoli
+from resources.lib.fonti import raiplay
+
+GRUPPI = (('tutti', 'Tutti'), ('miei', 'I miei'), ('nazionali', 'Nazionali'), ('film', 'Film e serie'), ('notizie', 'Notizie'), ('bambini', 'Bambini'),
+          ('cultura', 'Cultura'), ('sport', 'Sport'), ('musica', 'Musica'), ('campania', 'Campania'), ('locali', 'Altre regioni'))
+NOMI = {'rai': 'Rai', 'mediaset': 'Mediaset', 'discovery': 'Discovery', 'la7': 'LA7', 'altre': 'TV nazionale', 'campania': 'Campania', 'locali': 'TV locale'}
+MIEI = base.percorso('canali.json')
+_ONDA_RAI = 'https://www.raiplay.it/palinsesto/onAir.json'
+_ONDA_MEDIASET = 'https://static3.mediasetplay.mediaset.it/apigw/nownext/%s.json'
+VALE = 240                  # secondi prima di richiedere che cosa c'è in onda
+_onda, _blocco = {}, threading.Lock()
+
+
+def canali():
+    """Tutti i canali, prima quelli con il numero del telecomando."""
+    return sorted(catalogo._base().get('tv') or [], key=lambda c: (c['g'] in ('campania', 'locali'), c['g'] == 'locali', c.get('c') or 9999, c['n'].lower()))
+
+
+def trova(ident):
+    return next((c for c in canali() if c['i'] == ident), None)
+
+
+def miei():
+    return base.leggi(MIEI, [])
+
+
+def segna(ident, tieni):
+    scelti = [i for i in miei() if i != ident]
+    base.salva(MIEI, scelti + [ident] if tieni else scelti)
+
+
+def del_gruppo(codice, tutti=None):
+    tutti = canali() if tutti is None else tutti
+    if codice == 'miei':
+        scelti = miei()
+        return sorted((c for c in tutti if c['i'] in scelti), key=lambda c: scelti.index(c['i']))
+    if codice == 'nazionali':
+        return [c for c in tutti if c['g'] not in ('campania', 'locali') and (c.get('c') or 999) < 100]
+    if codice in ('campania', 'locali'):
+        return [c for c in tutti if c['g'] == codice]
+    return [c for c in tutti if c.get('t') == codice] if codice != 'tutti' else tutti
+
+
+def cerca(testo, massimo=5):
+    """I canali che si chiamano come il testo: «focus», «rai 1», «canale 21»."""
+    chiave = titoli.senza_accenti(testo)
+    if len(chiave) < 2:
+        return []
+    trovati = [c for c in canali() if (titoli.senza_accenti(c['n']) + ' ').startswith(chiave + ' ') or titoli.senza_accenti(c['n']).replace(' ', '') == chiave.replace(' ', '')]
+    return trovati[:massimo]
+
+
+# --- che cosa c'è in onda --------------------------------------------------
+
+def adesso(canale):
+    """Il programma in onda già conosciuto: {'t': titolo, 'd': trama, 'da': inizio, 'a': fine, 'img': figura}, oppure vuoto."""
+    programma = _onda.get(canale.get('o') or '') or {}
+    return programma if programma.get('a', 0) > time.time() else {}
+
+
+def _ora_di_oggi(testo):
+    """«21:30» come secondi; un orario più avanti di quattro ore era di ieri sera."""
+    ore, minuti = (int(x) for x in testo.split(':')[:2])
+    oggi = list(time.localtime())
+    oggi[3:6] = [ore, minuti, 0]
+    quando = time.mktime(tuple(oggi[:8]) + (-1,))
+    return quando - 86400 if quando > time.time() + 4 * 3600 else quando
+
+
+def _leggi_rai():
+    fuori = {}
+    for c in rete.dati(_ONDA_RAI, attesa=8, tentativi=1).get('on_air') or []:
+        v = c.get('currentItem') or {}
+        try:
+            ore, minuti, secondi = (int(x) for x in str(v.get('duration') or '01:00:00').split(':'))
+            da = _ora_di_oggi(v.get('hour') or '')
+        except ValueError:
+            continue
+        figura = str(v.get('image') or '')
+        fuori[c.get('channel')] = {'t': str(v.get('name') or '').strip(), 'd': str(v.get('description') or '').strip(), 'da': da, 'a': da + ore * 3600 + minuti * 60 + secondi,
+                                   'img': 'https://www.raiplay.it/cropgd/640x360' + figura if figura.startswith('/') else figura}
+    return fuori
+
+
+def _leggi_mediaset(sigla):
+    v = (rete.dati(_ONDA_MEDIASET % sigla, attesa=8, tentativi=1).get('response') or {}).get('currentListing') or {}
+    figure = [f for f in ((v.get('program') or {}).get('thumbnails') or {}).values() if f.get('url') and (f.get('width') or 0) >= 480 and (f.get('width') or 0) > (f.get('height') or 0)]
+    return {'t': str(v.get('mediasetlisting$epgTitle') or (v.get('program') or {}).get('title') or '').strip(), 'd': str(v.get('description') or '').strip(),
+            'da': (v.get('startTime') or 0) / 1000, 'a': (v.get('endTime') or 0) / 1000, 'img': min(figure, key=lambda f: f['width'])['url'] if figure else ''}
+
+
+def aggiorna_onda(elenco, pronto, vivo):
+    """Chiede i programmi in onda dei canali dati. pronto(sigle) viene chiamato man mano che arrivano."""
+    sigle, ora = {c['o']: c['g'] for c in elenco if c.get('o')}, time.time()
+    vecchie = [s for s in sigle if ora - (_onda.get(s) or {}).get('letto', 0) > VALE]
+    compiti = [None] if any(sigle[s] == 'rai' for s in vecchie) else []
+    compiti += [s for s in vecchie if sigle[s] == 'mediaset']
+
+    def lavora():
+        while vivo():
+            with _blocco:
+                if not compiti:
+                    return
+                sigla = compiti.pop(0)
+            try:
+                arrivati = _leggi_rai() if sigla is None else {sigla: _leggi_mediaset(sigla)}
+            except (rete.ErroreRete, AttributeError, TypeError, ValueError):
+                continue
+            for nome, programma in arrivati.items():
+                _onda[nome] = dict(programma, letto=time.time())
+            if vivo():
+                pronto(list(arrivati))
+
+    operai = [threading.Thread(target=lavora) for _ in range(min(4, len(compiti)))]
+    for operaio in operai:
+        operaio.daemon = True
+        operaio.start()
+    for operaio in operai:
+        operaio.join(30)
+
+
+# --- il flusso -------------------------------------------------------------
+
+def flusso(canale):
+    """Il flusso della diretta. Alza ErroreRete con il motivo, o raiplay.Protetto."""
+    url = canale['u']
+    if url.startswith('rai:'):
+        return dict(raiplay.flusso('/dirette/%s.json' % url[4:], diretta=True), adattivo=True)
+    nazionale = canale['g'] not in ('campania', 'locali')
+    rete.testo(url, attesa=10, tentativi=2 if nazionale else 1)  # se non risponde si sa subito, e con il motivo
+    # Le locali hanno flussi semplici e a volte imperfetti: il lettore interno di Kodi li digerisce meglio.
+    return {'url': url, 'tipo': 'dash' if '.mpd' in url else 'hls', 'sottotitoli': [], 'adattivo': nazionale}

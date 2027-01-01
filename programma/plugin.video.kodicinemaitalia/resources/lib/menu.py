@@ -42,10 +42,12 @@ class Pagine:
         film = catalogo.carica()
         righe = [voci.voce_menu('Apri la grafica cinema', 'film', 'Locandine, file di film e scheda completa.', cartella=False, azione='cinema'),
                  voci.voce_menu('Cerca un film', 'cerca', 'Scrivi titolo, attore, regista, genere o anni.', cartella=False, azione='cerca')]
+        if catalogo.canali_tv():
+            righe.append(voci.voce_menu('TV in diretta  [COLOR FF9FB2BE]%d[/COLOR]' % catalogo.canali_tv(), 'tv', 'Rai, Mediaset, Discovery e le altre reti italiane che si vedono gratis.', pagina='tv'))
         for nome, _, chiave, quanti in catalogo.file_casa(film, 40):
-            codice = chiave.partition(':')[2] if chiave.startswith('genere:') else {'novita': 'novita', 'visti': 'visti', 'preferiti': 'preferiti'}.get(chiave, 'portali')
+            codice = chiave.partition(':')[2] if chiave.startswith('genere:') else {'recenti': 'film', 'novita': 'novita', 'visti': 'visti', 'preferiti': 'preferiti'}.get(chiave, 'portali')
             righe.append(voci.voce_menu('%s  [COLOR FF9FB2BE]%s[/COLOR]' % (nome, base.numero(quanti)) if quanti else nome, codice, pagina='film', k=chiave))
-        righe += [voci.voce_menu('Tutti i film  [COLOR FF9FB2BE]%s[/COLOR]' % base.numero(len(film)), 'tutti', pagina='film', k='tutti'),
+        righe += [voci.voce_menu('Tutti i film  [COLOR FF9FB2BE]%s[/COLOR]' % base.numero(catalogo.quanti(film)), 'tutti', pagina='film', k='tutti'),
                   voci.voce_menu('Netflix, Prime Video, Disney+, Infinity', 'portali', 'Si aprono nelle loro app, con il tuo abbonamento.', pagina='piattaforme'),
                   voci.voce_menu('Impostazioni', 'impostazioni', cartella=False, azione='impostazioni')]
         self.chiudi(righe, base.NOME, memoria=False)
@@ -66,6 +68,22 @@ class Pagine:
             righe = [voci.voce_menu('Qui non c\'è ancora nessun film.', 'info', cartella=False, azione='niente')]
         self.chiudi(righe, titolo, 'videos', {0: 54, 1: 55}.get(base.scelta('aspetto'), 0), memoria=False)
 
+    def tv(self):
+        """I canali in diretta: prima i gruppi, poi i canali di un gruppo."""
+        from resources.lib.fonti import tv
+        gruppo = self.parametri.get('k')
+        if not gruppo:
+            self.chiudi([voci.voce_menu('%s  [COLOR FF9FB2BE]%d[/COLOR]' % (nome, len(tv.del_gruppo(codice))), 'tv', pagina='tv', k=codice)
+                         for codice, nome in tv.GRUPPI if tv.del_gruppo(codice)], 'TV in diretta')
+            return
+        righe = []
+        for c in tv.del_gruppo(gruppo):
+            voce = voci.canale(c)
+            voce.setLabel('%d  %s' % (c['c'], c['n']) if c.get('c') else c['n'])
+            voce.setProperty('IsPlayable', 'true')
+            righe.append((voci.indirizzo(azione='canale', id=c['i']), voce, False))
+        self.chiudi(righe, dict(tv.GRUPPI).get(gruppo, 'TV in diretta'), 'videos')
+
     def piattaforme(self):
         self.chiudi([voci.voce_menu('Apri ' + piattaforme.nome(c), 'portali', cartella=False, azione='piattaforma', s=c) for c in piattaforme.attive()],
                     'Netflix, Prime Video, Disney+, Infinity')
@@ -83,12 +101,15 @@ def chiedi_ricerca():
 
 
 def prima_volta():
-    """Dopo l'installazione o un aggiornamento: ripulisce ciò che le versioni 3 hanno lasciato."""
-    if base.leggi(AVVIO, {}).get('versione') == base.VERSIONE:
+    """Dopo l'installazione o un aggiornamento: ripulisce ciò che le versioni 3 hanno lasciato e riporta i canali preferiti."""
+    prima = str(base.leggi(AVVIO, {}).get('versione') or '')
+    if prima == base.VERSIONE:
         return
     from resources.lib import migrazione
     try:
-        migrazione.esegui()
+        if not prima.startswith('4.'):
+            migrazione.esegui()
+        migrazione.canali_preferiti()
     except OSError as e:  # un file bloccato non deve impedire di aprire il programma
         base.registra('Versione', 'pulizia incompleta', e)
     base.salva(AVVIO, {'versione': base.VERSIONE, 'quando': int(time.time())})
@@ -111,8 +132,8 @@ def aggiorna_elenco():
         return False
     creato = elenco.stato().get('creato') or 0
     quando = time.strftime('%d/%m alle %H:%M', time.localtime(creato)) if creato else 'data non indicata'
-    xbmcgui.Dialog().ok(base.NOME, '%s[CR][CR]In elenco: %s film. Ultima scansione: %s.' % (
-        'Avevi già l\'elenco più recente.' if nuovi is None else 'Elenco aggiornato.', base.numero(len(catalogo.carica())), quando))
+    xbmcgui.Dialog().ok(base.NOME, '%s[CR][CR]In elenco: %s film e %d canali TV. Ultima scansione: %s.' % (
+        'Avevi già l\'elenco più recente.' if nuovi is None else 'Elenco aggiornato.', base.numero(catalogo.quanti(catalogo.carica())), catalogo.canali_tv(), quando))
     return nuovi is not None
 
 
@@ -146,10 +167,10 @@ def aggiorna_programma():
 def impostazioni():
     """Il menu delle impostazioni. Restituisce vero se l'elenco dei film può essere cambiato."""
     tolti = len(base.leggi(catalogo.TOLTI, {}))
-    scelte = [('Aggiorna l\'elenco dei film adesso', 'elenco'), ('Controllo funzionamento', 'controllo'), ('Opzioni', 'opzioni'),
+    scelte = [('Aggiorna l\'elenco adesso', 'elenco'), ('Controllo funzionamento', 'controllo'), ('Opzioni', 'opzioni'),
               ('Aggiorna il programma (hai la %s)' % base.VERSIONE, 'versione')]
     if componenti.mancanti():
-        scelte.append(('Installa il componente per i film di LA7', 'componenti'))
+        scelte.append(('Installa il componente per LA7', 'componenti'))
     if tolti:
         scelte.append(('Rimetti i film nascosti (%d)' % tolti, 'rimetti'))
     scelte += [('Svuota i visti di recente', 'svuota'), ('Come funziona', 'guida'), ('Registro errori', 'registro')]
@@ -239,6 +260,10 @@ def avvia(argomenti):
         from resources.lib import riproduci
         riproduci.guarda(maniglia, parametri.get('id', ''))
         return
+    if azione == 'canale':
+        from resources.lib import riproduci
+        riproduci.guarda_canale(maniglia, parametri.get('id', ''))
+        return
     if azione:
         comando(azione, parametri)
         return
@@ -250,4 +275,4 @@ def avvia(argomenti):
             apri_cinema()
             return
     pagine = Pagine(maniglia, parametri)
-    {'film': pagine.film, 'piattaforme': pagine.piattaforme}.get(pagina, pagine.radice)()
+    {'film': pagine.film, 'tv': pagine.tv, 'piattaforme': pagine.piattaforme}.get(pagina, pagine.radice)()

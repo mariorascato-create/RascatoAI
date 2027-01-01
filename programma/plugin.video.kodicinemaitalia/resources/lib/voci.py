@@ -95,6 +95,17 @@ def film(ident, scheda, segna_fonte=False, in_elenco=False):
     return voce
 
 
+def canale(c):
+    """La voce di un canale TV in diretta."""
+    from resources.lib.fonti import tv
+    programma = tv.adesso(c)
+    voce = xbmcgui.ListItem(c['n'], offscreen=True)
+    figura = programma.get('img') or os.path.join(base.RADICE, 'resources', 'skins', 'Default', 'media', 'tv_%s.jpg' % c['g'])
+    voce.setArt({'thumb': figura, 'icon': figura, 'poster': figura, 'fanart': programma.get('img') or base.SFONDO})
+    informazioni(voce, c['n'], '[B]%s[/B][CR]%s' % (programma['t'], programma.get('d', '')) if programma.get('t') else 'In diretta')
+    return voce
+
+
 def riga(ident, scheda, preferito=False, segna_fonte=False):
     """(indirizzo, voce, cartella) di un film, con il menu che si apre tenendo premuto."""
     voce = film(ident, scheda, segna_fonte, True)

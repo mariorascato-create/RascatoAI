@@ -193,16 +193,19 @@ def _contenuto(xml):
     return m.group(1).strip() if m else ''
 
 
-def flusso(percorso):
-    """Dal percorso del video al flusso da riprodurre: {'url', 'tipo', 'sottotitoli'}."""
+def flusso(percorso, diretta=False):
+    """Dal percorso del video al flusso da riprodurre: {'url', 'tipo', 'sottotitoli'}.
+
+    Per le dirette la protezione cambia da un programma all'altro: conta solo ciò che risponde il relinker.
+    """
     dati = rete.dati(_json(percorso))
     video = dati.get('video') or {}
     diritti = ((dati.get('rights_management') or {}).get('rights') or {})
-    if diritti.get('drm'):
+    if diritti.get('drm') and not diretta:
         raise Protetto(percorso)
     indirizzo = str(video.get('content_url') or '')
     if not indirizzo:
-        raise rete.ErroreRete('RaiPlay non indica nessun video per questo film')
+        raise rete.ErroreRete('RaiPlay non indica nessun video')
     indirizzo = _assoluto(indirizzo).replace('http://', 'https://', 1)
     url = indirizzo
     if 'relinker' in indirizzo:
@@ -222,9 +225,9 @@ def flusso(percorso):
             if url:
                 break
         if not url:
-            raise ultimo or rete.ErroreRete('RaiPlay non ha fornito il flusso del film')
+            raise ultimo or rete.ErroreRete('RaiPlay non ha fornito il flusso')
     if 'video_no_available' in url:
-        raise rete.ErroreRete('RaiPlay blocca il film fuori dall\'Italia (o con una VPN attiva)')
+        raise rete.ErroreRete('RaiPlay blocca la visione fuori dall\'Italia, o con una VPN attiva')
     tipo = 'hls' if 'm3u8' in url else 'dash' if '.mpd' in url or 'format=mpd' in url else 'file'
     sottotitoli = [urllib.parse.quote(_assoluto(s.get('url')), safe=':/%?=&')
                    for s in video.get('subtitlesArray') or [] if isinstance(s, dict) and s.get('url')]

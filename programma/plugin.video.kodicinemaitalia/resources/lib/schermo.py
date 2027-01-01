@@ -11,7 +11,7 @@ import xbmc
 import xbmcgui
 
 from resources.lib import base, catalogo, elenco, generi, immagini, menu, misure, voci
-from resources.lib.fonti import piattaforme
+from resources.lib.fonti import piattaforme, tv
 
 FIGURE = os.path.join(base.RADICE, 'resources', 'skins', 'Default', 'media')
 FIANCO, FILTRI, GRIGLIA, SIMILI, PRIMA_FILA, APPOGGIO = 50, 60, 500, 400, 1000, 9000
@@ -55,6 +55,27 @@ def _voce(ident, scheda):
     return voce
 
 
+def _veste_canale(voce, canale):
+    """Scrive sulla tessera che cosa va in onda adesso, se si sa."""
+    programma = tv.adesso(canale)
+    voce.setLabel(programma.get('t') or ('In diretta' if canale['g'] not in ('campania', 'locali') else tv.NOMI[canale['g']]))
+    voce.setArt({'thumb': programma.get('img') or figura('tv_%s.jpg' % canale['g'])})
+
+
+def _voce_canale(canale):
+    """La tessera di un canale TV."""
+    voce = xbmcgui.ListItem('', offscreen=True)
+    voce.setProperty('id', 'tv:' + canale['i'])
+    voce.setProperty('canale', canale['n'])
+    voce.setProperty('numero', str(canale.get('c') or ''))
+    _veste_canale(voce, canale)
+    return voce
+
+
+def guarda_canale(ident):
+    xbmc.executebuiltin('PlayMedia("%s")' % voci.indirizzo(azione='canale', id=ident[3:]))
+
+
 def _voce_pagina(testo, chiave, sotto=''):
     voce = xbmcgui.ListItem(sotto, offscreen=True)
     voce.setProperty('tutti', testo)
@@ -75,6 +96,7 @@ class Pagina(xbmcgui.WindowXML):
         super().__init__()
         self.film, self.viva, self.attiva, self.occhio, self.esci = {}, False, False, None, False
         self.raccontato, self.avviata = None, False
+        self.canali, self.tessere = {}, {}      # i canali TV in pagina e le loro tessere, da aggiornare con ciò che va in onda
 
     # --- vita della pagina ---
 
@@ -109,7 +131,7 @@ class Pagina(xbmcgui.WindowXML):
         if lista.size():
             return
         righe = []
-        for nome, disegno, chiave in (('Cerca', 'i_cerca.png', 'cerca'), ('Inizio', 'i_casa.png', 'casa'), ('Generi', 'i_generi.png', 'generi'),
+        for nome, disegno, chiave in (('Cerca', 'i_cerca.png', 'cerca'), ('Inizio', 'i_casa.png', 'casa'), ('TV', 'i_tv.png', 'tv'), ('Generi', 'i_generi.png', 'generi'),
                                       ('Preferiti', 'i_preferiti.png', 'preferiti'), ('Visti', 'i_visti.png', 'visti'), ('Impostazioni', 'i_impostazioni.png', 'impostazioni')):
             voce = xbmcgui.ListItem(nome, offscreen=True)
             voce.setArt({'icon': figura(disegno)})
@@ -144,7 +166,8 @@ class Pagina(xbmcgui.WindowXML):
                     self.racconta(ident)
                 if ultimo and ultimo != dipinto and adesso - da >= FERMO:
                     dipinto = ultimo
-                    self.setProperty('sfondo', immagini.sfondo(ultimo, self.film.get(ultimo) or {}))
+                    canale = self.canali.get(ultimo)
+                    self.setProperty('sfondo', tv.adesso(canale).get('img', '') if canale else immagini.sfondo(ultimo, self.film.get(ultimo) or {}))
                 self.battito()
             if controllo.waitForAbort(0.1):
                 break
@@ -152,7 +175,53 @@ class Pagina(xbmcgui.WindowXML):
     def battito(self):
         """Un lavoro leggero da fare di continuo."""
 
+    # --- i canali TV ---
+
+    def tessera(self, canale):
+        ident, voce = 'tv:' + canale['i'], _voce_canale(canale)
+        self.canali[ident] = canale
+        self.tessere.setdefault(ident, []).append(voce)
+        return voce
+
+    def segui_onda(self):
+        """Ogni pochi minuti chiede che cosa va in onda e aggiorna le tessere, senza fermare la pagina."""
+        def lavora():
+            controllo = xbmc.Monitor()
+            while self.viva and not controllo.abortRequested():
+                if self.attiva and not xbmc.Player().isPlaying():
+                    tv.aggiorna_onda(list(self.canali.values()), self._onda_arrivata, lambda: self.viva)
+                    self._onda_arrivata(None)
+                for _ in range(60):
+                    if not self.viva or controllo.waitForAbort(1):
+                        return
+        threading.Thread(target=lavora).start()
+
+    def _onda_arrivata(self, sigle):
+        for ident, canale in list(self.canali.items()):
+            if canale.get('o') and (sigle is None or canale['o'] in sigle):
+                for voce in self.tessere.get(ident, ()):
+                    _veste_canale(voce, canale)
+                if ident == self.raccontato:
+                    self.racconta(ident)
+                    self.setProperty('sfondo', tv.adesso(canale).get('img', ''))
+
+    def _racconta_canale(self, canale):
+        programma = tv.adesso(canale)
+        ore = lambda quando: time.strftime('%H:%M', time.localtime(quando))
+        breve = misure.accorcia(programma.get('d') or '', 25, *self.RIGHE)
+        titolo = misure.accorcia(programma.get('t') or canale['n'], 52, self.TITOLO, 2, True)
+        self.setProperty('due', '1' if len(misure.righe(titolo, 52, self.TITOLO, True)) > 1 else '')
+        self.setProperty('fonte', 'IN DIRETTA  ·  ' + (canale['n'] if programma.get('t') else tv.NOMI[canale['g']]).upper())
+        self.setProperty('titolo', titolo)
+        self.setProperty('dati', 'Dalle %s alle %s' % (ore(programma['da']), ore(programma['a'])) if programma.get('da') else 'Canale %d' % canale['c'] if canale.get('c') else tv.NOMI[canale['g']])
+        self.setProperty('trama', breve)
+        self.setProperty('cast', '')
+
     def racconta(self, ident):
+        self.raccontato = ident
+        if ident in self.canali:
+            self._racconta_canale(self.canali[ident])
+            return
         scheda = self.film.get(ident) or {}
         titolo, intera = misure.accorcia(scheda.get('t') or '', 52, self.TITOLO, 2, True), scheda.get('tr') or ''
         breve = misure.accorcia(intera, 25, *self.RIGHE)
@@ -180,7 +249,9 @@ class Pagina(xbmcgui.WindowXML):
         self.close()
 
     def apri_film(self, ident):
-        if ident:
+        if ident.startswith('tv:'):
+            guarda_canale(ident)
+        elif ident:
             self._altra(Film(ident=ident, film=self.film))
 
     def apri_pagina(self, chiave):
@@ -190,6 +261,8 @@ class Pagina(xbmcgui.WindowXML):
                 self._altra(Griglia(chiave='cerca:' + testo, film=self.film))
         elif chiave == 'casa':
             self.verso_casa()
+        elif chiave == 'tv':
+            self._altra(Tv(film=self.film))
         elif chiave == 'impostazioni':
             if menu.impostazioni():
                 catalogo.dimentica()
@@ -207,6 +280,9 @@ class Pagina(xbmcgui.WindowXML):
     def menu_rapido(self, ident):
         """Tenendo premuto OK, o con il tasto menu."""
         if not ident:
+            return
+        if ident in self.canali:
+            self._menu_canale(ident)
             return
         scheda, nei_preferiti = self.film.get(ident) or {}, ident in catalogo.preferiti()
         scelta = xbmcgui.Dialog().contextmenu(['Guarda', 'Togli dai preferiti' if nei_preferiti else 'Aggiungi ai preferiti', 'Apri fuori da Kodi', 'Nascondi questo film'])
@@ -226,6 +302,15 @@ class Pagina(xbmcgui.WindowXML):
             base.avvisa('Nascosto: ' + (scheda.get('t') or ''), durata=2500)
             self.nascosto(ident)
 
+    def _menu_canale(self, ident):
+        canale, scelto = self.canali[ident], ident[3:] in tv.miei()
+        scelta = xbmcgui.Dialog().contextmenu(['Guarda', 'Togli dai miei canali' if scelto else 'Aggiungi ai miei canali'])
+        if scelta == 0:
+            guarda_canale(ident)
+        elif scelta == 1:
+            tv.segna(ident[3:], not scelto)
+            base.avvisa(('Tolto dai tuoi canali: ' if scelto else 'Aggiunto ai tuoi canali: ') + canale['n'], durata=2500)
+
     def nascosto(self, ident):
         self.film.pop(ident, None)
 
@@ -239,7 +324,7 @@ class Pagina(xbmcgui.WindowXML):
             except RuntimeError:
                 ident = ''
             if codice in PLAY and ident:  # il tasto Play del telecomando salta la scheda
-                avvia_film(ident, self.film)
+                guarda_canale(ident) if ident in self.canali else avvia_film(ident, self.film)
             elif codice not in PLAY:
                 self.menu_rapido(ident)
 
@@ -265,7 +350,7 @@ class Casa(Pagina):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.file, self.fila = [], 0
+        self.file, self.fila, self.segue = [], 0, False
 
     def prepara(self):
         self.setProperty('attesa', 'Preparo i film')
@@ -276,7 +361,7 @@ class Casa(Pagina):
             self._scarica_se_serve()
             self.film = catalogo.carica()
             self.film.update((i, s) for i, s in catalogo.i_preferiti() if i not in self.film)
-            self.file = catalogo.file_casa(self.film)
+            self.file = self._le_file()
             for posto, (nome, elenco_film, chiave, quanti) in enumerate(self.file):
                 if not self.viva:
                     return
@@ -295,6 +380,14 @@ class Casa(Pagina):
                 xbmcgui.Dialog().ok(base.NOME, 'Non riesco a preparare la pagina.[CR][CR]%s: %s' % (type(e).__name__, e))
                 self.chiudi()
 
+    def _le_file(self):
+        """La TV per prima, poi i film."""
+        tutti = tv.canali()
+        scelti = tv.del_gruppo('miei', tutti)
+        prime = scelti + [c for c in tv.del_gruppo('nazionali', tutti) if c not in scelti]
+        file = [('TV in diretta', [('tv:' + c['i'], c) for c in prime[:40]], 'tv', len(tutti))] if prime else []
+        return file + catalogo.file_casa(self.film)
+
     def _scarica_se_serve(self):
         """La primissima volta aspetta l'elenco di oggi; dopo ci pensa il servizio."""
         if not os.path.exists(elenco.FILE):
@@ -306,13 +399,16 @@ class Casa(Pagina):
             catalogo.dimentica()
 
     def _conta(self):
-        """Il contatore in alto a destra. Quello dei canali TV si accende quando il programma ne avrà."""
-        self.setProperty('conto_film', '%s film' % base.numero(len(self.film)))
+        """I contatori in alto a destra."""
+        self.setProperty('conto_film', '%s film' % base.numero(catalogo.quanti(self.film)))
         canali = catalogo.canali_tv()
         self.setProperty('conto_tv', '%s canali TV' % base.numero(canali) if canali else '')
 
     def _mostra(self):
         self._conta()
+        if not self.segue:
+            self.segue = True
+            self.segui_onda()
         self.setProperty('attesa', '')
         for _ in range(20):
             if not self.viva:
@@ -324,11 +420,15 @@ class Casa(Pagina):
 
     def _fila(self, posto, nome, elenco_film, chiave, quanti):
         lista = self.getControl(PRIMA_FILA + posto)
-        for ident, scheda in elenco_film:
-            self.film.setdefault(ident, scheda)
-        righe = [_voce(i, s) for i, s in elenco_film]
-        if quanti > len(elenco_film):
-            righe.append(_voce_pagina('Vedi tutti[CR]%s film' % base.numero(quanti), chiave))
+        if chiave == 'tv':
+            self.canali, self.tessere = {}, {}
+            righe = [self.tessera(c) for _, c in elenco_film] + [_voce_pagina('Tutti i canali[CR]%s' % base.numero(quanti), 'tv')]
+        else:
+            for ident, scheda in elenco_film:
+                self.film.setdefault(ident, scheda)
+            righe = [_voce(i, s) for i, s in elenco_film]
+            if quanti > len(elenco_film):
+                righe.append(_voce_pagina('Vedi tutti[CR]%s film' % base.numero(quanti), chiave))
         lista.reset()
         lista.addItems(righe)
         self.setProperty('fila%d' % posto, nome)
@@ -350,7 +450,7 @@ class Casa(Pagina):
         voluti = [('visti', catalogo.ultimi_visti(self.film)), ('preferiti', catalogo.i_preferiti())]
         if any(bool(v) != (k in chiavi) for k, v in voluti):
             prima = chiavi[self.fila] if self.fila < len(chiavi) else ''
-            self.file = catalogo.file_casa(self.film)
+            self.file = self._le_file()
             for posto, f in enumerate(self.file):
                 self._fila(posto, *f)
             self.fila = next((i for i, f in enumerate(self.file) if f[2] == prima), 0)
@@ -453,7 +553,7 @@ class Griglia(Pagina):
     def _generi(self):
         """Le tessere dei generi; in alto i portali."""
         self.setProperty('pagina', 'Generi e portali')
-        self.setProperty('quanti', '%s film in tutto' % base.numero(len(self.film)))
+        self.setProperty('quanti', '%s film in tutto' % base.numero(catalogo.quanti(self.film)))
         presenti, righe = set(catalogo.tipo(i) for i in self.film), []
         for codice, nome in catalogo.FONTI.items():
             if codice in presenti:
@@ -464,7 +564,7 @@ class Griglia(Pagina):
         self.getControl(FILTRI).addItems(righe)
         righe = []
         for codice, nome in tuple(generi.GENERI) + (('tutti', 'Tutti i film'),):
-            quanti = len(self.film) if codice == 'tutti' else len(catalogo.del_genere(self.film, codice))
+            quanti = catalogo.quanti(self.film) if codice == 'tutti' else len(catalogo.del_genere(self.film, codice))
             if quanti:
                 voce = xbmcgui.ListItem('%s film' % base.numero(quanti), offscreen=True)
                 voce.setArt({'thumb': figura('genere_%s.jpg' % codice)})
@@ -504,12 +604,16 @@ class Griglia(Pagina):
         self.messi = 0
         griglia = self.getControl(GRIGLIA)
         griglia.reset()
+        # Chi cerca «Focus» forse vuole il canale: le sue dirette stanno davanti ai film.
+        canali = tv.cerca(self.chiave[6:]) if self.chiave.startswith('cerca:') and not filtro else []
+        self.canali, self.tessere = {}, {}
+        griglia.addItems([self.tessera(c) for c in canali])
         self._altri()
         self.setProperty('quanti', '%s film' % base.numero(len(self.mostrati)) if self.mostrati else '')
         vuoto = {'preferiti': 'Nessun preferito.[CR]Tieni premuto OK su un film per aggiungerlo.', 'visti': 'Non hai ancora aperto nessun film.'}.get(
             self.chiave, 'Nessun film trovato.[CR]Qui sopra puoi cercarlo su Netflix, Prime Video e le altre.' if self.chiave.startswith('cerca:') else 'Qui non c\'è ancora nessun film.')
-        self.setProperty('vuoto', '' if self.mostrati else vuoto)
-        self.setFocusId(GRIGLIA if self.mostrati else FILTRI if self.getControl(FILTRI).size() else FIANCO)
+        self.setProperty('vuoto', '' if self.mostrati or canali else vuoto)
+        self.setFocusId(GRIGLIA if self.mostrati or canali else FILTRI if self.getControl(FILTRI).size() else FIANCO)
 
     def _altri(self):
         """Aggiunge il pezzo successivo: una griglia da mille film si apre subito e cresce scorrendo."""
@@ -608,6 +712,100 @@ class Griglia(Pagina):
             self.chiudi()
 
 
+class Tv(Pagina):
+    """Tutti i canali TV, con i gruppi in alto. Si preme e parte la diretta."""
+    FILE = 'rascato-griglia.xml'
+    QUI = 'tv'
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.film, self.tutti, self.gruppo, self.posto = kwargs['film'], [], '', 0
+
+    def prepara(self):
+        self.tutti = tv.canali()
+        self.setProperty('pagina', 'TV in diretta')
+        self._gruppi()
+        self._riempi('miei' if tv.miei() else 'nazionali')
+        self.segui_onda()
+
+    def _gruppi(self):
+        righe = []
+        for codice, nome in tv.GRUPPI:
+            if tv.del_gruppo(codice, self.tutti):
+                voce = xbmcgui.ListItem(nome, offscreen=True)
+                voce.setProperty('gruppo', codice)
+                righe.append(voce)
+        lista = self.getControl(FILTRI)
+        lista.reset()
+        lista.addItems(righe)
+
+    def _riempi(self, gruppo):
+        self.gruppo, self.canali, self.tessere = gruppo, {}, {}
+        scelti = tv.del_gruppo(gruppo, self.tutti)
+        lista = self.getControl(FILTRI)
+        for posto in range(lista.size()):
+            voce = lista.getListItem(posto)
+            voce.setProperty('scelta', '1' if voce.getProperty('gruppo') == gruppo else '')
+            if voce.getProperty('gruppo') == gruppo:
+                lista.selectItem(posto)
+        griglia = self.getControl(GRIGLIA)
+        griglia.reset()
+        griglia.addItems([self.tessera(c) for c in scelti])
+        self.setProperty('quanti', '1 canale' if len(scelti) == 1 else '%d canali' % len(scelti) if scelti else '')
+        self.setProperty('vuoto', '' if scelti else 'L\'elenco dei canali non è ancora arrivato.[CR]Impostazioni, Aggiorna l\'elenco adesso.')
+        self.setFocusId(GRIGLIA if scelti else FIANCO)
+
+    def scelto(self):
+        if self.getFocusId() != GRIGLIA:
+            return ''
+        voce = self.getControl(GRIGLIA).getSelectedItem()
+        return voce.getProperty('id') if voce else ''
+
+    def racconta(self, ident):
+        self.raccontato = ident
+
+    def ritorno(self):
+        self._fianco()
+        if not self.getControl(GRIGLIA).size():
+            self._gruppi()
+            self._riempi(self.gruppo)
+        griglia = self.getControl(GRIGLIA)
+        if griglia.size():
+            griglia.selectItem(min(self.posto, griglia.size() - 1))
+            self.setFocusId(GRIGLIA)
+
+    def _menu_canale(self, ident):
+        super()._menu_canale(ident)
+        self.posto = max(0, self.getControl(GRIGLIA).getSelectedPosition())
+        self._gruppi()
+        self._riempi(self.gruppo if tv.del_gruppo(self.gruppo, self.tutti) else 'nazionali')
+        griglia = self.getControl(GRIGLIA)
+        griglia.selectItem(min(self.posto, max(0, griglia.size() - 1)))
+
+    def rileggi(self):
+        self.tutti = tv.canali()
+        self._gruppi()
+        self._riempi(self.gruppo)
+
+    def onClick(self, codice):
+        if codice == FIANCO:
+            self.apri_pagina(self.getControl(FIANCO).getSelectedItem().getProperty('pagina'))
+        elif codice == GRIGLIA:
+            self.posto = self.getControl(GRIGLIA).getSelectedPosition()
+            voce = self.getControl(GRIGLIA).getSelectedItem()
+            if voce:
+                guarda_canale(voce.getProperty('id'))
+        elif codice == FILTRI:
+            self._riempi(self.getControl(FILTRI).getSelectedItem().getProperty('gruppo'))
+
+    def indietro(self):
+        griglia = self.getControl(GRIGLIA)
+        if self.getFocusId() == GRIGLIA and griglia.getSelectedPosition() >= 10:
+            griglia.selectItem(0)
+        else:
+            self.chiudi()
+
+
 class Film(Pagina):
     """La scheda di un film."""
     FILE = 'rascato-film.xml'
@@ -650,6 +848,9 @@ class Film(Pagina):
 
     @staticmethod
     def _nota(ident, scheda, nome, fuori):
+        if fuori and catalogo.tipo(ident) == 'rak':
+            return 'Gratis, con la pubblicità, nella app Rakuten TV. Se l\'app si ferma alla pagina iniziale, cerca lì il titolo.' if base.su_android() else \
+                'Gratis, con la pubblicità, nel sito di Rakuten TV.'
         if fuori:
             return 'Il film si apre nella app %s. Per tornare qui premi il tasto Home e riapri Kodi.' % nome if base.su_android() else 'Il film si apre nel sito di %s.' % nome
         tipo = catalogo.tipo(ident)

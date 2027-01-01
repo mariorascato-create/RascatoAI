@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rascato TV &amp; Cinema</title>
-<meta name="description" content="Film completi in italiano, gratis, in Kodi. Per Fire Stick, telefono Android e PC.">
+<meta name="description" content="TV italiana in diretta e film completi in italiano, gratis, in Kodi. Per Fire Stick, telefono Android e PC.">
 <meta name="theme-color" content="#050b12">
 <link rel="icon" href="icona.png">
 <style>
@@ -53,8 +53,8 @@ footer{margin-top:2.5rem;border-top:1px solid #1d4252;padding-top:1.25rem}
 <body>
 <header><div class="largo">
 <div class="testa"><img src="icona.png" alt="" width="88" height="88"><h1>Rascato <span>TV &amp; Cinema</span></h1></div>
-<p>Film completi, gratuiti e in italiano offerti da chi ne ha i diritti, in un solo elenco dentro Kodi. Per Fire Stick, telefono Android e PC.</p>
-<ul class="conto"><li><b id="film">{film}</b> film in elenco</li><li>Elenco del <b id="quando">{quando}</b></li></ul>
+<p>La TV italiana in diretta e i film completi, gratuiti e in italiano offerti da chi ne ha i diritti, in un solo programma dentro Kodi. Per Fire Stick, telefono Android e PC.</p>
+<ul class="conto"><li><b id="film">{film}</b> film</li><li><b id="tv">{tv}</b> canali TV</li><li>Elenco del <b id="quando">{quando}</b></li></ul>
 <a class="bottone" href="Kodi-Cinema-Italia.zip" download>Scarica il programma</a><span class="peso">Versione {versione}, {peso}</span>
 </div></header>
 <main class="largo">
@@ -118,11 +118,12 @@ footer{margin-top:2.5rem;border-top:1px solid #1d4252;padding-top:1.25rem}
 <li><a href="Kodi-Cinema-Italia.zip">Kodi-Cinema-Italia.zip</a> <span class="tenue">versione {versione}, {peso}</span></li>
 <li><a href="versioni/">Versioni precedenti</a></li>
 </ul>
-<footer>Programma indipendente e gratuito, non legato alle emittenti e ai canali citati. Usa solo film messi a disposizione da chi ne ha i diritti. Licenza MIT.</footer>
+<footer>Programma indipendente e gratuito, non legato alle emittenti e ai canali citati. Usa solo film e dirette messi a disposizione da chi li trasmette. Licenza MIT.</footer>
 </main>
 <script>
-fetch('elenco/stato.json').then(function(r){return r.json()}).then(function(s){
+fetch('elenco/catalogo-stato.json').then(function(r){return r.json()}).then(function(s){
   document.getElementById('film').textContent=s.film.toLocaleString('it-IT',{useGrouping:'always'});
+  document.getElementById('tv').textContent=s.tv;
   document.getElementById('quando').textContent=new Date(s.creato*1000).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'});
 }).catch(function(){});
 </script>

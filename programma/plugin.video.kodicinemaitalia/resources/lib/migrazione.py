@@ -1,11 +1,28 @@
 """Il passaggio dalle versioni 3: conserva le scelte di chi guarda, toglie gli archivi che non servono più."""
 import os
+import re
 import shutil
 
 from resources.lib import base, catalogo
 
 _VECCHI = ('cinema320.json', 'verifica326.json', 'esito-film.json', 'catalogotv.json', 'catalogo.json', 'stato.json')
-PREFERITI_TV = base.percorso('preferiti-tv.json')   # li ritroverà la parte TV
+PREFERITI_TV = base.percorso('preferiti-tv.json')   # li riprende canali_preferiti()
+
+
+def canali_preferiti():
+    """I canali scelti nelle versioni 3 diventano «I miei», se sono ancora in elenco."""
+    vecchi = base.leggi(PREFERITI_TV, None)
+    if not isinstance(vecchi, list) or not catalogo.canali_tv():
+        return
+    from resources.lib.fonti import tv
+    for voce in vecchi:
+        nome = re.sub(r'\[[^\]]*\]|^\s*\d+\s*[-.·]?\s+', '', str((voce or {}).get('label') or '')).strip()
+        trovati = tv.cerca(nome, 1)
+        if trovati and trovati[0]['i'] not in tv.miei():
+            tv.segna(trovati[0]['i'], True)
+    os.unlink(PREFERITI_TV)
+    catalogo.dimentica()
+    base.registra('Versione', 'canali preferiti ritrovati: %d su %d' % (len(tv.miei()), len(vecchi)))
 
 
 def _peso(file):

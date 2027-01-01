@@ -12,6 +12,7 @@ CATEGORIE = [
         ('cinema', True, ('Grafica cinema', 'Cinema look'), ('Locandine, file di film e scheda completa. Se la spegni resta l\'elenco normale di Kodi.', 'Posters, rows of films and full details. Switch it off for the normal Kodi lists.')),
         ('aspetto', [('Locandine', 'Pictures'), ('Elenco con la trama', 'List with plot'), ('Lascia decidere a Kodi', 'Let Kodi decide')], ('Aspetto dell\'elenco normale', 'Look of the normal lists'), ('Vale solo con la grafica cinema spenta.', 'Only used when the cinema look is off.')),
         ('pluto', True, ('Mostra Pluto TV', 'Show Pluto TV'), ('I suoi film si aprono nella app o nel sito di Pluto TV.', 'Its films open in the Pluto TV app or website.')),
+        ('rakuten', True, ('Mostra Rakuten TV', 'Show Rakuten TV'), ('Film gratis con la pubblicità: si aprono nella app o nel sito di Rakuten TV.', 'Free films with adverts: they open in the Rakuten TV app or website.')),
         ('nascondi_adulti', True, ('Nascondi i film erotici', 'Hide erotic films'), ('Tiene i titoli erotici fuori dagli elenchi e dalla ricerca.', 'Leaves erotic titles out of lists and search.')),
     ]),
     ('visione', ('Visione', 'Playback'), [

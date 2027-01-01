@@ -3,7 +3,7 @@ import os
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 DOVE = os.path.join(QUI, '..', 'programma', 'plugin.video.kodicinemaitalia', 'resources', 'skins', 'Default', '1080i')
-FILE = 22          # quante file di film può mostrare la pagina iniziale
+FILE = 22          # quante file può mostrare la pagina iniziale: la prima è la TV
 PASSO = 352        # distanza tra una fila e l'altra
 CIANO, AMBRA, BIANCO, GRIGIO, NOTTE = 'FF35D9E6', 'FFF6A21A', 'FFF3F7FA', 'FF9FB2BE', 'FF050B12'
 
@@ -73,6 +73,10 @@ def scheda(w, h, nome, larga, alta, fuoco):
         corpo += scritta(*sotto, font='font10', colore=GRIGIO, altro='<visible>!Control.HasFocus($PARAM[lista])</visible>')
     else:
         corpo += scritta(*sotto, font='font10', colore=GRIGIO)
+    # I canali TV: velo, numero del telecomando e nome sopra l'immagine di ciò che va in onda.
+    corpo += ('<control type="group"><visible>!String.IsEmpty(ListItem.Property(canale))</visible>' + immagine(m, sopra, w, h, nome + '_velo.png')
+              + scritta(m + w - 130, sopra + 6, 114, 56, '$INFO[ListItem.Property(numero)]', 'font45_title', 'D9FFFFFF', allinea='right')
+              + scritta(m + 18, sopra + h - 60, w - 30, 50, '$INFO[ListItem.Property(canale)]', 'font32_title' if w > 360 else 'font30_title', BIANCO) + '</control>')
     # Le tessere dei generi portano il nome dentro.
     corpo += scritta(m + 18, sopra + h - 58, w - 36, 46, '$INFO[ListItem.Property(genere)]', 'font30_title', BIANCO)
     corpo += scritta(m + 18, sopra + h - 98, w - 36, 88, '$INFO[ListItem.Property(genere2)]', 'font30_title', BIANCO, righe=True)
@@ -188,7 +192,7 @@ def griglia():
 
 def film():
     c = immagine(0, 0, 1920, 1080, 'fondo.jpg')
-    c += immagine(0, 0, 1920, 1080, '<texture background="true" diffuse="sfondo_forma_pieno.png">$INFO[Window.Property(sfondo)]</texture>', '<fadetime>420</fadetime>')
+    c += immagine(0, 0, 1920, 1080, '<texture background="true" diffuse="sfondo_forma_pieno.png" colordiffuse="B3FFFFFF">$INFO[Window.Property(sfondo)]</texture>', '<fadetime>420</fadetime>')
     # Locandina in piedi se c'è, altrimenti l'immagine larga.
     c += ('<control type="group"><visible>!String.IsEmpty(Window.Property(locandina))</visible>' + immagine(134, 150, 360, 480, 'locandina_vuota.png')
           + immagine(134, 150, 360, 480, '<texture background="true" diffuse="locandina_forma.png">$INFO[Window.Property(locandina)]</texture>', '<fadetime>250</fadetime>', 'scale') + '</control>')

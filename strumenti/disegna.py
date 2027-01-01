@@ -136,6 +136,22 @@ def schede():
         vuota.alpha_composite(glifo, ((w - glifo.width) // 2, (h - glifo.height) // 2))
         vuota.putalpha(tondo((w, h), r, (255, 255, 255, 255)).getchannel('A'))
         salva(vuota, nome + '_vuota.png')
+        if nome != 'locandina':  # il velo scuro che rende leggibile il nome del canale sopra l'immagine
+            velo = Image.new('L', (1, h))
+            for y in range(h):
+                t = max(0, (y / h - .38) / .62)
+                velo.putpixel((0, y), int(232 * t * t * (3 - 2 * t)) + int(70 * max(0, 1 - y / (h * .4))))
+            angolo = Image.new('L', (w, h))  # più scuro nell'angolo del numero, anche su un'immagine chiara
+            px = angolo.load()
+            for y in range(h):
+                for x in range(w):
+                    lontano = (((w - x) / (w * .42)) ** 2 + (y / (h * .5)) ** 2) ** .5
+                    if lontano < 1:
+                        t = 1 - lontano
+                        px[x, y] = int(200 * t * t * (3 - 2 * t))
+            buio = Image.new('RGBA', (w, h), (3, 8, 14, 0))
+            buio.putalpha(ImageChops.multiply(ImageChops.lighter(velo.resize((w, h)), angolo), tondo((w, h), r, (255, 255, 255, 255)).getchannel('A')))
+            salva(buio, nome + '_velo.png')
         if nome == 'locandina':
             continue  # non prende mai il fuoco
         # Cornice accesa: turchese in alto a sinistra, ambra in basso a destra, con un alone attorno.
@@ -256,7 +272,7 @@ def icone():
 
     for nome in ('cerca', 'casa', 'generi', 'preferiti', 'visti', 'impostazioni', 'film', 'tv'):
         salva(centrato(glifi[nome], 60, Image.new('RGBA', (72, 72), (255, 255, 255, 0)), (255, 255, 255)), 'i_%s.png' % nome)
-    usati = ['film', 'cerca', 'novita', 'visti', 'preferiti', 'portali', 'tutti', 'impostazioni', 'avanti', 'info'] + [n for n in TESSERE if n != 'tutti']
+    usati = ['film', 'tv', 'cerca', 'novita', 'visti', 'preferiti', 'portali', 'tutti', 'impostazioni', 'avanti', 'info'] + [n for n in TESSERE if n != 'tutti']
     for vecchia in glob.glob(os.path.join(ELENCO, '*.png')):
         if os.path.basename(vecchia)[:-4] not in usati:
             os.unlink(vecchia)
@@ -314,6 +330,29 @@ def tessere():
         grana(im, 2).save(os.path.join(SCHERMO, 'genere_%s.jpg' % nome), quality=88)
 
 
+CANALI = {  # gruppo: (colore in alto a sinistra, colore in basso a destra)
+    'rai': ((38, 92, 190), (8, 18, 62)), 'mediaset': ((206, 118, 20), (64, 26, 8)), 'discovery': ((22, 142, 118), (6, 40, 46)), 'la7': ((104, 120, 138), (20, 26, 36)),
+    'altre': ((28, 146, 168), (6, 32, 52)), 'campania': ((26, 128, 196), (116, 74, 12)), 'locali': ((112, 120, 62), (26, 30, 16)),
+}
+
+
+def canali():
+    """Lo sfondo delle tessere TV, uno per gruppo: Kodi ci scrive sopra numero e nome."""
+    w, h = 480, 270
+    for nome, (su, giu) in CANALI.items():
+        im = Image.new('RGB', (w // 4, h // 4))
+        px = im.load()
+        for y in range(h // 4):
+            for x in range(w // 4):
+                t = min(1, max(0, x / (w / 4) * .55 + y / (h / 4) * .45))
+                t = t * t * (3 - 2 * t)
+                px[x, y] = tuple(round(a + (b - a) * t) for a, b in zip(su, giu))
+        im = im.resize((w, h), Image.BICUBIC).convert('RGBA')
+        luce = (255, 186, 96) if su[0] > su[2] else (255, 255, 255)
+        im = Image.alpha_composite(im, alone((w, h), (40, 0), 330, luce, .2))
+        grana(im, 2).save(os.path.join(SCHERMO, 'tv_%s.jpg' % nome), quality=88)
+
+
 def marchio():
     """«RASCATO TV & CINEMA» su una riga sola, con gli stessi colori del logo."""
     s, h = 3, 46
@@ -342,6 +381,7 @@ if __name__ == '__main__':
     tasti()
     icone()
     tessere()
+    canali()
     marchio()
     peso = sum(os.path.getsize(p) for p in glob.glob(SCHERMO + '/*')) // 1024
     print('grafica dello schermo: %d KB' % peso, file=sys.stderr)

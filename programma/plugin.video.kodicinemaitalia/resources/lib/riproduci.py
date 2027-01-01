@@ -8,10 +8,11 @@ import xbmcgui
 import xbmcplugin
 
 from resources.lib import base, catalogo, componenti, esterno, rete, voci
-from resources.lib.fonti import archivio_libero, arte, la7, mediaset, pluto, raiplay, youtube
+from resources.lib.fonti import archivio_libero, arte, la7, mediaset, pluto, rakuten, raiplay, tv, youtube
 
 ADATTIVO = 'inputstream.adaptive'
-_PAGINE = {'rai': raiplay, 'yt': youtube, 'la7': la7, 'ia': archivio_libero, 'pluto': pluto, 'arte': arte}
+_PAGINE = {'rai': raiplay, 'yt': youtube, 'la7': la7, 'ia': archivio_libero, 'pluto': pluto, 'arte': arte, 'rak': rakuten}
+RAIPLAY_APP = ('it.rainet.androidtv', 'it.rainet')
 
 
 class NonDisponibile(Exception):
@@ -54,6 +55,8 @@ def apri_fuori(ident, scheda=None):
         esterno.apri([pagina(ident, scheda or catalogo.carica(con_tolti=True).get(ident))], mediaset.APP, 'Mediaset Infinity')
     elif tipo == 'yt':
         esterno.apri([pagina(ident)], esterno.YOUTUBE, 'YouTube')
+    elif tipo == 'rak':
+        esterno.apri([pagina(ident)], rakuten.APP, 'Rakuten TV')
     else:
         esterno.apri([pagina(ident)])
 
@@ -73,7 +76,14 @@ def _diretto(scheda, ident, flusso):
     """Prepara un flusso che Kodi riproduce da solo."""
     voce = voci.film(ident, scheda)
     url, agente = flusso['url'], 'User-Agent=' + urllib.parse.quote(rete.AGENTE)
-    if flusso['tipo'] in ('hls', 'dash') and _adattivo():
+    _prepara(voce, flusso, agente)
+    voce.setPath(url + '|' + agente)
+    return voce
+
+
+def _prepara(voce, flusso, agente):
+    """Dice a Kodi con che cosa leggere il flusso."""
+    if flusso['tipo'] in ('hls', 'dash') and flusso.get('adattivo', True) and _adattivo():
         voce.setProperty('inputstream', ADATTIVO)
         voce.setProperty(ADATTIVO + '.stream_headers', agente)
         if base.versione_kodi() >= 20:
@@ -87,8 +97,6 @@ def _diretto(scheda, ident, flusso):
         voce.setContentLookup(False)
     if flusso.get('sottotitoli') and base.opzione('sottotitoli', False):
         voce.setSubtitles(flusso['sottotitoli'])
-    voce.setPath(url + '|' + agente)
-    return voce
 
 
 def _delegato(scheda, ident, addon_id, indirizzo, motivo):
@@ -144,12 +152,52 @@ def _da_pluto(ident, scheda):
     raise Altrove()
 
 
-_FONTI = {'rai': _da_raiplay, 'la7': _da_la7, 'mds': _da_mediaset, 'arte': _da_arte, 'ia': _da_archivio, 'yt': _da_youtube, 'pluto': _da_pluto}
+_FONTI = {'rai': _da_raiplay, 'la7': _da_la7, 'mds': _da_mediaset, 'arte': _da_arte, 'ia': _da_archivio, 'yt': _da_youtube, 'pluto': _da_pluto, 'rak': _da_pluto}
+
+
+def guarda_canale(maniglia, ident):
+    """Risponde a Kodi con la diretta di un canale."""
+    canale = tv.trova(ident)
+    if not canale:
+        _rispondi(maniglia)
+        base.avvisa('Questo canale non è più in elenco.')
+        return
+    base.appunto('avvio', int(time.time()))
+    base.appunto('in_visione', '')
+    voce = voci.canale(canale)
+    try:
+        if canale['u'].startswith('la7:'):
+            if not base.presente(componenti.LA7) and not componenti.chiedi_e_installa([componenti.LA7], 'Per vedere %s in diretta.' % canale['n']):
+                raise Annullato()
+            voce.setPath('plugin://%s/?mode=diretta_%s' % (componenti.LA7, canale['u'][4:]))
+        else:
+            flusso, agente = tv.flusso(canale), 'User-Agent=' + urllib.parse.quote(rete.AGENTE)
+            _prepara(voce, flusso, agente)
+            if 'skycdn' in flusso['url'] and '?' in flusso['url']:  # il lasciapassare serve anche per i pezzi del flusso
+                voce.setProperty(ADATTIVO + '.stream_params', flusso['url'].split('?', 1)[1])
+            voce.setPath(flusso['url'] + '|' + agente)
+    except Annullato:
+        _rispondi(maniglia)
+        return
+    except raiplay.Protetto as e:
+        _rispondi(maniglia)
+        if xbmcgui.Dialog().yesno(base.NOME, 'In questo momento la Rai trasmette un programma protetto su %s.[CR][CR]Lo apro fuori da Kodi?' % canale['n'], nolabel='No', yeslabel='Apri'):
+            esterno.apri([raiplay.BASE + str(e.percorso).replace('.json', '')], RAIPLAY_APP, 'RaiPlay')
+        return
+    except (NonDisponibile, rete.ErroreRete, componenti.ErroreComponente, OSError, ValueError, KeyError, RuntimeError, TypeError, AttributeError) as e:
+        base.registra('TV', canale['n'], e)
+        _rispondi(maniglia)
+        codice = getattr(e, 'codice', None)
+        motivo = 'Si vede solo da una connessione italiana, senza VPN.' if codice in (401, 403, 451) or 'Italia' in str(e) else \
+            'Controlla la connessione, oppure riprova più tardi.' if codice == 0 else 'In questo momento non trasmette. Riprova più tardi.'
+        xbmcgui.Dialog().ok(base.NOME, '«%s» non si apre.[CR][CR]%s' % (canale['n'], motivo))
+        return
+    _rispondi(maniglia, voce)
 
 
 def in_app(ident):
     """Vero se questo film si apre fuori da Kodi. YouTube: sulla TV e sul telefono nella sua app, sul PC qui dentro."""
-    if ident.startswith('pluto:'):
+    if ident.startswith(('pluto:', 'rak:')):
         return True
     if not ident.startswith('yt:'):
         return False
