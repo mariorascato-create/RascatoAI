@@ -64,8 +64,8 @@ def scheda(w, h, nome, larga, alta, fuoco):
               + immagine(m + 10, sopra + 10, 84, 30, '<texture border="7">targa_nuovo.png</texture>')
               + scritta(m + 10, sopra + 10, 84, 30, 'NUOVO', 'font_flag', NOTTE, allinea='center') + '</control>')
     corpo += ('<control type="group"><visible>!String.IsEmpty(ListItem.Property(dove))</visible>'
-              + immagine(m + w - 118, sopra + h - 40, 108, 30, '<texture border="7">targa.png</texture>')
-              + scritta(m + w - 118, sopra + h - 40, 108, 30, '$INFO[ListItem.Property(dove)]', 'font_flag', BIANCO, allinea='center') + '</control>')
+              + immagine(m + w - 138, sopra + h - 40, 128, 30, '<texture border="7">targa.png</texture>')
+              + scritta(m + w - 138, sopra + h - 40, 128, 30, '$INFO[ListItem.Property(dove)]', 'font_flag', BIANCO, allinea='center') + '</control>')
     corpo += '</control>'
     sotto = (m + 2, sopra + h + 14, w - 4, 36, '$INFO[ListItem.Label]')
     if fuoco:
