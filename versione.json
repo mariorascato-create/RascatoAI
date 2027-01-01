@@ -1,12 +1,13 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "4.4.2",
-  "file": "versioni/Kodi-Cinema-Italia-4.4.2.zip",
-  "sha256": "28b173cbe44179c5ff22582fcb42146bfcc8e9417a225871c6c901408ef97875",
-  "byte": 3371465,
+  "versione": "4.5.0",
+  "file": "versioni/Kodi-Cinema-Italia-4.5.0.zip",
+  "sha256": "16abfbfc4c2332638ec18d4f9ebf487ea067f7c61e8eae4778004f88a5ae0127",
+  "byte": 3444790,
   "kodi": 19,
   "novita": [
-    "Corretto: dopo un aggiornamento restava aperta la pagina vecchia, e wedotv e Rakuten TV usavano ancora i comandi di prima. Ora si chiude e si riapre da sola",
-    "Ogni volta che apri il programma controlla subito se c'è una versione nuova e la installa"
+    "TV dal mondo: più di trenta canali ucraini, le emittenti indipendenti in lingua russa e oltre sessanta canali da altri Paesi. Sono nella pagina TV, nei gruppi «Ucraina», «In russo» e «Dal mondo»",
+    "Le reti ucraine che trasmettono su YouTube (1+1, ICTV, STB, Inter, Espreso e altre) si aprono dentro Kodi sulla diretta del momento",
+    "Euronews Italia è anche tra le Notizie"
   ]
 }
