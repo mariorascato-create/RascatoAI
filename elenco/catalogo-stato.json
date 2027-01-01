@@ -1,35 +1,25 @@
 {
  "formato": 3,
- "creato": 1798799525,
- "film": 7668,
+ "creato": 1798810252,
+ "film": 7661,
  "conto": {
   "rai": 748,
-  "yt": 5741,
+  "yt": 5735,
   "rak": 933,
   "ia": 40,
-  "la7": 44,
+  "la7": 43,
   "mds": 449,
   "arte": 37,
   "lib": 13,
   "wedo": 124
  },
- "nuovi": 34,
+ "nuovi": 1,
  "titoli_nuovi": [
-  "Carla",
-  "Crazy for football - Matti per il calcio",
-  "La bambina che non voleva cantare",
-  "Questo è un uomo",
-  "Sabato, domenica e lunedì",
-  "Sorelle per sempre",
-  "Sul tetto del mondo - Walter Bonatti e Rossana Podestà",
-  "Natale in casa Cupiello (Film)",
-  "Chiara Lubich - L'amore vince tutto",
-  "Permette? Alberto Sordi",
-  "Rita Levi-Montalcini",
-  "La vita straordinaria di David Copperfield"
+  "If Only She Knew – La verità del cuore"
  ],
  "problemi": [],
- "tv": 328,
- "byte": 2964312,
- "sha256": "b551f87cb532dc562d9ef5a981c66a8103b1963dd0f2c9f01bd0466dd2666e24"
+ "tv": 329,
+ "mondo": 105,
+ "byte": 2977237,
+ "sha256": "1388d9754e1674cd6ba0411d2436ba99d63631778de987651bc49cfa8a9e7197"
 }
