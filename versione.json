@@ -1,18 +1,13 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "4.2.0",
-  "file": "versioni/Kodi-Cinema-Italia-4.2.0.zip",
-  "sha256": "872b9e433dfaede25b4521801874b19d821d5605be5902179346ade24f76d14e",
-  "byte": 3307289,
+  "versione": "4.3.0",
+  "file": "versioni/Kodi-Cinema-Italia-4.3.0.zip",
+  "sha256": "02a1a57928450515cb369d387a2244179ae7b4b4c8350836f5f9f1459afb260b",
+  "byte": 3319483,
   "kodi": 19,
   "novita": [
-    "In cima c'è la fila «Ultime uscite gratis»: i film dal 2024 in poi che si vedono senza pagare",
-    "Nuova fonte gratuita: wedotv, quasi 300 film in italiano, più della metà dal 2020 in poi",
-    "In elenco anche i film per la TV di RaiPlay",
-    "Sette canali ufficiali in più su YouTube, e tanti film che prima sfuggivano alla ricerca",
-    "I film d'epoca stanno solo in «Generi». In Opzioni puoi scegliere di vedere i film dal 1980, 1990, 2000, 2010 o 2020",
-    "Niente a pagamento: Netflix, Prime Video e Disney+ sono spente (si riaccendono in Opzioni, Piattaforme)",
-    "Se manca l'app di un film, il programma apre la sua pagina nel negozio delle app",
-    "Titoli, anni e generi più precisi"
+    "Torrent legali: 2 film e 11 cortometraggi che gli autori lasciano diffondere, nella fila «Film liberi»",
+    "Il lavoro sui torrent lo fa GitHub: sulla Fire Stick si aprono come gli altri film e non condividi nulla",
+    "Nell'elenco entrano anche altri film per la TV di RaiPlay"
   ]
 }
