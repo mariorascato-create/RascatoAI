@@ -69,7 +69,7 @@ def leggi(scarica, insieme, agente):
         o = opere[nome]
         try:
             impronta, copie, file = contenuto(scarica(o['torrent']))
-            copie = [o['copia']] * bool(o.get('copia')) + copie  # il sito ufficiale può averla spostata dopo aver fatto il torrent
+            copie = ([o['copia']] if o.get('copia') else []) + copie  # il sito ufficiale può averla spostata dopo aver fatto il torrent
             trova = lambda quale: next((v for v in file if v[0].endswith(quale)), None)
             video = trova(o['video'])
             if not video or not copie:
@@ -84,11 +84,13 @@ def leggi(scarica, insieme, agente):
                     break
             else:
                 raise ValueError('la copia diretta non corrisponde al torrent')
+            if o.get('flusso') and b'#EXTM3U' not in scarica(o['flusso']):
+                raise ValueError('il flusso ufficiale non risponde')
         except (OSError, ValueError, KeyError) as e:
             guasti.append('%s: %s' % (o['t'], e))
             return None
         scheda = {k: o[k] for k in ('t', 'a', 'd', 'r', 'g', 's', 'tr', 'li') if o.get(k)}
-        scheda.update(u=url, bt=impronta, img=_indirizzo(copia, trova(o['foto'])[0]) if o.get('foto') and trova(o['foto']) else o.get('img', ''))
+        scheda.update(u=o.get('flusso') or url, bt=impronta, img=_indirizzo(copia, trova(o['foto'])[0]) if o.get('foto') and trova(o['foto']) else o.get('img', ''))
         if str(o.get('sub')).startswith('https://'):
             scheda['sub'] = o['sub']
         elif o.get('sub') and trova(o['sub']):
