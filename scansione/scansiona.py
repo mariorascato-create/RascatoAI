@@ -535,7 +535,8 @@ def componi(tutti, raccolte, problemi, vecchio, dizionario):
     usati = {s.get('f') for s in film.values()}
     canali = {codice: dati[0] for codice, dati in riconosci.CANALI.items() if codice in usati}
     elenco = {'formato': FORMATO, 'creato': ORA, 'conto': dict(conto), 'canali': canali, 'raccolte': pulite[:16], 'film': film}
-    return elenco, {'formato': FORMATO, 'creato': ORA, 'film': len(film), 'conto': dict(conto), 'nuovi': len(nuovi),
+    interi = sum('anime' not in (s.get('g') or ()) for s in film.values())  # gli episodi dei cartoni non sono film
+    return elenco, {'formato': FORMATO, 'creato': ORA, 'film': interi, 'conto': dict(conto), 'nuovi': len(nuovi),
                     'titoli_nuovi': [film[i]['t'] for i in nuovi if not film[i].get('x')][:12], 'problemi': problemi}
 
 

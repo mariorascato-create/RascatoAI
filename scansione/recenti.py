@@ -43,7 +43,7 @@ def rakuten(dati, insieme, pulito, minimo):
             figure, suoi = v.get('images') or {}, v.get('genres') or []
             sconosciuti |= {g.get('id') for g in suoi if g.get('id') not in _GENERI}
             voti = (v.get('highlighted_score') or {}).get('amount_of_votes') or 0
-            s = {'t': pulito(v['title']), 'a': int(v.get('year') or 0), 'd': int(v['duration']) * 60, 'tr': pulito(v.get('short_plot') or v.get('plot'), 600),
+            s = {'t': re.sub(r'\s*\((?:19|20)\d\d\)\s*$', '', pulito(v['title'])), 'a': int(v.get('year') or 0), 'd': int(v['duration']) * 60, 'tr': pulito(v.get('short_plot') or v.get('plot'), 600),
                  'loc': figure.get('artwork') or '', 'img': figure.get('landscape_cover_art') or figure.get('snapshot') or '', 'sf': figure.get('snapshot') or '',
                  'g': sorted({_GENERI[g['id']] for g in suoi if g.get('id') in _GENERI}), 'k': min(70, round(voti ** .5 / 10)),
                  'x': 1 if (v.get('classification') or {}).get('adult') or any(g.get('adult') or g.get('erotic') for g in suoi) else 0}
@@ -172,7 +172,8 @@ def noti(film, dati, cartella):
         for ident in identici:
             s = film[ident]
             lungo = (s.get('d') or 0) / 60.0
-            durata = lambda n: bool(n[1]) and bool(lungo) and min(abs(lungo - m) for m in n[1]) <= 9
+            # Le reti tolgono i titoli di coda e accelerano un poco: i loro titoli però sono sicuri. Su YouTube si è più severi.
+            durata = lambda n: bool(n[1]) and bool(lungo) and min(abs(lungo - m) - (9 if ident.startswith('yt:') else .15 * m) for m in n[1]) <= 0
             if s.get('a'):
                 giusti = [n for n in conosciuti if abs(n[0] - s['a']) <= 1]
             else:
