@@ -2,6 +2,8 @@
 
 _RAI = 'https://www.raiplay.it/cropgd/%s%s'
 _YOUTUBE = 'https://i.ytimg.com/vi/%s/%s.jpg'
+_TMDB = 'https://image.tmdb.org/t/p/%s%s'
+_ABBONAMENTI = ('nfx', 'prv', 'dsn')     # le figure dei film in abbonamento vengono da TMDB
 
 
 def _rai(percorso, misura):
@@ -20,12 +22,18 @@ def _wedotv(numero, misura):
     return 'https://cdn-images.watch4.com/%s/%s.jpg' % (misura, numero) if numero.isdigit() else numero
 
 
+def _tmdb(figura, misura):
+    return _TMDB % (misura, figura) if figura else ''
+
+
 def carta(ident, scheda):
     """L'immagine larga (16:9) che si vede nelle file."""
     tipo, codice = ident.split(':', 1)
     if tipo == 'yt':
         return _YOUTUBE % (codice, 'hqdefault')
     figura = scheda.get('img') or scheda.get('sf') or scheda.get('loc') or ''
+    if tipo in _ABBONAMENTI:
+        return _tmdb(figura, 'w500')
     if tipo == 'wedo':
         return _wedotv(figura, '480/3')
     return _rai(figura, '480x270') if tipo == 'rai' else _rakuten(figura, 480) if tipo == 'rak' else figura
@@ -36,6 +44,8 @@ def sfondo(ident, scheda):
     tipo, codice = ident.split(':', 1)
     if tipo == 'yt':
         return _YOUTUBE % (codice, 'maxresdefault')
+    if tipo in _ABBONAMENTI:
+        return _tmdb(scheda.get('img'), 'w1280')
     if tipo in ('pluto', 'ia'):
         return ''  # figure piccole o in piedi: ingrandite starebbero male
     figura = scheda.get('sf') or scheda.get('img') or ''
@@ -55,5 +65,7 @@ def locandina(ident, scheda):
         return _wedotv(scheda.get('img') or '', '350/2')
     if tipo == 'lib':
         return ''  # hanno solo figure larghe
+    if tipo in _ABBONAMENTI:
+        return _tmdb(scheda.get('loc'), 'w500')
     figura = scheda.get('loc') or ''
     return _rai(figura, '450x600') if tipo == 'rai' else _rakuten(figura, 450) if tipo == 'rak' else figura

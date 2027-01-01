@@ -64,9 +64,11 @@ class Sorvegliante(xbmc.Monitor):
         ident, quando = base.appunto('in_visione'), base.appunto('partenza')
         if not quando:
             return
+        from resources.lib import esterno
         quando = float(quando)
         guasto, passati = _errore_di_kodi(), time.time() - quando
-        if not guasto:
+        rifiutato = not guasto and passati > 1 and ident.startswith(('yt:', 'tv:m')) and bool(esterno.rifiuto_di_youtube(quando))
+        if not guasto and not rifiutato:
             try:
                 if self.lettore.isPlayingVideo() and self.lettore.getTime() > 0:
                     base.appunto('partenza', '')  # è partito

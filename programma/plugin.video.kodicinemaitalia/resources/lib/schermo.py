@@ -44,12 +44,18 @@ def _fonte(ident, scheda):
     return testo
 
 
-def _voce(ident, scheda):
-    """Una scheda per le file e le griglie."""
+def _voce(ident, scheda, dove=True):
+    """Una scheda per le file e le griglie. dove: scrive anche in quale app si vede."""
     voce = xbmcgui.ListItem(scheda.get('t') or 'Senza titolo', offscreen=True)
-    voce.setArt({'thumb': immagini.carta(ident, scheda)})
+    carta = immagini.carta(ident, scheda)
+    if not carta and catalogo.tipo(ident) in catalogo.ABBONAMENTI:     # senza figura il titolo si scrive sulla tessera
+        carta, righe = figura('tv_%s.jpg' % catalogo.ABBONAMENTI[catalogo.tipo(ident)]), misure.righe(misure.accorcia(scheda.get('t') or '', 30, 270, 2, True), 30, 270, True)
+        voce.setProperty('genere2' if len(righe) > 1 else 'genere', '[CR]'.join(righe[:2]))
+        voce.setLabel('  ·  '.join(x for x in (catalogo.FONTI[catalogo.tipo(ident)] if dove else '', _dati(scheda, 2)) if x))
+        dove = False
+    voce.setArt({'thumb': carta})
     voce.setProperty('id', ident)
-    if not catalogo.dentro_kodi(ident):
+    if dove and not catalogo.dentro_kodi(ident):
         voce.setProperty('dove', catalogo.FONTI[catalogo.tipo(ident)])
     if catalogo.nuovo(scheda):
         voce.setProperty('nuovo', '1')
@@ -85,6 +91,15 @@ def _voce_sera(ident, f, subito):
     voce.setProperty('canale', 'Quando vuoi' if subito else canale['n'])
     voce.setProperty('numero', '' if subito else str(canale.get('c') or ''))
     voce.setArt({'thumb': tv.figura_rai(f.get('img', '')) or figura('tv_%s.jpg' % canale['g'])})
+    return voce
+
+
+def _voce_piattaforma(sigla, quanti):
+    """La tessera di una piattaforma: apre la pagina con i suoi film."""
+    voce = xbmcgui.ListItem('%s film' % base.numero(quanti) if quanti else 'Apri', offscreen=True)
+    voce.setProperty('canale', catalogo.FONTI[sigla])
+    voce.setProperty('pagina', 'fonte:' + sigla)
+    voce.setArt({'thumb': figura('tv_%s.jpg' % catalogo.ABBONAMENTI.get(sigla, 'mediaset'))})
     return voce
 
 
@@ -429,7 +444,7 @@ class Casa(Pagina):
         try:
             self._scarica_se_serve()
             self.film = catalogo.carica()
-            self.film.update((i, s) for i, s in catalogo.i_preferiti() if i not in self.film)
+            self.film.aggiungi(catalogo.i_preferiti())
             self.file = self._le_file()
             for posto, (nome, elenco_film, chiave, quanti) in enumerate(self.file):
                 if not self.viva:
@@ -456,6 +471,9 @@ class Casa(Pagina):
         scelti = tv.del_gruppo('miei', tutti)
         prime = scelti + [c for c in tv.del_gruppo('nazionali', tutti) if c not in scelti]
         file = [('TV in diretta', [('tv:' + c['i'], c) for c in prime[:40]], 'tv', len(tutti))] if prime else []
+        accese, primi = catalogo.file_abbonamenti(self.film)
+        if accese:
+            file.append(('Le tue piattaforme', primi, 'piattaforme', accese))
         sera = tv.stasera(self.film)
         if sera:
             file.append(('Film stasera in TV', [('st:%s:%d' % (f['c'], f['da']), f) for f in sera], 'stasera', len(sera)))
@@ -470,6 +488,9 @@ class Casa(Pagina):
             except elenco.ErroreElenco:
                 pass  # si parte con quello dentro il programma
             catalogo.dimentica()
+        if elenco.piattaforme_da_scaricare():
+            self.setProperty('attesa', 'Scarico i film delle tue piattaforme')
+            elenco.aggiorna_piattaforme()
 
     def _conta(self):
         """I contatori in alto a destra."""
@@ -499,6 +520,9 @@ class Casa(Pagina):
         elif chiave == 'stasera':
             self.sera = dict(elenco_film)
             righe = [_voce_sera(i, f, f.get('k') in self.film) for i, f in elenco_film]
+        elif chiave == 'piattaforme':
+            self.film.aggiungi(elenco_film)
+            righe = [_voce_piattaforma(s, n) for s, n in quanti] + [_voce(i, s) for i, s in elenco_film]
         else:
             for ident, scheda in elenco_film:
                 self.film.setdefault(ident, scheda)
@@ -622,19 +646,29 @@ class Griglia(Pagina):
         self.setProperty('attesa', 'Cerco' if self.chiave.startswith('cerca:') else 'Preparo i film')
         if self.chiave.startswith('cerca:') and catalogo.dal_anno():
             self.film = catalogo.carica(ogni_epoca=True)  # la ricerca trova anche i film più vecchi
+        if self.chiave.startswith('cerca:') or self._piattaforma():
+            if self._piattaforma() in elenco.piattaforme_da_scaricare():
+                self.setProperty('attesa', 'Scarico i film')
+                elenco.aggiorna_piattaforme()
+            self.film.fuori = catalogo.abbonamenti()
         titolo, self.tutti = catalogo.pagina(self.film, self.chiave)
         self.setProperty('pagina', titolo)
         self._filtri()
         self.setProperty('attesa', '')
         self._riempi()
 
+    def _piattaforma(self):
+        """Il codice della piattaforma in abbonamento di cui questa è la pagina."""
+        return catalogo.ABBONAMENTI.get(self.chiave.partition(':')[2], '') if self.chiave.startswith('fonte:') else ''
+
     def _generi(self):
-        """Le tessere dei generi; in alto i portali."""
+        """Le tessere dei generi; in alto le piattaforme in abbonamento accese e i portali gratuiti."""
         self.setProperty('pagina', 'Generi e portali')
         self.setProperty('quanti', '%s film in tutto' % base.numero(catalogo.quanti(self.film)))
         presenti, righe = set(catalogo.tipo(i) for i in self.film), []
-        for codice, nome in catalogo.FONTI.items():
-            if codice in presenti:
+        accese = [s for s, c in catalogo.ABBONAMENTI.items() if c in piattaforme.attive()]
+        for codice, nome in [(s, catalogo.FONTI[s]) for s in accese] + list(catalogo.FONTI.items()):
+            if codice in accese and not any(r.getProperty('pagina') == 'fonte:' + codice for r in righe) or codice in presenti and codice not in accese:
                 voce = xbmcgui.ListItem({'mds': 'Mediaset', 'ia': 'Muti'}.get(codice, nome), offscreen=True)
                 voce.setProperty('pagina', 'fonte:' + codice)
                 righe.append(voce)
@@ -660,10 +694,15 @@ class Griglia(Pagina):
         if 0 < dentro < len(self.tutti):
             filtri.append(('Dentro Kodi', 'dentro'))
         if self.chiave.startswith('cerca:'):
-            filtri += [('%s ›' % piattaforme.nome(c).replace('Mediaset ', ''), 'fuori:' + c) for c in piattaforme.attive()]
+            filtri += [(catalogo.FONTI[s], 'da:' + s) for s in catalogo.ABBONAMENTI if any(catalogo.tipo(i) == s for i, _ in self.tutti)]
+        if self._piattaforma():
+            filtri.append(('Apri %s ›' % piattaforme.nome(self._piattaforma()), 'fuori:' + self._piattaforma()))
+            filtri += [(nome, 'gen:' + g) for g, nome in generi.GENERI if sum(g in (s.get('g') or ()) for _, s in self.tutti) >= 8]
         decenni = catalogo.periodi(self.tutti)
         if len(decenni) > 1:
             filtri += [(catalogo.nome_periodo(p), 'anni:' + p) for p, n in decenni]
+        if self.chiave.startswith('cerca:'):
+            filtri += [('Cerca su %s ›' % piattaforme.nome(c).replace('Mediaset ', ''), 'fuori:' + c) for c in piattaforme.attive()]
         righe = []
         for nome, chiave in filtri:
             voce = xbmcgui.ListItem(nome, offscreen=True)
@@ -675,10 +714,16 @@ class Griglia(Pagina):
         if len(righe) > 1:
             lista.addItems(righe)
 
+    def _passa(self, ident, scheda):
+        """Vero se il film rispetta il filtro scelto in alto."""
+        che, _, valore = self.filtro.partition(':')
+        return not che or (catalogo.dentro_kodi(ident) if che == 'dentro' else catalogo.tipo(ident) == valore if che == 'da' else
+                           valore in (scheda.get('g') or ()) if che == 'gen' else catalogo.periodo(scheda) == valore)
+
     def _riempi(self):
         filtro = self.filtro
-        self.mostrati = [v for v in self.tutti if not filtro or (catalogo.dentro_kodi(v[0]) if filtro == 'dentro' else catalogo.periodo(v[1]) == filtro[5:])]
-        self.film.update((i, s) for i, s in self.mostrati if i not in self.film)
+        self.mostrati = [v for v in self.tutti if self._passa(*v)]
+        self.film.aggiungi(self.mostrati)
         self.messi = 0
         griglia = self.getControl(GRIGLIA)
         griglia.reset()
@@ -689,7 +734,7 @@ class Griglia(Pagina):
         self._altri()
         self.setProperty('quanti', '%s film' % base.numero(len(self.mostrati)) if self.mostrati else '')
         vuoto = {'preferiti': 'Nessun preferito.[CR]Tieni premuto OK su un film per aggiungerlo.', 'visti': 'Non hai ancora aperto nessun film.'}.get(
-            self.chiave, 'Nessun film trovato.[CR]Prova con una parola sola, oppure con il nome di un attore.' if self.chiave.startswith('cerca:') else 'Qui non c\'è ancora nessun film.')
+            self.chiave, 'I film di %s non sono ancora arrivati.[CR]Premi «Apri» qui sopra, oppure riprova più tardi.' % piattaforme.nome(self._piattaforma()) if self._piattaforma() else 'Nessun film trovato.[CR]Prova con una parola sola, oppure con il nome di un attore.' if self.chiave.startswith('cerca:') else 'Qui non c\'è ancora nessun film.')
         self.setProperty('vuoto', '' if self.mostrati or canali else vuoto)
         self.setFocusId(GRIGLIA if self.mostrati or canali else FILTRI if self.getControl(FILTRI).size() else FIANCO)
 
@@ -698,7 +743,7 @@ class Griglia(Pagina):
         pezzo = self.mostrati[self.messi:self.messi + PEZZO]
         if pezzo:
             self.messi += len(pezzo)
-            self.getControl(GRIGLIA).addItems([_voce(i, s) for i, s in pezzo])
+            self.getControl(GRIGLIA).addItems([_voce(i, s, not self._piattaforma()) for i, s in pezzo])
 
     def battito(self):
         if self.messi < len(self.mostrati) and self.getFocusId() == GRIGLIA and self.getControl(GRIGLIA).getSelectedPosition() > self.messi - 25:
@@ -931,7 +976,8 @@ class Film(Pagina):
         if fuori and self.manca:
             youtube = catalogo.tipo(ident) == 'yt'
             self.setProperty('guarda', 'Guarda' if youtube else 'Installa ' + nome)
-            self.setProperty('nota', 'La app YouTube qui manca: premi e scegli se installarla o vedere il film dentro Kodi.' if youtube else
+            abbonamento = catalogo.tipo(ident) in catalogo.ABBONAMENTI
+            self.setProperty('nota', 'Si vede con il tuo abbonamento nella app %s, che qui manca. Premi per installarla, poi riapri Kodi.' % nome if abbonamento else 'La app YouTube qui manca: premi e scegli se installarla o vedere il film dentro Kodi.' if youtube else
                              'Si vede gratis nella app %s, che qui manca. Premi per installarla, poi riapri Kodi.' % nome)
             return
         self.setProperty('guarda', 'Apri in %s' % nome if fuori else 'Guarda')
@@ -952,6 +998,8 @@ class Film(Pagina):
     def _nota(ident, scheda, nome, fuori):
         if fuori and catalogo.tipo(ident) == 'mds':
             return 'Mediaset protegge questo film: si vede nella sua app, con il tuo account gratuito. Se l\'app si ferma alla pagina iniziale, cerca lì il titolo.'
+        if catalogo.tipo(ident) in catalogo.ABBONAMENTI:
+            return 'Si apre %s %s, con il tuo abbonamento.%s' % ('nella app' if base.su_android() else 'nel sito di', nome, ' Se l\'app si ferma alla pagina iniziale, cerca lì il titolo.' if base.su_android() else '')
         if fuori and catalogo.tipo(ident) == 'rak':
             return 'Gratis, con la pubblicità, nella app %s. Se l\'app si ferma alla pagina iniziale, cerca lì il titolo.' % nome if base.su_android() else \
                 'Gratis, con la pubblicità, nel sito di %s.' % nome

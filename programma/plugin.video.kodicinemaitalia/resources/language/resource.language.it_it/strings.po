@@ -162,8 +162,8 @@ msgid "Netflix"
 msgstr "Netflix"
 
 msgctxt "#30039"
-msgid "Paid service. Switch it on to search there too."
-msgstr "A pagamento. Accendila per cercare un film anche lì."
+msgid "On: its films appear in the search and on the first page, and open in its app. Switch it off when the subscription ends."
+msgstr "Accesa: i suoi film compaiono nella ricerca e nella prima pagina, e si aprono nella sua app. Spegnila se l'abbonamento scade."
 
 msgctxt "#30040"
 msgid "Prime Video"
@@ -178,5 +178,5 @@ msgid "Mediaset Infinity"
 msgstr "Mediaset Infinity"
 
 msgctxt "#30043"
-msgid "Free with your account. Shown at the top of the search."
-msgstr "Gratis, con il tuo account. La mostra in cima alla ricerca."
+msgid "Free with your account. Switch it off to hide its films."
+msgstr "Gratis, con il tuo account. Spegnila per non vedere i suoi film."

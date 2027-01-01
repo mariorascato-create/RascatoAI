@@ -34,12 +34,29 @@ def nomi():
 
 
 def apri(codice, testo=''):
-    """Apre la piattaforma, sulla ricerca del titolo quando l'app lo permette."""
+    """Apre la piattaforma, sulla ricerca del titolo quando l'app lo permette. Vero se si è aperta."""
     chi, pacchetti, inizio, ricerche = SERVIZI[codice]
     indirizzi = [r % urllib.parse.quote(testo) for r in ricerche] if testo else []
     if testo and base.su_android():
         # Non tutte le app per TV accettano una ricerca già scritta: meglio saperlo prima di uscire da Kodi.
         if not xbmcgui.Dialog().yesno(base.NOME, 'Apro %s.[CR][CR]Se si ferma sulla pagina iniziale, cerca lì: [B]%s[/B]' % (chi, testo),
                                       nolabel='Annulla', yeslabel='Apri'):
-            return
-    esterno.apri(indirizzi or [inizio], pacchetti, chi, _ORIGINE_NETFLIX if codice == 'netflix' else '')
+            return False
+    return esterno.apri(indirizzi or [inizio], pacchetti, chi, _ORIGINE_NETFLIX if codice == 'netflix' else '') == esterno.APERTA
+
+
+def _scheda(codice, numero):
+    """L'indirizzo della scheda del film, quello che anche l'app capisce."""
+    if codice == 'netflix':
+        return 'https://www.netflix.com/title/' + numero
+    if codice == 'prime':
+        return 'https://www.primevideo.com/detail/%s/' % numero
+    return 'https://www.disneyplus.com/' + ('browse/entity-' if len(numero) > 30 else 'movies/film/') + numero
+
+
+def apri_film(codice, scheda):
+    """Apre il film nell'app della piattaforma; se non se ne conosce il codice, la apre sulla ricerca del titolo."""
+    if not scheda.get('cod'):
+        return apri(codice, scheda.get('t') or '')
+    chi, pacchetti, _, _ = SERVIZI[codice]
+    return esterno.apri([_scheda(codice, scheda['cod'])], pacchetti, chi, _ORIGINE_NETFLIX if codice == 'netflix' else '') == esterno.APERTA

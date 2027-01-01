@@ -10,7 +10,7 @@ import xbmcgui
 import xbmcplugin
 
 from resources.lib import base, catalogo, componenti, esterno, rete, voci
-from resources.lib.fonti import archivio_libero, arte, la7, mediaset, pluto, rakuten, raiplay, tv, wedotv, youtube
+from resources.lib.fonti import archivio_libero, arte, la7, mediaset, piattaforme, pluto, rakuten, raiplay, tv, wedotv, youtube
 
 ADATTIVO = 'inputstream.adaptive'
 _PAGINE = {'rai': raiplay, 'yt': youtube, 'la7': la7, 'ia': archivio_libero, 'pluto': pluto, 'arte': arte, 'rak': rakuten, 'wedo': wedotv}
@@ -53,12 +53,16 @@ def pagina(ident, scheda=None):
     tipo, codice = ident.split(':', 1)
     if tipo == 'mds':
         return mediaset.pagina(codice, scheda)
+    if tipo in catalogo.ABBONAMENTI:
+        return piattaforme.SERVIZI[catalogo.ABBONAMENTI[tipo]][2]
     return (scheda or {}).get('u') or '' if tipo == 'lib' else _PAGINE[tipo].pagina(codice)
 
 
 def app(ident):
     """(pacchetti, nome) dell'app che fa vedere questo film fuori da Kodi; vuoti se non ne ha una."""
     tipo = catalogo.tipo(ident)
+    if tipo in catalogo.ABBONAMENTI:
+        return piattaforme.SERVIZI[catalogo.ABBONAMENTI[tipo]][1], catalogo.FONTI[tipo]
     pacchetti = {'yt': esterno.YOUTUBE, 'mds': mediaset.APP, 'rai': RAIPLAY_APP}.get(tipo) or getattr(_PAGINE.get(tipo), 'APP', ())
     return pacchetti, catalogo.FONTI[tipo] if pacchetti else ''
 
@@ -80,6 +84,8 @@ def apri_fuori(ident, scheda=None, qui=True):
     qui: a chi ha scelto la app YouTube, se manca, si può proporre anche la visione dentro Kodi.
     """
     scheda = scheda or catalogo.carica(con_tolti=True).get(ident) or catalogo.preferiti().get(ident) or catalogo.visti().get(ident) or {}
+    if catalogo.tipo(ident) in catalogo.ABBONAMENTI:
+        return piattaforme.apri_film(catalogo.ABBONAMENTI[catalogo.tipo(ident)], scheda)
     pacchetti, nome = app(ident)
     esito = esterno.apri(_indirizzi(ident, scheda), pacchetti, nome, qui=qui and catalogo.tipo(ident) == 'yt' and base.scelta('apri_youtube') == 1)
     if esito == esterno.QUI:
@@ -103,11 +109,32 @@ def non_parte(ident, da, guasto):
         else:
             xbmcgui.Dialog().ok(base.NOME, motivo + '[CR][CR]Riprova più tardi, o scegli un altro canale.')
         return
+    if ident.startswith('yt:') and esterno.rifiuto_di_youtube(da) == 'paese':
+        _bloccato_in_italia(ident)
+        return
     motivo = 'Questo film non parte dentro Kodi.'
     if ident.startswith('mds:') and re.search(r'drm|licen[sc]e|widevine|decrypt|protect|encrypt', perche, re.I):
         catalogo.segna_protezioni({ident: 1})
         motivo = 'Mediaset protegge questo film: dentro Kodi non può partire.'
     proponi_app(ident, motivo)
+
+
+def _bloccato_in_italia(ident):
+    """Chi ha caricato il film su YouTube non lo fa vedere qui: si toglie dall'elenco e, se c'è, parte un'altra copia."""
+    film = catalogo.carica(ogni_epoca=True)
+    scheda = film.get(ident) or catalogo.visti().get(ident) or {}
+    catalogo.togli(ident, 'estero')
+    copie = [i for i in catalogo.altre_copie(film, ident, scheda) if i != ident and i in film]
+    copia = next((i for i in copie if catalogo.dentro_kodi(i) and catalogo.tipo(i) != 'yt'), copie[0] if copie else '')
+    if not copia:
+        xbmcgui.Dialog().ok(base.NOME, '«%s» su YouTube non si vede in Italia: chi l\'ha caricato lo blocca.[CR][CR]L\'ho tolto dall\'elenco.' % (scheda.get('t') or 'Questo film'))
+        return
+    base.avvisa('Su YouTube in Italia è bloccato: lo apro da %s.' % catalogo.FONTI[catalogo.tipo(copia)], durata=6000)
+    base.appunto('scelto', json.dumps({copia: film[copia]}))
+    if in_app(copia):
+        guarda(-1, copia)
+    else:
+        xbmc.executebuiltin('PlayMedia("%s")' % voci.indirizzo(azione='guarda', id=copia))
 
 
 def proponi_app(ident, motivo):
@@ -242,7 +269,7 @@ def _solo_app(ident, scheda):
 
 
 _FONTI = {'rai': _da_raiplay, 'la7': _da_la7, 'mds': _da_mediaset, 'arte': _da_arte, 'ia': _da_archivio, 'yt': _da_youtube, 'pluto': _da_pluto, 'rak': _solo_app, 'wedo': _da_wedotv,
-          'lib': _da_libero}
+          'lib': _da_libero, 'nfx': _solo_app, 'prv': _solo_app, 'dsn': _solo_app}
 
 
 def guarda_canale(maniglia, ident):
@@ -308,7 +335,7 @@ def guarda_canale(maniglia, ident):
 
 def in_app(ident):
     """Vero se questo film si apre fuori da Kodi. YouTube si vede qui dentro, se chi guarda non preferisce la sua app."""
-    return ident.startswith('rak:') or ident.startswith('yt:') and base.scelta('apri_youtube') == 1 or catalogo.protetto(ident)
+    return catalogo.tipo(ident) in catalogo.FUORI or ident.startswith('yt:') and base.scelta('apri_youtube') == 1 or catalogo.protetto(ident)
 
 
 def _rispondi(maniglia, voce=None):

@@ -186,6 +186,11 @@ def impostazioni():
     if posto < 0:
         return False
     comando(scelte[posto][1], {})
+    if scelte[posto][1] == 'opzioni':
+        from resources.lib import elenco
+        if elenco.piattaforme_da_scaricare():     # ne è stata accesa una
+            base.avvisa('Scarico i film delle tue piattaforme...', durata=4000)
+            elenco.aggiorna_piattaforme()
     return scelte[posto][1] in ('elenco', 'opzioni', 'rimetti', 'svuota')
 
 

@@ -19,6 +19,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+import abbonamenti
 import canali
 import generi
 import liberi
@@ -475,6 +476,15 @@ def fondi(film):
     return fuori
 
 
+def _piattaforme_di_prima(cartella):
+    """Che cosa si sapeva l'altra volta dei film in abbonamento."""
+    try:
+        with open(os.path.join(cartella, STATO), encoding='utf-8') as f:
+            return json.load(f).get('piattaforme') or {}
+    except (OSError, ValueError):
+        return {}
+
+
 def scansiona(cartella):
     vecchio = {}
     file = next((f for f in (os.path.join(cartella, n) for n in (FILE, 'film.json')) if os.path.exists(f)), None)
@@ -541,6 +551,10 @@ def scansiona(cartella):
         problemi.append('TV dal mondo: %s' % e)
         elenco['mondo'] = vecchio.get('mondo') or []
     stato['mondo'] = len(elenco['mondo'])
+    try:
+        stato['piattaforme'] = abbonamenti.raccogli(cartella, _piattaforme_di_prima(cartella), recenti._GENERI_WIKI, pulito, problemi)
+    except Exception as e:  # senza le piattaforme l'elenco vale lo stesso
+        problemi.append('Piattaforme: %s' % e)
     try:
         elenco['stasera'] = stasera.raccogli(dati, pulito, anno, chiave, elenco['film'], problemi)
     except Exception as e:  # senza il palinsesto l'elenco vale lo stesso

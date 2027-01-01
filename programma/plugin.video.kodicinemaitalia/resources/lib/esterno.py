@@ -152,6 +152,22 @@ def _avvia(app, indirizzo='', extra='', classe=''):
     return esito
 
 
+def rifiuto_di_youtube(da):
+    """Il componente YouTube ha già detto di no? «paese» se il video è bloccato in Italia, «altro» se non va per altri motivi, niente se ci sta ancora provando."""
+    try:
+        with open(_REGISTRO, 'rb') as f:
+            f.seek(max(0, _lunghezza_registro() - 120000))
+            testo = f.read().decode('utf-8', 'replace')
+    except OSError:
+        return ''
+    inizio, righe = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(float(da))), testo.splitlines()
+    posto = next((n for n, r in enumerate(righe) if re.match(r'\d{4}-\d\d-\d\d \d\d:\d\d:\d\d', r) and r[:19] >= inizio), len(righe))
+    dopo = '\n'.join(righe[posto:])     # il motivo sta nelle righe sotto, senza la data
+    if not re.search(r'error\s*<[^>]*>:?\s*\[plugin\.video\.youtube\]\s*yt_play', dopo, re.I):
+        return ''
+    return 'paese' if re.search(r'in your country|nel tuo paese', dopo, re.I) else 'altro'
+
+
 def errori_di_kodi(da):
     """Che cosa ha scritto Kodi nel suo registro da quel momento: serve a sapere perché un film non parte."""
     try:

@@ -18,6 +18,12 @@ LA7 e LA7 Cinema usano il componente gratuito «LA7 Play»: il programma lo inst
 Sulle tessere di Rai e Mediaset si legge che cosa va in onda in quel momento.
 Una TV locale può essere spenta o cambiare indirizzo: ogni notte la scansione prova quali rispondono.
 
+LE TUE PIATTAFORME
+Se hai un abbonamento a Netflix, Prime Video o Disney+ accendilo in Impostazioni, Opzioni, Piattaforme. Da quel momento i suoi film compaiono nella ricerca insieme agli altri, nella fila «Le tue piattaforme» della prima pagina e in «Generi e portali».
+Premi un film e si apre la sua app, con il tuo account. Non tutte le app accettano di aprire il film giusto: se si ferma alla pagina iniziale, cerca lì il titolo.
+Quando l'abbonamento scade, spegni la piattaforma: i suoi film spariscono dappertutto. Lo stesso vale per Mediaset Infinity, che è gratuita.
+I dati di questi film vengono da Wikidata e, quando l'elenco è completo, da TMDB; la disponibilità in Italia è di JustWatch. Questo programma usa l'API di TMDB ma non è approvato né certificato da TMDB.
+
 FILM STASERA IN TV
 La fila raccoglie i film della sera su Rai, Mediaset, TV8 e Cielo, presi dai loro palinsesti.
 Davanti ci sono quelli segnati «Quando vuoi»: sono anche nell'elenco dei film gratuiti, quindi li vedi dall'inizio all'ora che preferisci.
@@ -49,7 +55,7 @@ Due volte al giorno GitHub legge il torrent ufficiale di ognuna, controlla che c
 I torrent dei film appena usciti non ci sono: quelli che girano sono copie pirata.
 
 NIENTE A PAGAMENTO
-Nell'elenco ci sono solo film gratuiti: niente noleggi, acquisti o abbonamenti. Se sei abbonato a Netflix, Prime Video o Disney+ puoi accenderle in Impostazioni, Opzioni, Piattaforme: compaiono in cima a ogni ricerca e si aprono nelle loro app.
+I film gratuiti sono l'elenco di base: niente noleggi e niente acquisti.
 
 L'ELENCO DEI FILM
 Due volte al giorno un programma su GitHub legge tutte le fonti, aggiunge i film nuovi, toglie quelli spariti e prova i canali TV. I film degli ultimi anni stanno sempre davanti. Western, classici e film muti sono in «Generi».

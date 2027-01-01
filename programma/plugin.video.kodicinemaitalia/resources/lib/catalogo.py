@@ -1,4 +1,5 @@
 """Il catalogo unico: l'elenco preparato di notte, i film trovati qui, preferiti, visti, ricerca e file della prima pagina."""
+import itertools
 import os
 import random
 import re
@@ -16,17 +17,55 @@ VISTI_MASSIMI = 60
 NUOVO_PER = 7 * 86400
 
 FONTI = {'rai': 'RaiPlay', 'la7': 'LA7', 'mds': 'Mediaset Infinity', 'arte': 'ARTE', 'yt': 'YouTube', 'ia': 'Internet Archive', 'pluto': 'Pluto TV', 'rak': 'Rakuten TV', 'wedo': 'wedotv',
-         'lib': 'Film liberi'}
+         'lib': 'Film liberi', 'nfx': 'Netflix', 'prv': 'Prime Video', 'dsn': 'Disney+'}
 # A parità di film si parte dalla fonte più affidabile.
 _PRECEDENZA = {codice: posto for posto, codice in enumerate(FONTI)}
-FUORI = ('rak',)     # si aprono nella loro app; YouTube solo se chi guarda lo chiede, Mediaset se il film è protetto
+ABBONAMENTI = {'nfx': 'netflix', 'prv': 'prime', 'dsn': 'disney'}     # fonte: la sua piattaforma, che si accende e si spegne in Impostazioni
+FUORI = ('rak',) + tuple(ABBONAMENTI)     # si aprono nella loro app; YouTube solo se chi guarda lo chiede, Mediaset se il film è protetto
 MINORI = ('yt', 'pluto', 'rak', 'wedo')     # negli elenchi vengono dopo i film delle reti
-_SPEGNIBILI = {'pluto': 'pluto', 'rak': 'rakuten', 'wedo': 'wedotv'}     # fonte: la sua opzione
+_SPEGNIBILI = {'pluto': 'pluto', 'rak': 'rakuten', 'wedo': 'wedotv', 'mds': 'piattaforma_infinity'}     # fonte: la sua opzione
+_SPEGNIBILI.update((sigla, 'piattaforma_' + codice) for sigla, codice in ABBONAMENTI.items())
 _dati = {}
 
 
 def tipo(ident):
     return ident.split(':', 1)[0]
+
+
+class Raccolta(dict):
+    """I film del programma. In «fuori» stanno quelli in abbonamento: si trovano se li si chiede, ma non entrano negli elenchi dei film gratuiti."""
+    def __init__(self, *voci):
+        super().__init__(*voci)
+        self.fuori = {}
+
+    def __missing__(self, ident):
+        return self.fuori[ident]
+
+    def __contains__(self, ident):
+        return super().__contains__(ident) or ident in self.fuori
+
+    def get(self, ident, altrimenti=None):
+        return super().get(ident) or self.fuori.get(ident, altrimenti)
+
+    def pop(self, ident, altrimenti=None):
+        self.fuori.pop(ident, None)
+        return super().pop(ident, altrimenti)
+
+    def aggiungi(self, voci):
+        for ident, scheda in voci:
+            if ident not in self:
+                (self.fuori if tipo(ident) in ABBONAMENTI else self)[ident] = scheda
+
+
+def _tutte(film):
+    """Anche i film in abbonamento, se questa pagina li ha presi."""
+    return itertools.chain(film.items(), getattr(film, 'fuori', {}).items())
+
+
+def spenta(ident):
+    """Vero se chi guarda ha spento la fonte di questo film."""
+    opzione = _SPEGNIBILI.get(tipo(ident))
+    return bool(opzione) and not base.opzione(opzione)
 
 
 def nome_fonte(ident, scheda):
@@ -98,8 +137,36 @@ def carica(con_tolti=False, ogni_epoca=False):
     tolti, adesso = base.leggi(TOLTI, {}), time.time()
     spente, niente_erotici = {c for c, nome in _SPEGNIBILI.items() if not base.opzione(nome)}, base.opzione('nascondi_adulti')
     dal = 0 if ogni_epoca else dal_anno()
-    return {i: s for i, s in film.items() if i not in tolti and not (s.get('fin') and s['fin'] < adesso) and tipo(i) not in spente and not (niente_erotici and s.get('x'))
-            and (not dal or (s.get('a') or 0) >= dal or 'anime' in (s.get('g') or ()))}
+    return Raccolta((i, s) for i, s in film.items() if i not in tolti and not (s.get('fin') and s['fin'] < adesso) and tipo(i) not in spente and not (niente_erotici and s.get('x'))
+                    and (not dal or (s.get('a') or 0) >= dal or 'anime' in (s.get('g') or ())))
+
+
+def _della_piattaforma(codice):
+    """I film di una piattaforma, dal più visto. Si rilegge solo se il file è cambiato."""
+    file = elenco.file_piattaforma(codice)
+    quando = os.path.getmtime(file) if os.path.exists(file) else 0
+    if _dati.get(codice, (None,))[0] != quando:
+        _dati[codice] = (quando, base.leggi(file, {}).get('film') or {} if quando else {})
+    return _dati[codice][1]
+
+
+def abbonamenti():
+    """I film delle piattaforme accese in Impostazioni: si vedono nelle loro app, con l'abbonamento di chi guarda."""
+    film, tolti = {}, base.leggi(TOLTI, {})
+    for codice in ABBONAMENTI.values():
+        if base.opzione('piattaforma_' + codice):
+            film.update((i, s) for i, s in _della_piattaforma(codice).items() if i not in tolti)
+    return film
+
+
+def file_abbonamenti(film):
+    """([(fonte accesa, quanti film ha)], i film più visti di ognuna, alternati) per la prima pagina."""
+    note, tolti = base.leggi(elenco.ABBONAMENTI, {}), base.leggi(TOLTI, {})
+    accese = [(s, (note.get(c) or {}).get('film') or 0) for s, c in ABBONAMENTI.items() if base.opzione('piattaforma_' + c)]
+    primi = [[v for v in (note.get(ABBONAMENTI[s]) or {}).get('primi') or [] if v[0] not in tolti] for s, _ in accese]
+    if base.opzione('piattaforma_infinity'):
+        accese.append(('mds', sum(1 for i in film if tipo(i) == 'mds')))
+    return accese, [tuple(v) for gruppo in itertools.zip_longest(*primi) for v in gruppo if v]
 
 
 # --- elenchi --------------------------------------------------------------
@@ -129,7 +196,7 @@ def altre_copie(film, ident, scheda):
     """Le altre copie dello stesso film, dalla fonte migliore."""
     chiave = titoli.senza_accenti(scheda.get('t'))
     altri = [i for i in scheda.get('alt') or []]
-    altri += [i for i, s in film.items() if i != ident and i not in altri and titoli.senza_accenti(s.get('t')) == chiave and s.get('a') and s.get('a') == scheda.get('a')]
+    altri += [i for i, s in _tutte(film) if i != ident and i not in altri and titoli.senza_accenti(s.get('t')) == chiave and s.get('a') and s.get('a') == scheda.get('a')]
     return sorted(altri, key=lambda i: _PRECEDENZA.get(tipo(i), 50))
 
 
@@ -345,6 +412,9 @@ def pagina(film, chiave):
     nome, _, valore = chiave.partition(':')
     if nome == 'genere':
         return generi.NOMI.get(valore, 'Tutti i film'), del_genere(film, valore)
+    if nome == 'fonte' and valore in ABBONAMENTI:     # nell'ordine della piattaforma: dal più visto
+        dal = dal_anno()
+        return FONTI[valore], [(i, s) for i, s in film.fuori.items() if tipo(i) == valore and (not dal or (s.get('a') or 0) >= dal)]
     if nome == 'fonte':
         return FONTI.get(valore, 'Fonte'), della_fonte(film, valore)
     if nome == 'raccolta':
@@ -430,7 +500,7 @@ def cerca(film, testo):
         return []
     intero, trovati = titoli.senza_accenti(testo), []
     tipi = dict((p, set(generi.da_testo(p))) for p in parole)
-    for ident, s in film.items():
+    for ident, s in _tutte(film):
         if decennio and not decennio <= (s.get('a') or 0) <= decennio + 9:
             continue
         titolo, suoi = titoli.senza_accenti(s.get('t')), set(s.get('g') or ())
@@ -480,7 +550,7 @@ def preferiti():
 
 
 def i_preferiti():
-    return sorted(preferiti().items(), key=lambda v: -v[1].get('quando', 0))
+    return sorted(((i, s) for i, s in preferiti().items() if not spenta(i)), key=lambda v: -v[1].get('quando', 0))
 
 
 def segna_preferito(ident, scheda):
@@ -496,7 +566,7 @@ def visti():
 
 
 def ultimi_visti(film):
-    return [(i, film.get(i) or s) for i, s in sorted(visti().items(), key=lambda v: -v[1].get('quando', 0))]
+    return [(i, film.get(i) or s) for i, s in sorted(visti().items(), key=lambda v: -v[1].get('quando', 0)) if not spenta(i)]
 
 
 def segna_visto(ident, scheda):

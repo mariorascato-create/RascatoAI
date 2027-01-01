@@ -24,6 +24,8 @@ jobs:
           python-version: '3.12'
       - run: pip install --quiet --upgrade yt-dlp
       - name: Scansione
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}     # facoltativa: con la chiave il catalogo delle piattaforme è completo
         run: python scansione/scansiona.py pagine/elenco
       - name: Pubblica l'elenco
         working-directory: pagine
