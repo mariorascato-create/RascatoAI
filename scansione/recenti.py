@@ -11,11 +11,10 @@ RAKUTEN = 'https://gizmo.rakuten.tv/v3/'
 _CHI = ('classification_id=36&device_identifier=web&device_stream_audio_quality=2.0&device_stream_hdr_type=NONE&device_stream_video_quality=FHD'
         '&disable_dash_legacy_packages=false&locale=it&market_code=it&user_status=visitor')
 _TESTA = {'Accept': 'application/json', 'Origin': 'https://www.rakuten.tv', 'Referer': 'https://www.rakuten.tv/'}
-# pezzo del nome della lista → genere nostro
-_LISTE = (('action', 'azione'), ('adventure', 'azione'), ('thriller', 'thriller'), ('crime', 'thriller'), ('horror', 'horror'), ('drama', 'drammatico'), ('comedy', 'commedia'),
-          ('romance', 'romantico'), ('sci-fi', 'fantascienza'), ('fantasy', 'fantascienza'), ('family', 'famiglia'), ('kids', 'famiglia'), ('animation', 'famiglia'),
-          ('grjngo', 'western'), ('western', 'western'), ('christmas', 'natale'), ('natale', 'natale'), ('docs', 'documentario'), ('documentar', 'documentario'), ('war', 'storico'),
-          ('histor', 'storico'), ('passion', 'x'))
+_GENERI = {'action': 'azione', 'adventure': 'azione', 'martial-arts': 'azione', 'thriller': 'thriller', 'crime': 'thriller', 'mystery': 'thriller', 'horror': 'horror', 'drama': 'drammatico',
+           'comedy': 'commedia', 'romance': 'romantico', 'sci-fi': 'fantascienza', 'science-fiction': 'fantascienza', 'fantasy': 'fantascienza', 'kids-family': 'famiglia', 'family': 'famiglia',
+           'kids': 'famiglia', 'animation': 'famiglia', 'western': 'western', 'christmas': 'natale', 'documentary': 'documentario', 'documentaries': 'documentario', 'war': 'storico',
+           'history': 'storico', 'historical': 'storico', 'biography': 'storico', 'biopic': 'storico', 'peplum': 'azione'}
 WIKIPEDIA, WIKIDATA = 'https://it.wikipedia.org/w/api.php?', 'https://www.wikidata.org/w/api.php?'
 _CONTATTO = {'User-Agent': 'RascatoTV/4.1 (https://github.com/mariorascato-create/RascatoAI; scansione notturna)', 'Accept-Encoding': 'gzip'}
 _FILM = re.compile(r'\b(?:film|lungometraggio|movie|documentario)\b', re.I)
@@ -25,47 +24,33 @@ RITMO = 0.34            # secondi tra una domanda e l'altra: Wikipedia ne accett
 
 
 def rakuten(dati, insieme, pulito, minimo):
-    """{rak:codice: scheda} dei film che Rakuten TV offre gratis in Italia."""
-    def lista(codice, pagina=1):
-        return dati('%slists/%s?%s&page=%d&per_page=100' % (RAKUTEN, codice, _CHI, pagina), testa=_TESTA)['data']
-
-    def intera(codice):
-        """Tutte le voci di una lista."""
-        try:
-            prima = lista(codice)['contents']
-        except (OSError, KeyError, ValueError, TypeError):
-            return []
-        voci, pagine = list(prima.get('data') or []), int(((prima.get('meta') or {}).get('pagination') or {}).get('total_pages') or 1)
-        for numero in range(2, min(pagine, 90) + 1):
+    """{rak:codice: scheda} dei film che Rakuten TV offre gratis in Italia, con la pubblicità."""
+    def pagina(numero):
+        for giro in range(3):
             try:
-                voci += lista(codice, numero)['contents'].get('data') or []
-            except (OSError, KeyError, ValueError, TypeError):
-                continue
-        return voci
+                return dati('%slists/free-all-movies/contents?%s&page=%d&per_page=50' % (RAKUTEN, _CHI, numero), testa=_TESTA)
+            except (OSError, ValueError):
+                time.sleep(2 * giro + 1)
+        return {}
 
-    codici = ['free-all-movies']
-    for giardino in ('free', 'home'):
-        for l in dati('%sgardens/%s?%s' % (RAKUTEN, giardino, _CHI), testa=_TESTA)['data'].get('lists') or []:
-            if l.get('content_type') == 'Movie' and str(l.get('id', '')).startswith('free-') and l['id'] not in codici:
-                codici.append(l['id'])
-    film = {}
-    for codice, voci in zip(codici, insieme(intera, codici, 5)):
-        generi = [g for pezzo, g in _LISTE if pezzo in codice]
-        for v in voci:
+    prima = pagina(1)
+    quante = int(((prima.get('meta') or {}).get('pagination') or {}).get('total_pages') or 1)
+    film, sconosciuti = {}, set()
+    for risposta in [prima] + insieme(pagina, range(2, min(quante, 200) + 1), 5):
+        for v in risposta.get('data') or []:
             if v.get('type') != 'movies' or not v.get('id') or not v.get('title') or (v.get('duration') or 0) * 60 < minimo:
                 continue
-            figure = v.get('images') or {}
-            s = film.setdefault('rak:' + v['id'], {
-                't': pulito(v['title']), 'a': int(v.get('year') or 0), 'd': int(v['duration']) * 60, 'tr': pulito(v.get('short_plot') or v.get('plot'), 600),
-                'loc': figure.get('artwork') or '', 'img': figure.get('snapshot') or figure.get('landscape_cover_art') or '', 'g': []})
-            for g in generi:
-                if g == 'x':
-                    s['x'] = 1
-                elif g not in s['g']:
-                    s['g'].append(g)
-            if (v.get('classification') or {}).get('adult'):
-                s['x'] = 1
-    return {i: {k: v for k, v in s.items() if v} for i, s in film.items()}
+            figure, suoi = v.get('images') or {}, v.get('genres') or []
+            sconosciuti |= {g.get('id') for g in suoi if g.get('id') not in _GENERI}
+            voti = (v.get('highlighted_score') or {}).get('amount_of_votes') or 0
+            s = {'t': pulito(v['title']), 'a': int(v.get('year') or 0), 'd': int(v['duration']) * 60, 'tr': pulito(v.get('short_plot') or v.get('plot'), 600),
+                 'loc': figure.get('artwork') or '', 'img': figure.get('landscape_cover_art') or figure.get('snapshot') or '', 'sf': figure.get('snapshot') or '',
+                 'g': sorted({_GENERI[g['id']] for g in suoi if g.get('id') in _GENERI}), 'k': min(70, round(voti ** .5 / 10)),
+                 'x': 1 if (v.get('classification') or {}).get('adult') or any(g.get('adult') or g.get('erotic') for g in suoi) else 0}
+            film['rak:' + v['id']] = {k: x for k, x in s.items() if x}
+    if sconosciuti:
+        print('Rakuten TV, generi senza traduzione:', ', '.join(sorted(map(str, sconosciuti))), flush=True)
+    return film
 
 
 # --- anno e notorietà da Wikipedia -----------------------------------------
