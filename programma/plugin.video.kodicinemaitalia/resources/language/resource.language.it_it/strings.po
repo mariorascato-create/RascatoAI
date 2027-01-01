@@ -42,101 +42,145 @@ msgid "Let Kodi decide"
 msgstr "Lascia decidere a Kodi"
 
 msgctxt "#30009"
+msgid "Show films"
+msgstr "Mostra i film"
+
+msgctxt "#30010"
+msgid "Leaves older films and those with no year out of the lists. Search always finds them all."
+msgstr "Toglie dagli elenchi i film più vecchi e quelli senza anno. La ricerca li trova sempre tutti."
+
+msgctxt "#30011"
+msgid "From any year"
+msgstr "Di ogni anno"
+
+msgctxt "#30012"
+msgid "From 1980"
+msgstr "Dal 1980"
+
+msgctxt "#30013"
+msgid "From 1990"
+msgstr "Dal 1990"
+
+msgctxt "#30014"
+msgid "From 2000"
+msgstr "Dal 2000"
+
+msgctxt "#30015"
+msgid "From 2010"
+msgstr "Dal 2010"
+
+msgctxt "#30016"
+msgid "From 2020"
+msgstr "Dal 2020"
+
+msgctxt "#30017"
 msgid "Show Pluto TV"
 msgstr "Mostra Pluto TV"
 
-msgctxt "#30010"
+msgctxt "#30018"
 msgid "Its films open in the Pluto TV app or website."
 msgstr "I suoi film si aprono nella app o nel sito di Pluto TV."
 
-msgctxt "#30011"
+msgctxt "#30019"
 msgid "Show Rakuten TV"
 msgstr "Mostra Rakuten TV"
 
-msgctxt "#30012"
+msgctxt "#30020"
 msgid "Free films with adverts: they open in the Rakuten TV app or website."
 msgstr "Film gratis con la pubblicità: si aprono nella app o nel sito di Rakuten TV."
 
-msgctxt "#30013"
+msgctxt "#30021"
+msgid "Show wedotv"
+msgstr "Mostra wedotv"
+
+msgctxt "#30022"
+msgid "Free films with adverts, no sign-up: they open in the wedotv app or website."
+msgstr "Film gratis con la pubblicità, senza registrazione: si aprono nella app o nel sito di wedotv."
+
+msgctxt "#30023"
 msgid "Hide erotic films"
 msgstr "Nascondi i film erotici"
 
-msgctxt "#30014"
+msgctxt "#30024"
 msgid "Leaves erotic titles out of lists and search."
 msgstr "Tiene i titoli erotici fuori dagli elenchi e dalla ricerca."
 
-msgctxt "#30015"
+msgctxt "#30025"
 msgid "Playback"
 msgstr "Visione"
 
-msgctxt "#30016"
+msgctxt "#30026"
 msgid "YouTube films open"
 msgstr "I film di YouTube si aprono"
 
-msgctxt "#30017"
+msgctxt "#30027"
 msgid "Automatic: in the YouTube app on Fire Stick, TV and phone; inside Kodi on a PC."
 msgstr "Automatico: nella app YouTube su Fire Stick, TV e telefono; dentro Kodi sul PC."
 
-msgctxt "#30018"
+msgctxt "#30028"
 msgid "Automatic"
 msgstr "Automatico"
 
-msgctxt "#30019"
+msgctxt "#30029"
 msgid "In the YouTube app"
 msgstr "Nella app YouTube"
 
-msgctxt "#30020"
+msgctxt "#30030"
 msgid "Inside Kodi"
 msgstr "Dentro Kodi"
 
-msgctxt "#30021"
+msgctxt "#30031"
 msgid "RaiPlay subtitles"
 msgstr "Sottotitoli di RaiPlay"
 
-msgctxt "#30022"
+msgctxt "#30032"
 msgid "Shown when the film has them."
 msgstr "Compaiono se il film li ha."
 
-msgctxt "#30023"
+msgctxt "#30033"
 msgid "Updates"
 msgstr "Aggiornamenti"
 
-msgctxt "#30024"
+msgctxt "#30034"
 msgid "Tell me when new films arrive"
 msgstr "Avvisami quando arrivano film nuovi"
 
-msgctxt "#30025"
+msgctxt "#30035"
 msgid "A short message in the corner with the titles found."
 msgstr "Un breve messaggio in un angolo con i titoli trovati."
 
-msgctxt "#30026"
+msgctxt "#30036"
 msgid "Update the program by itself"
 msgstr "Aggiorna il programma da solo"
 
-msgctxt "#30027"
+msgctxt "#30037"
 msgid "Looks for a new version twice a day and installs it."
 msgstr "Controlla due volte al giorno se c'è una versione nuova e la installa."
 
-msgctxt "#30028"
+msgctxt "#30038"
 msgid "Platforms"
 msgstr "Piattaforme"
 
-msgctxt "#30029"
+msgctxt "#30039"
 msgid "Netflix"
 msgstr "Netflix"
 
-msgctxt "#30030"
-msgid "Shows it at the top of the search."
-msgstr "La mostra in cima alla ricerca."
+msgctxt "#30040"
+msgid "Paid service. Switch it on to search there too."
+msgstr "A pagamento. Accendila per cercare un film anche lì."
 
-msgctxt "#30031"
+msgctxt "#30041"
 msgid "Prime Video"
 msgstr "Prime Video"
 
-msgctxt "#30032"
+msgctxt "#30042"
 msgid "Disney+"
 msgstr "Disney+"
 
-msgctxt "#30033"
+msgctxt "#30043"
 msgid "Mediaset Infinity"
 msgstr "Mediaset Infinity"
+
+msgctxt "#30044"
+msgid "Free with your account. Shown at the top of the search."
+msgstr "Gratis, con il tuo account. La mostra in cima alla ricerca."

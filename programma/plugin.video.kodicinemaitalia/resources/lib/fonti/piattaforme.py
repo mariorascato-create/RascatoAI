@@ -27,6 +27,11 @@ def attive():
     return [c for c in SERVIZI if base.opzione('piattaforma_' + c)]
 
 
+def nomi():
+    """«Mediaset Infinity», oppure «Netflix, Prime Video, Mediaset Infinity»."""
+    return ', '.join(nome(c) for c in attive())
+
+
 def apri(codice, testo=''):
     """Apre la piattaforma, sulla ricerca del titolo quando l'app lo permette."""
     chi, pacchetti, inizio, ricerche = SERVIZI[codice]

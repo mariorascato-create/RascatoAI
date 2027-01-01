@@ -44,12 +44,13 @@ class Pagine:
                  voci.voce_menu('Cerca un film', 'cerca', 'Scrivi titolo, attore, regista, genere o anni.', cartella=False, azione='cerca')]
         if catalogo.canali_tv():
             righe.append(voci.voce_menu('TV in diretta  [COLOR FF9FB2BE]%d[/COLOR]' % catalogo.canali_tv(), 'tv', 'Rai, Mediaset, Discovery e le altre reti italiane che si vedono gratis.', pagina='tv'))
-        for nome, _, chiave, quanti in catalogo.file_casa(film, 40):
-            codice = chiave.partition(':')[2] if chiave.startswith('genere:') else {'recenti': 'film', 'novita': 'novita', 'visti': 'visti', 'preferiti': 'preferiti'}.get(chiave, 'portali')
+        for nome, _, chiave, quanti in catalogo.file_casa(film, 40, True):
+            codice = chiave.partition(':')[2] if chiave.startswith('genere:') else {'ultime': 'novita', 'recenti': 'film', 'novita': 'novita', 'visti': 'visti', 'preferiti': 'preferiti'}.get(chiave, 'portali')
             righe.append(voci.voce_menu('%s  [COLOR FF9FB2BE]%s[/COLOR]' % (nome, base.numero(quanti)) if quanti else nome, codice, pagina='film', k=chiave))
-        righe += [voci.voce_menu('Tutti i film  [COLOR FF9FB2BE]%s[/COLOR]' % base.numero(catalogo.quanti(film)), 'tutti', pagina='film', k='tutti'),
-                  voci.voce_menu('Netflix, Prime Video, Disney+, Infinity', 'portali', 'Si aprono nelle loro app, con il tuo abbonamento.', pagina='piattaforme'),
-                  voci.voce_menu('Impostazioni', 'impostazioni', cartella=False, azione='impostazioni')]
+        righe.append(voci.voce_menu('Tutti i film  [COLOR FF9FB2BE]%s[/COLOR]' % base.numero(catalogo.quanti(film)), 'tutti', pagina='film', k='tutti'))
+        if piattaforme.attive():
+            righe.append(voci.voce_menu(piattaforme.nomi(), 'portali', 'Si aprono nelle loro app, con il tuo account.', pagina='piattaforme'))
+        righe.append(voci.voce_menu('Impostazioni', 'impostazioni', cartella=False, azione='impostazioni'))
         self.chiudi(righe, base.NOME, memoria=False)
 
     def film(self):
@@ -86,7 +87,7 @@ class Pagine:
 
     def piattaforme(self):
         self.chiudi([voci.voce_menu('Apri ' + piattaforme.nome(c), 'portali', cartella=False, azione='piattaforma', s=c) for c in piattaforme.attive()],
-                    'Netflix, Prime Video, Disney+, Infinity')
+                    piattaforme.nomi())
 
 
 # --- comandi --------------------------------------------------------------

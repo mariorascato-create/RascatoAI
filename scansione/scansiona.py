@@ -136,8 +136,8 @@ def raiplay():
     def uno(nome):
         try:
             p = dati(RAI + '/programmi/%s.json' % nome)
-            if nome in fiction and (p.get('program_info') or {}).get('layout') != 'single':
-                return nome, None  # una serie a puntate
+            if nome in fiction and (p.get('program_info') or {}).get('layout') != 'single' and (p.get('first_item_play_label') or secondi(p.get('first_item_duration')) < 70 * 60):
+                return nome, None  # una serie a puntate; un film per la TV con altri contenuti accanto non ha «St 1 Ep 1»
             percorso = p.get('first_item_path') or ''
             if not percorso:
                 return nome, None
@@ -569,7 +569,8 @@ def componi(tutti, raccolte, problemi, vecchio, dizionario):
     elenco = {'formato': FORMATO, 'creato': ORA, 'conto': dict(conto), 'canali': canali, 'raccolte': pulite[:16], 'film': film}
     interi = sum('anime' not in (s.get('g') or ()) for s in film.values())  # gli episodi dei cartoni non sono film
     return elenco, {'formato': FORMATO, 'creato': ORA, 'film': interi, 'conto': dict(conto), 'nuovi': len(nuovi),
-                    'titoli_nuovi': [film[i]['t'] for i in nuovi if not film[i].get('x')][:12], 'problemi': problemi}
+                    'titoli_nuovi': [film[i]['t'] for i in sorted(nuovi, key=lambda i: -(film[i].get('a') or 0)) if not film[i].get('x') and 'documentario' not in (film[i].get('g') or ())][:12],
+                    'problemi': problemi}
 
 
 def scrivi(cartella, elenco, stato):

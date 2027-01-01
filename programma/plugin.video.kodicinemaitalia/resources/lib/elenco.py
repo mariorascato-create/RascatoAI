@@ -8,7 +8,7 @@ from resources.lib import base, rete
 
 SITI = ('https://mariorascato-create.github.io/RascatoAI/elenco/',
         'https://raw.githubusercontent.com/mariorascato-create/RascatoAI/gh-pages/elenco/')
-FORMATO = 2
+FORMATO = 3
 MINIMO = 500               # un elenco più corto è di sicuro sbagliato
 FILE = base.percorso('elenco.json')
 STATO = base.percorso('elenco-stato.json')

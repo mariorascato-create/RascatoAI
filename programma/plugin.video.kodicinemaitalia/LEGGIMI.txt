@@ -4,7 +4,7 @@ CHE COSA FA
 Fa vedere la TV italiana in diretta e mette in un solo elenco i film completi, gratuiti e in italiano offerti da chi ne ha i diritti. Funziona su Fire Stick, telefono e PC.
 
 COME SI USA
-- Freccia destra e sinistra: scorri una fila. Freccia giù: passi alla fila dopo. La prima è la TV, poi vengono i film recenti.
+- Freccia destra e sinistra: scorri una fila. Freccia giù: passi alla fila dopo. La prima è la TV, poi vengono le ultime uscite gratis e i film recenti.
 - OK su un canale: parte la diretta. OK di nuovo su «Tutti i canali» apre la pagina con i gruppi: Nazionali, Film e serie, Notizie, Bambini, Cultura, Sport, Musica, Campania, Altre regioni.
 - OK su un film: si apre la sua scheda. Da lì premi «Guarda».
 - Freccia a sinistra dal primo film: si apre il menu con Cerca, TV, Generi, Preferiti, Visti e Impostazioni.
@@ -22,12 +22,18 @@ DOVE SI APRONO I FILM
 Dentro Kodi: RaiPlay, LA7, ARTE, Internet Archive e i film di Mediaset senza protezione.
 Nella app YouTube: i film dei canali ufficiali su YouTube. Sul PC si vedono dentro Kodi. Si cambia in Impostazioni, Opzioni, Visione.
 Nella app Mediaset Infinity: i film di Mediaset protetti. Serve il tuo account gratuito.
-Nella app Rakuten TV: i film gratis con la pubblicità di Rakuten TV. Se non ce l'hai, installala dal negozio della Fire Stick. Per non vederli spegni «Mostra Rakuten TV» in Opzioni.
+Nella app Rakuten TV: i film gratis con la pubblicità di Rakuten TV.
+Nella app wedotv: i film gratis con la pubblicità di wedotv. Non serve registrarsi.
 Nella app Pluto TV: i film di Pluto TV.
-Netflix, Prime Video, Disney+ e Mediaset Infinity compaiono in cima a ogni ricerca e si aprono nelle loro app, con il tuo abbonamento.
+Se un'app manca, il programma apre la sua pagina nel negozio della Fire Stick, così la installi. Per non vedere i film di Rakuten TV, wedotv o Pluto TV spegni la loro voce in Impostazioni, Opzioni, Film.
+
+NIENTE A PAGAMENTO
+Nell'elenco ci sono solo film gratuiti: niente noleggi, acquisti o abbonamenti. Se sei abbonato a Netflix, Prime Video o Disney+ puoi accenderle in Impostazioni, Opzioni, Piattaforme: compaiono in cima a ogni ricerca e si aprono nelle loro app.
 
 L'ELENCO DEI FILM
-Ogni notte un programma su GitHub legge tutte le fonti, aggiunge i film nuovi, toglie quelli spariti e prova i canali TV. I film degli ultimi anni stanno sempre davanti. La Fire Stick scarica l'elenco già pronto, solo quando è cambiato. Il flusso di un film si prova quando premi «Guarda»: nessun film viene nascosto prima.
+Due volte al giorno un programma su GitHub legge tutte le fonti, aggiunge i film nuovi, toglie quelli spariti e prova i canali TV. I film degli ultimi anni stanno sempre davanti. Western, classici e film muti sono in «Generi».
+Se i film vecchi non ti interessano, in Impostazioni, Opzioni, Film scegli «Mostra i film» dal 1980, 1990, 2000, 2010 o 2020: gli altri spariscono dagli elenchi e li trovi solo con la ricerca.
+La Fire Stick scarica l'elenco già pronto, solo quando è cambiato. Il flusso di un film si prova quando premi «Guarda»: nessun film viene nascosto prima.
 Se per quattro giorni l'elenco non arriva, il programma legge RaiPlay e LA7 da solo.
 
 GLI AGGIORNAMENTI DEL PROGRAMMA

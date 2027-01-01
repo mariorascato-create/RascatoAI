@@ -15,6 +15,7 @@ from resources.lib.fonti import piattaforme, tv
 
 FIGURE = os.path.join(base.RADICE, 'resources', 'skins', 'Default', 'media')
 FIANCO, FILTRI, GRIGLIA, SIMILI, PRIMA_FILA, APPOGGIO = 50, 60, 500, 400, 1000, 9000
+QUANTE_FILE = 25     # le liste pronte in rascato-casa.xml
 GUARDA, PREFERITO, COPIA, NASCONDI, TRAMA = 301, 302, 303, 304, 305
 INDIETRO, INFO, MENU, PLAY = (9, 10, 92, 216), 11, 117, (79, 229)
 PEZZO = 60                 # quante schede si aggiungono alla volta in una griglia
@@ -368,7 +369,7 @@ class Casa(Pagina):
                 self._fila(posto, nome, elenco_film, chiave, quanti)
                 if posto == 1:
                     self._mostra()
-            for posto in range(len(self.file), 22):
+            for posto in range(len(self.file), QUANTE_FILE):
                 self.setProperty('fila%d' % posto, '')
                 self.getControl(PRIMA_FILA + posto).reset()
             if len(self.file) < 2:
@@ -386,7 +387,7 @@ class Casa(Pagina):
         scelti = tv.del_gruppo('miei', tutti)
         prime = scelti + [c for c in tv.del_gruppo('nazionali', tutti) if c not in scelti]
         file = [('TV in diretta', [('tv:' + c['i'], c) for c in prime[:40]], 'tv', len(tutti))] if prime else []
-        return file + catalogo.file_casa(self.film)
+        return (file + catalogo.file_casa(self.film))[:QUANTE_FILE]
 
     def _scarica_se_serve(self):
         """La primissima volta aspetta l'elenco di oggi; dopo ci pensa il servizio."""
@@ -482,7 +483,7 @@ class Casa(Pagina):
 
     def _lista(self):
         codice = self.getFocusId()
-        return self.getControl(codice) if PRIMA_FILA <= codice < PRIMA_FILA + 22 else None
+        return self.getControl(codice) if PRIMA_FILA <= codice < PRIMA_FILA + QUANTE_FILE else None
 
     def scelto(self):
         lista = self._lista()
@@ -499,7 +500,7 @@ class Casa(Pagina):
     def onClick(self, codice):
         if codice == FIANCO:
             self.apri_pagina(self.getControl(FIANCO).getSelectedItem().getProperty('pagina'))
-        elif PRIMA_FILA <= codice < PRIMA_FILA + 22:
+        elif PRIMA_FILA <= codice < PRIMA_FILA + QUANTE_FILE:
             voce = self.getControl(codice).getSelectedItem()
             if voce and voce.getProperty('pagina'):
                 self.apri_pagina(voce.getProperty('pagina'))
@@ -544,6 +545,8 @@ class Griglia(Pagina):
             self._generi()
             return
         self.setProperty('attesa', 'Cerco' if self.chiave.startswith('cerca:') else 'Preparo i film')
+        if self.chiave.startswith('cerca:') and catalogo.dal_anno():
+            self.film = catalogo.carica(ogni_epoca=True)  # la ricerca trova anche i film più vecchi
         titolo, self.tutti = catalogo.pagina(self.film, self.chiave)
         self.setProperty('pagina', titolo)
         self._filtri()
@@ -611,7 +614,7 @@ class Griglia(Pagina):
         self._altri()
         self.setProperty('quanti', '%s film' % base.numero(len(self.mostrati)) if self.mostrati else '')
         vuoto = {'preferiti': 'Nessun preferito.[CR]Tieni premuto OK su un film per aggiungerlo.', 'visti': 'Non hai ancora aperto nessun film.'}.get(
-            self.chiave, 'Nessun film trovato.[CR]Qui sopra puoi cercarlo su Netflix, Prime Video e le altre.' if self.chiave.startswith('cerca:') else 'Qui non c\'è ancora nessun film.')
+            self.chiave, 'Nessun film trovato.[CR]Prova con una parola sola, oppure con il nome di un attore.' if self.chiave.startswith('cerca:') else 'Qui non c\'è ancora nessun film.')
         self.setProperty('vuoto', '' if self.mostrati or canali else vuoto)
         self.setFocusId(GRIGLIA if self.mostrati or canali else FILTRI if self.getControl(FILTRI).size() else FIANCO)
 
@@ -824,7 +827,7 @@ class Film(Pagina):
     def mostra(self, ident):
         from resources.lib import riproduci
         self.ident = ident
-        scheda = self.film.get(ident) or catalogo.preferiti().get(ident) or {}
+        scheda = self.film.get(ident) or catalogo.preferiti().get(ident) or catalogo.visti().get(ident) or {}
         self.setProperty('sfondo', immagini.sfondo(ident, scheda))
         self.setProperty('locandina', immagini.locandina(ident, scheda))
         self.setProperty('figura', immagini.carta(ident, scheda))
@@ -848,9 +851,9 @@ class Film(Pagina):
 
     @staticmethod
     def _nota(ident, scheda, nome, fuori):
-        if fuori and catalogo.tipo(ident) == 'rak':
-            return 'Gratis, con la pubblicità, nella app Rakuten TV. Se l\'app si ferma alla pagina iniziale, cerca lì il titolo.' if base.su_android() else \
-                'Gratis, con la pubblicità, nel sito di Rakuten TV.'
+        if fuori and catalogo.tipo(ident) in ('rak', 'wedo'):
+            return 'Gratis, con la pubblicità, nella app %s. Se l\'app si ferma alla pagina iniziale, cerca lì il titolo.' % nome if base.su_android() else \
+                'Gratis, con la pubblicità, nel sito di %s.' % nome
         if fuori:
             return 'Il film si apre nella app %s. Per tornare qui premi il tasto Home e riapri Kodi.' % nome if base.su_android() else 'Il film si apre nel sito di %s.' % nome
         tipo = catalogo.tipo(ident)

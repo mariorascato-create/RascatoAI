@@ -75,8 +75,8 @@ def testo_film(ident, scheda):
         parti.append('Regia: ' + scheda['r'])
     if scheda.get('c'):
         parti.append('Con: ' + scheda['c'])
-    if ident.startswith('pluto:'):
-        parti.append('Si apre nella app o nel sito di Pluto TV.')
+    if ident.startswith(('pluto:', 'rak:', 'wedo:')):
+        parti.append('Gratis, con la pubblicità: si apre nella app o nel sito di %s.' % catalogo.FONTI[catalogo.tipo(ident)])
     return '[CR]'.join(parti)
 
 

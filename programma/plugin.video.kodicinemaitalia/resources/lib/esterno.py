@@ -1,5 +1,6 @@
 """Apre un film fuori da Kodi: nella sua app su Android e Fire TV, nel sito sul PC."""
 import os
+import re
 import webbrowser
 
 import xbmc
@@ -9,6 +10,9 @@ import xbmcvfs
 from resources.lib import base, componenti
 
 YOUTUBE = ('com.amazon.firetv.youtube', 'com.google.android.youtube.tv', 'com.google.android.youtube')
+# Il negozio delle app: sulla Fire Stick quello di Amazon, altrove Google Play.
+_GOOGLE, _AMAZON = ('com.android.vending', 'market://details?id=%s'), ('com.amazon.venezia', 'amzn://apps/android?%s')
+_ASIN = {'ag.video_solutions.wedotv': 'B09X1TL7G3'}     # il codice nel negozio di Amazon, quando si conosce
 _REGISTRO = xbmcvfs.translatePath('special://logpath/kodi.log')
 _APP = 'androidapp://sources/apps/'
 
@@ -28,7 +32,8 @@ def trova(pacchetti, nome='', presenti=None):
     """Il pacchetto dell'app installata: prima fra quelli conosciuti, poi dal nome che si legge sul dispositivo."""
     presenti = installate() if presenti is None else presenti
     conosciuta = next((p for p in pacchetti if p in presenti), '')
-    return conosciuta or next((p for p, n in sorted(presenti.items()) if nome and n.strip().lower() == nome.lower()), '')
+    uguale = lambda n: re.match(re.escape(nome.lower()) + r'\s*(?:$|[-–:|])', n.strip().lower())
+    return conosciuta or next((p for p, n in sorted(presenti.items()) if nome and uguale(n)), '')
 
 
 def _lunghezza_registro():
@@ -55,6 +60,19 @@ def _avvia(app, indirizzo='', extra=''):
         return True
 
 
+def _nel_negozio(pacchetti, nome, presenti):
+    """L'app manca: propone la sua pagina nel negozio del dispositivo."""
+    negozio = _GOOGLE if _GOOGLE[0] in presenti else _AMAZON if any(p.startswith('com.amazon.') for p in presenti) else None
+    if negozio and pacchetti and xbmcgui.Dialog().yesno(base.NOME, 'Su questo dispositivo non trovo la app %s.[CR][CR]Apro la sua pagina nel negozio delle app, così la installi?' % nome,
+                                                        nolabel='No', yeslabel='Apri'):
+        primo = pacchetti[0]
+        if _avvia(negozio[0], negozio[1] % (pacchetti[-1] if negozio is _GOOGLE else 'asin=' + _ASIN[primo] if primo in _ASIN else 'p=' + primo)):
+            return
+        negozio = None
+    if not negozio:
+        xbmcgui.Dialog().ok(base.NOME, 'Su questo dispositivo non trovo la app %s.[CR][CR]Cercala nel negozio delle app, installala e riprova.' % nome)
+
+
 def apri(indirizzi, pacchetti=(), nome='', extra=''):
     """Apre il primo indirizzo che l'app accetta; se non ne accetta nessuno la apre dalla pagina iniziale."""
     base.registra('Apertura', ' '.join(indirizzi))
@@ -65,7 +83,7 @@ def apri(indirizzi, pacchetti=(), nome='', extra=''):
     presenti = installate()
     app = trova(pacchetti, nome, presenti)
     if nome and presenti and not app:
-        xbmcgui.Dialog().ok(base.NOME, 'Su questo dispositivo non trovo la app %s.[CR][CR]Installala dal negozio delle app e riprova.' % nome)
+        _nel_negozio(pacchetti, nome, presenti)
         return
     app = app or (pacchetti[0] if pacchetti else '')
     if any(_avvia(app, i, extra) for i in indirizzi) or not app:

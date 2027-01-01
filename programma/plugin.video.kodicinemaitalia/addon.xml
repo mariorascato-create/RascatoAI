@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<addon id="plugin.video.kodicinemaitalia" name="Rascato TV &amp; Cinema" version="4.1.0" provider-name="Mario - progetto indipendente">
+<addon id="plugin.video.kodicinemaitalia" name="Rascato TV &amp; Cinema" version="4.2.0" provider-name="Mario - progetto indipendente">
     <requires>
         <import addon="xbmc.python" version="3.0.0"/>
         <import addon="inputstream.adaptive" version="2.0.0" optional="true"/>
@@ -11,14 +11,24 @@
     <extension point="xbmc.addon.metadata">
         <summary lang="it_IT">TV italiana in diretta e film completi, gratis, da chi ne ha i diritti</summary>
         <summary lang="en_GB">Italian live TV and free full-length films, from those who hold the rights</summary>
-        <description lang="it_IT">La TV italiana in diretta e una sola ricerca per i film gratuiti di RaiPlay, LA7, Mediaset Infinity, Rakuten TV, ARTE, Pluto TV e di oltre trenta canali ufficiali su YouTube. L'elenco viene preparato ogni notte e la Fire Stick lo riceve già pronto.</description>
-        <description lang="en_GB">Italian live TV and one search for the free films of RaiPlay, LA7, Mediaset Infinity, Rakuten TV, ARTE, Pluto TV and more than thirty official YouTube channels. The list is prepared every night and arrives ready to use.</description>
+        <description lang="it_IT">La TV italiana in diretta e una sola ricerca per i film gratuiti di RaiPlay, LA7, Mediaset Infinity, Rakuten TV, wedotv, ARTE, Pluto TV e di oltre quaranta canali ufficiali su YouTube. L'elenco viene preparato ogni notte e la Fire Stick lo riceve già pronto.</description>
+        <description lang="en_GB">Italian live TV and one search for the free films of RaiPlay, LA7, Mediaset Infinity, Rakuten TV, wedotv, ARTE, Pluto TV and more than forty official YouTube channels. The list is prepared every night and arrives ready to use.</description>
         <disclaimer lang="it_IT">Programma indipendente, non legato alle emittenti e ai canali citati. Usa solo film e dirette messi a disposizione gratuitamente da chi li trasmette.</disclaimer>
         <disclaimer lang="en_GB">Independent program, not affiliated with the broadcasters and channels mentioned. It only uses films and live channels offered for free by those who broadcast them.</disclaimer>
         <language>it</language>
         <platform>all</platform>
         <license>MIT</license>
-        <news>4.1.0 (01/01/2027)
+        <news>4.2.0 (01/01/2027)
+- In cima c'è la fila «Ultime uscite gratis»: i film dal 2024 in poi che si vedono senza pagare
+- Nuova fonte gratuita: wedotv, quasi 300 film in italiano, più della metà dal 2020 in poi
+- In elenco anche i film per la TV di RaiPlay
+- Sette canali ufficiali in più su YouTube, e tanti film che prima sfuggivano alla ricerca
+- I film d'epoca stanno solo in «Generi». In Opzioni puoi scegliere di vedere i film dal 1980, 1990, 2000, 2010 o 2020
+- Niente a pagamento: Netflix, Prime Video e Disney+ sono spente (si riaccendono in Opzioni, Piattaforme)
+- Se manca l'app di un film, il programma apre la sua pagina nel negozio delle app
+- Titoli, anni e generi più precisi
+
+4.1.0 (01/01/2027)
 - TV in diretta: Rai, Mediaset con Focus, DMAX e gli altri Discovery, TV8, Cielo, Sky TG24, LA7, reti tematiche e TV locali
 - Sulle tessere Rai e Mediaset si legge che cosa va in onda adesso
 - I film recenti stanno davanti, nella prima pagina, nei generi e nella ricerca

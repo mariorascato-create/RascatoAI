@@ -8,10 +8,10 @@ import xbmcgui
 import xbmcplugin
 
 from resources.lib import base, catalogo, componenti, esterno, rete, voci
-from resources.lib.fonti import archivio_libero, arte, la7, mediaset, pluto, rakuten, raiplay, tv, youtube
+from resources.lib.fonti import archivio_libero, arte, la7, mediaset, pluto, rakuten, raiplay, tv, wedotv, youtube
 
 ADATTIVO = 'inputstream.adaptive'
-_PAGINE = {'rai': raiplay, 'yt': youtube, 'la7': la7, 'ia': archivio_libero, 'pluto': pluto, 'arte': arte, 'rak': rakuten}
+_PAGINE = {'rai': raiplay, 'yt': youtube, 'la7': la7, 'ia': archivio_libero, 'pluto': pluto, 'arte': arte, 'rak': rakuten, 'wedo': wedotv}
 RAIPLAY_APP = ('it.rainet.androidtv', 'it.rainet')
 
 
@@ -55,8 +55,8 @@ def apri_fuori(ident, scheda=None):
         esterno.apri([pagina(ident, scheda or catalogo.carica(con_tolti=True).get(ident))], mediaset.APP, 'Mediaset Infinity')
     elif tipo == 'yt':
         esterno.apri([pagina(ident)], esterno.YOUTUBE, 'YouTube')
-    elif tipo == 'rak':
-        esterno.apri([pagina(ident)], rakuten.APP, 'Rakuten TV')
+    elif tipo in ('rak', 'wedo'):
+        esterno.apri([pagina(ident)], _PAGINE[tipo].APP, catalogo.FONTI[tipo])
     else:
         esterno.apri([pagina(ident)])
 
@@ -152,7 +152,7 @@ def _da_pluto(ident, scheda):
     raise Altrove()
 
 
-_FONTI = {'rai': _da_raiplay, 'la7': _da_la7, 'mds': _da_mediaset, 'arte': _da_arte, 'ia': _da_archivio, 'yt': _da_youtube, 'pluto': _da_pluto, 'rak': _da_pluto}
+_FONTI = {'rai': _da_raiplay, 'la7': _da_la7, 'mds': _da_mediaset, 'arte': _da_arte, 'ia': _da_archivio, 'yt': _da_youtube, 'pluto': _da_pluto, 'rak': _da_pluto, 'wedo': _da_pluto}
 
 
 def guarda_canale(maniglia, ident):
@@ -197,7 +197,7 @@ def guarda_canale(maniglia, ident):
 
 def in_app(ident):
     """Vero se questo film si apre fuori da Kodi. YouTube: sulla TV e sul telefono nella sua app, sul PC qui dentro."""
-    if ident.startswith(('pluto:', 'rak:')):
+    if ident.startswith(('pluto:', 'rak:', 'wedo:')):
         return True
     if not ident.startswith('yt:'):
         return False

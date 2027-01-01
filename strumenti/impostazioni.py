@@ -11,8 +11,10 @@ CATEGORIE = [
     ('film', ('Film', 'Films'), [
         ('cinema', True, ('Grafica cinema', 'Cinema look'), ('Locandine, file di film e scheda completa. Se la spegni resta l\'elenco normale di Kodi.', 'Posters, rows of films and full details. Switch it off for the normal Kodi lists.')),
         ('aspetto', [('Locandine', 'Pictures'), ('Elenco con la trama', 'List with plot'), ('Lascia decidere a Kodi', 'Let Kodi decide')], ('Aspetto dell\'elenco normale', 'Look of the normal lists'), ('Vale solo con la grafica cinema spenta.', 'Only used when the cinema look is off.')),
+        ('film_dal', [('Di ogni anno', 'From any year'), ('Dal 1980', 'From 1980'), ('Dal 1990', 'From 1990'), ('Dal 2000', 'From 2000'), ('Dal 2010', 'From 2010'), ('Dal 2020', 'From 2020')], ('Mostra i film', 'Show films'), ('Toglie dagli elenchi i film più vecchi e quelli senza anno. La ricerca li trova sempre tutti.', 'Leaves older films and those with no year out of the lists. Search always finds them all.')),
         ('pluto', True, ('Mostra Pluto TV', 'Show Pluto TV'), ('I suoi film si aprono nella app o nel sito di Pluto TV.', 'Its films open in the Pluto TV app or website.')),
         ('rakuten', True, ('Mostra Rakuten TV', 'Show Rakuten TV'), ('Film gratis con la pubblicità: si aprono nella app o nel sito di Rakuten TV.', 'Free films with adverts: they open in the Rakuten TV app or website.')),
+        ('wedotv', True, ('Mostra wedotv', 'Show wedotv'), ('Film gratis con la pubblicità, senza registrazione: si aprono nella app o nel sito di wedotv.', 'Free films with adverts, no sign-up: they open in the wedotv app or website.')),
         ('nascondi_adulti', True, ('Nascondi i film erotici', 'Hide erotic films'), ('Tiene i titoli erotici fuori dagli elenchi e dalla ricerca.', 'Leaves erotic titles out of lists and search.')),
     ]),
     ('visione', ('Visione', 'Playback'), [
@@ -24,10 +26,10 @@ CATEGORIE = [
         ('aggiorna_programma', True, ('Aggiorna il programma da solo', 'Update the program by itself'), ('Controlla due volte al giorno se c\'è una versione nuova e la installa.', 'Looks for a new version twice a day and installs it.')),
     ]),
     ('piattaforme', ('Piattaforme', 'Platforms'), [
-        ('piattaforma_netflix', True, ('Netflix', 'Netflix'), ('La mostra in cima alla ricerca.', 'Shows it at the top of the search.')),
-        ('piattaforma_prime', True, ('Prime Video', 'Prime Video'), ('La mostra in cima alla ricerca.', 'Shows it at the top of the search.')),
-        ('piattaforma_disney', True, ('Disney+', 'Disney+'), ('La mostra in cima alla ricerca.', 'Shows it at the top of the search.')),
-        ('piattaforma_infinity', True, ('Mediaset Infinity', 'Mediaset Infinity'), ('La mostra in cima alla ricerca.', 'Shows it at the top of the search.')),
+        ('piattaforma_netflix', False, ('Netflix', 'Netflix'), ('A pagamento. Accendila per cercare un film anche lì.', 'Paid service. Switch it on to search there too.')),
+        ('piattaforma_prime', False, ('Prime Video', 'Prime Video'), ('A pagamento. Accendila per cercare un film anche lì.', 'Paid service. Switch it on to search there too.')),
+        ('piattaforma_disney', False, ('Disney+', 'Disney+'), ('A pagamento. Accendila per cercare un film anche lì.', 'Paid service. Switch it on to search there too.')),
+        ('piattaforma_infinity', True, ('Mediaset Infinity', 'Mediaset Infinity'), ('Gratis, con il tuo account. La mostra in cima alla ricerca.', 'Free with your account. Shown at the top of the search.')),
     ]),
 ]
 TESTA = '''# Kodi Media Center language file

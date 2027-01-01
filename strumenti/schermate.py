@@ -3,7 +3,7 @@ import os
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 DOVE = os.path.join(QUI, '..', 'programma', 'plugin.video.kodicinemaitalia', 'resources', 'skins', 'Default', '1080i')
-FILE = 22          # quante file può mostrare la pagina iniziale: la prima è la TV
+FILE = 25          # quante file può mostrare la pagina iniziale: la prima è la TV. Lo stesso numero sta in schermo.py
 PASSO = 352        # distanza tra una fila e l'altra
 CIANO, AMBRA, BIANCO, GRIGIO, NOTTE = 'FF35D9E6', 'FFF6A21A', 'FFF3F7FA', 'FF9FB2BE', 'FF050B12'
 

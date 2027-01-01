@@ -15,12 +15,19 @@ def _rakuten(figura, larga):
     return '%s-width%d-quality80.%s' % (nome, larga, tipo) if punto and tipo in ('jpeg', 'jpg') else figura
 
 
+def _wedotv(numero, misura):
+    """wedotv ritaglia le sue immagini: /480/3/ larga, /350/2/ in piedi."""
+    return 'https://cdn-images.watch4.com/%s/%s.jpg' % (misura, numero) if numero.isdigit() else numero
+
+
 def carta(ident, scheda):
     """L'immagine larga (16:9) che si vede nelle file."""
     tipo, codice = ident.split(':', 1)
     if tipo == 'yt':
         return _YOUTUBE % (codice, 'hqdefault')
     figura = scheda.get('img') or scheda.get('sf') or scheda.get('loc') or ''
+    if tipo == 'wedo':
+        return _wedotv(figura, '480/3')
     return _rai(figura, '480x270') if tipo == 'rai' else _rakuten(figura, 480) if tipo == 'rak' else figura
 
 
@@ -32,6 +39,8 @@ def sfondo(ident, scheda):
     if tipo in ('pluto', 'ia'):
         return ''  # figure piccole o in piedi: ingrandite starebbero male
     figura = scheda.get('sf') or scheda.get('img') or ''
+    if tipo == 'wedo':
+        return _wedotv(figura, '800/3')
     return _rai(figura, '1280x720') if tipo == 'rai' else _rakuten(figura, 1280) if tipo == 'rak' else figura
 
 
@@ -40,5 +49,7 @@ def locandina(ident, scheda):
     tipo = ident.split(':', 1)[0]
     if tipo == 'pluto':
         return scheda.get('img') or ''
+    if tipo == 'wedo':
+        return _wedotv(scheda.get('img') or '', '350/2')
     figura = scheda.get('loc') or ''
     return _rai(figura, '450x600') if tipo == 'rai' else _rakuten(figura, 450) if tipo == 'rak' else figura

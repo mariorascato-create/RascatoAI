@@ -6,7 +6,7 @@ import xbmcaddon
 import xbmcgui
 
 from resources.lib import aggiorna, base, catalogo, componenti, elenco, esterno, rete, versione
-from resources.lib.fonti import archivio_libero, arte, la7, mediaset, piattaforme, pluto, raiplay, tv
+from resources.lib.fonti import archivio_libero, arte, la7, mediaset, piattaforme, pluto, raiplay, rakuten, tv, wedotv
 
 PROVATI = 4     # film provati per ogni fonte prima di dire che non va
 
@@ -93,7 +93,9 @@ def _app():
     if not base.su_android():
         return 'sul PC si aprono i siti'
     presenti = esterno.installate()
-    return ', '.join('%s %s' % (piattaforme.nome(c), 'sì' if esterno.trova(s[1], piattaforme.nome(c), presenti) else 'no') for c, s in piattaforme.SERVIZI.items())
+    servono = [('Mediaset Infinity', mediaset.APP), ('Rakuten TV', rakuten.APP), ('wedotv', wedotv.APP)]
+    servono += [(piattaforme.nome(c), piattaforme.SERVIZI[c][1]) for c in piattaforme.attive() if c != 'infinity']
+    return ', '.join('%s %s' % (nome, 'c\'è' if esterno.trova(app, nome, presenti) else 'manca') for nome, app in servono)
 
 
 def _programma():
@@ -116,7 +118,7 @@ PROVE = (
     ('Internet Archive', lambda: _prova('ia', archivio_libero.flusso, ())),
     ('Pluto TV', _pluto),
     ('InputStream Adaptive', lambda: _versione('inputstream.adaptive')),
-    ('App in abbonamento', _app),
+    ('App per i film', _app),
     ('Aggiornamenti del programma', _programma),
 )
 
