@@ -425,6 +425,8 @@ def completa(film, dizionario):
             noti = [n for n in noti if abs(n['a'] - s['a']) <= 1]
         elif len({n['a'] // 3 for n in noti}) > 1 or (' ' not in k and len(k) < 8):
             noti = []  # più film con lo stesso titolo: meglio non indovinare
+        elif ident.startswith('yt:'):  # un film appena uscito non è su YouTube, a meno che duri proprio lo stesso: «Lo straniero» è quello di Welles, non di Ozon
+            noti = [n for n in noti if n['a'] < ANNO_ORA - 3 or n.get('d') and abs(n['d'] - (s.get('d') or 0)) <= 0.06 * n['d']]
         for n in noti:
             for campo in ('a', 'r', 'c'):
                 if n.get(campo) and not s.get(campo):
