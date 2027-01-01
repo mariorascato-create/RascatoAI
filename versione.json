@@ -1,16 +1,12 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "4.4.1",
-  "file": "versioni/Kodi-Cinema-Italia-4.4.1.zip",
-  "sha256": "d7cb0eda6f490c29e52c9b642dae44ba33ef9f7aad7e1371c1f1fd56f7ffa83f",
-  "byte": 3370222,
+  "versione": "4.4.2",
+  "file": "versioni/Kodi-Cinema-Italia-4.4.2.zip",
+  "sha256": "28b173cbe44179c5ff22582fcb42146bfcc8e9417a225871c6c901408ef97875",
+  "byte": 3371465,
   "kodi": 19,
   "novita": [
-    "I film di wedotv ora si vedono dentro Kodi, senza la sua app",
-    "Corretto: i film protetti di Mediaset davano «Riproduzione non riuscita». Ora il programma li riconosce e ti porta alla app Mediaset Infinity",
-    "Se un film o un canale non parte, al posto del messaggio di Kodi trovi che cosa fare. Il motivo resta nel Registro errori",
-    "Rakuten TV si apre sulla scheda del film, non più sulla pagina iniziale",
-    "Una app appena installata viene riconosciuta anche se sulla Fire Stick ha un altro nome",
-    "Dopo un aggiornamento il programma si riapre da solo"
+    "Corretto: dopo un aggiornamento restava aperta la pagina vecchia, e wedotv e Rakuten TV usavano ancora i comandi di prima. Ora si chiude e si riapre da sola",
+    "Ogni volta che apri il programma controlla subito se c'è una versione nuova e la installa"
   ]
 }
