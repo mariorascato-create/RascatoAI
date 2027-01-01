@@ -19,7 +19,9 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+import canali
 import generi
+import recenti
 import riconosci
 import titoli
 
@@ -28,7 +30,7 @@ FORMATO = 1
 MINIMO = 40 * 60            # sotto i 40 minuti non è un film intero
 ORA = int(time.time())
 ANNO_ORA = time.gmtime(ORA).tm_year
-PRECEDENZA = {'rai': 0, 'la7': 1, 'mds': 2, 'arte': 3, 'ia': 4, 'yt': 5}
+PRECEDENZA = {'rai': 0, 'la7': 1, 'mds': 2, 'arte': 3, 'ia': 4, 'yt': 5, 'rak': 6}
 _GENERICI = {'completo', 'cinema classico', 'dramma passione', 'documentario completo', 'film romantico', 'film horror completo', 'film western', 'film noir', 'thriller psicologico completo', 'spaghetti western cult', 'intero', 'film', 'commedia sexy', 'dramma familiare', 'thriller psicologico', 'commedia romantica', 'italian movie'}
 
 
@@ -479,11 +481,20 @@ def scansiona(cartella):
     leggi('Mediaset Infinity', 'mds', lambda: mediaset(dizionario))
     leggi('ARTE', 'arte', arte)
     leggi('Internet Archive', 'ia', muti)
+    leggi('Rakuten TV', 'rak', lambda: recenti.rakuten(dati, insieme, pulito, MINIMO))
     for ident, s in tutti.items():
-        if ident.startswith('rai:') and s.get('a'):
+        if ident.startswith(('rai:', 'rak:')) and s.get('a'):
             dizionario[chiave(s['t'])].append(s)
     leggi('YouTube', 'yt', con_canali)
-    return componi(tutti, raccolte or vecchio.get('raccolte') or [], problemi, vecchio, dizionario)
+    completa(tutti, dizionario)
+    try:
+        recenti.anni(tutti, dati, insieme, cartella)
+    except Exception as e:  # senza anni l'elenco vale lo stesso
+        problemi.append('Wikidata: %s' % e)
+    elenco, stato = componi(tutti, raccolte or vecchio.get('raccolte') or [], problemi, vecchio, dizionario)
+    elenco['tv'] = canali.raccogli(testo, vecchio.get('tv') or [], problemi)
+    stato['tv'] = len(elenco['tv'])
+    return elenco, stato
 
 
 def muti():

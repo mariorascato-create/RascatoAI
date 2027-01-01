@@ -50,7 +50,10 @@ ALTRE = {
     '7gold': (0, '7 Gold', ''), 'cusanoitalia': (0, 'Cusano Italia TV', ''), 'radionorba': (0, 'Radio Norba TV', 'musica'), 'giornaleradio': (0, 'Giornale Radio TV', 'notizie'),
     'padrepio': (145, 'Padre Pio TV', ''), 'radioradio': (0, 'Radio Radio TV', 'notizie'), 'radioradicale': (0, 'Radio Radicale TV', 'notizie'), 'italianfishing': (0, 'Italian Fishing TV', 'sport'),
     'uninettunouniversity': (0, 'Uninettuno', 'cultura'), 'matchmusic': (0, 'Match Music', 'musica'), '7080': (0, '70-80 TV', 'musica'), 'topcalcio24': (0, 'TopCalcio24', 'sport'),
-    'telepace1': (0, 'Telepace', ''), 'byoblu': (262, 'Byoblu', 'notizie'), 'equ': (0, 'EQUtv', 'sport'), 'gamberorosso': (257, 'Gambero Rosso', 'cultura'),
+    'telepace1': (0, 'Telepace', ''), 'byoblu': (262, 'Byoblu', 'notizie'), 'equ': (0, 'EQUtv', 'sport'), 'gamberorosso': (257, 'Gambero Rosso', 'cultura'), 'gamberorossochannel': (257, 'Gambero Rosso', 'cultura'),
+    'cgentertainment': (0, 'CG Entertainment', 'film'), 'mrbeananimatedit': (0, 'Mr Bean', 'bambini'), 'fifaitaly': (0, 'FIFA+', 'sport'), 'fifa+italy': (0, 'FIFA+', 'sport'),
+    'failarmyitaly': (0, 'FailArmy', ''), 'thepetcollectiveitaly': (0, 'The Pet Collective', ''), 'lovetheplanetit': (0, 'Love the Planet', 'cultura'), 'acisportsd': (0, 'ACI Sport TV', 'sport'),
+    'radioitaliatrend': (0, 'Radio Italia Trend', 'musica'), 'telemontecarlo': (0, 'Telemontecarlo', ''), 'romantica': (0, 'Romantica TV', 'musica'),
 }
 CAMPANIA = {
     'canale21': 'Canale 21', 'canale21extra': 'Canale 21 Extra', 'canale8campania': 'Canale 8', 'canale8': 'Canale 8', 'lira': 'Lira TV Salerno', 'telecoloresalerno': 'Telecolore Salerno', 'stile': 'Stile TV',
@@ -60,7 +63,7 @@ CAMPANIA = {
     'telenostra': 'Tele Nostra Avellino', 'radiokisskissnapoli': 'Kiss Kiss Napoli TV', 'kisskissnapoli': 'Kiss Kiss Napoli TV', 'napoliemme': 'Napoli Emme', 'minformo': 'Minformo TV',
 }
 # Server che ritrasmettono canali altrui senza dire chi sono, indirizzi usa e getta, siti che non sono un flusso.
-_MAI_DA = re.compile(r'd3k8wzt41aflvx|d15umi5iaezxgx|d1chghleocc9sm|team-tv|cdn-redge|netplus\.ch|ranapkz|streamer-jv9|stucazz|giatvcdn|plenitas|dailymotion\.com|youtube\.com|twitch\.tv|\.wmv|\.mp4|\.php|chunklist', re.I)
+_MAI_DA = re.compile(r'jmp2\.uk|imamhossain|liveplustv|waterbear|d3k8wzt41aflvx|d15umi5iaezxgx|d1chghleocc9sm|team-tv|cdn-redge|netplus\.ch|ranapkz|streamer-jv9|stucazz|giatvcdn|plenitas|dailymotion\.com|youtube\.com|twitch\.tv|\.wmv|\.mp4|\.php|chunklist', re.I)
 _A_PAGAMENTO = re.compile(r'\bsky (?!tg)|\bdazn|eurosport|comedy central|nick ?(?:jr|elodeon)|\bmtv\b|dea ?kids|cartoon network|caccia|milan tv|inter tv|lazio style|horse tv|nautical|boing plus|mediaset italia|'
                           r'rai (?:italia|world|sport 2|3 |1 |2 )|mediaset .*(?:usa|australia|america)|passione ?lotto|webcom|\bshopping\b|juwelo|qvc italia|monoscopio', re.I)
 
