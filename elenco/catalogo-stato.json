@@ -1,33 +1,34 @@
 {
- "formato": 2,
- "creato": 1798797409,
- "film": 6721,
+ "formato": 3,
+ "creato": 1798797887,
+ "film": 7632,
  "conto": {
-  "rai": 667,
-  "yt": 4941,
-  "rak": 1004,
+  "rai": 714,
+  "yt": 5741,
+  "rak": 933,
   "ia": 40,
   "la7": 44,
   "mds": 449,
-  "arte": 26
+  "arte": 37,
+  "wedo": 124
  },
- "nuovi": 98,
+ "nuovi": 967,
  "titoli_nuovi": [
-  "Vita da gatto",
-  "Il sorpasso",
-  "Crazy night- Festa col morto",
-  "Tutti a bordo",
-  "Trolls 3 - Tutti insieme",
-  "Assassinio sull'Orient Express",
-  "Gladiatori di Roma",
-  "Little Monsters",
-  "Confusione di echi",
-  "L'inglese",
-  "Torbido inganno (Bound)",
-  "Lock e Stock – Pazzi Scatenati"
+  "Davide",
+  "Geremia",
+  "Giacobbe",
+  "Gino Bartali: l'intramontabile",
+  "Giuseppe",
+  "Giuseppe Moscati - L'amore che guarisce",
+  "Abramo",
+  "Con il sole negli occhi",
+  "La farfalla granata",
+  "La governante",
+  "La Governante",
+  "La mia bella famiglia italiana"
  ],
  "problemi": [],
- "tv": 341,
- "byte": 2647757,
- "sha256": "f4c051278e044774bb1d038d57d5a7596f67380270525e1c1127f3a00dbc5ba0"
+ "tv": 331,
+ "byte": 2931696,
+ "sha256": "e25e7038a982af6fee12b2c6bb5d7cfaeb40d971fbe5b35bf9ea130f30425e77"
 }
