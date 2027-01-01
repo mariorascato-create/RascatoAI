@@ -156,7 +156,7 @@ def noti(film, dati, cartella):
             memoria = json.load(f)
     gruppi = {}
     for ident, s in film.items():
-        if 'anime' not in (s.get('g') or ()) and not ident.startswith(('ia:', 'arte:')):
+        if 'anime' not in (s.get('g') or ()) and not ident.startswith(('ia:', 'arte:', 'lib:')):
             gruppi.setdefault(titoli.senza_accenti(s['t']), []).append(ident)
     peso = lambda k: max((1e9 if not i.startswith('yt:') else 0) + (film[i].get('_viste') or film[i].get('w') or 0) for i in gruppi[k])
     senza_genere = lambda k: any(not film[i].get('g') for i in gruppi[k]) and any(len(n) < 5 for n in memoria[k] or ())

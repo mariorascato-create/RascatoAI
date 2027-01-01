@@ -21,6 +21,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import canali
 import generi
+import liberi
 import recenti
 import riconosci
 import titoli
@@ -32,7 +33,7 @@ FILE, STATO = 'catalogo.json', 'catalogo-stato.json'     # «film.json» resta c
 MINIMO = 40 * 60            # sotto i 40 minuti non è un film intero
 ORA = int(time.time())
 ANNO_ORA = time.gmtime(ORA).tm_year
-PRECEDENZA = {'rai': 0, 'la7': 1, 'mds': 2, 'arte': 3, 'ia': 4, 'yt': 5, 'rak': 6, 'wedo': 7}
+PRECEDENZA = {'rai': 0, 'la7': 1, 'mds': 2, 'arte': 3, 'ia': 4, 'yt': 5, 'rak': 6, 'wedo': 7, 'lib': 8}
 _GENERICI = {'completo', 'cinema classico', 'dramma passione', 'documentario completo', 'film romantico', 'film horror completo', 'film western', 'film noir', 'thriller psicologico completo', 'spaghetti western cult', 'intero', 'film', 'commedia sexy', 'dramma familiare', 'thriller psicologico', 'commedia romantica', 'italian movie',
              'adolescenti', 'occidentale', 'film in italiano', 'guarda ora', 'film per sognare', 'sottotitoli disponibili', 'buon natale'}
 # Parole che in un titolo di YouTube fanno solo da etichetta: «Sci Fi», «Drama, Romance», «Film Comico».
@@ -416,7 +417,7 @@ def titolo_vero(video, grezzi, dizionario, letti):
 def completa(film, dizionario):
     """Aggiunge anno, genere e interpreti quando un'altra fonte conosce lo stesso titolo."""
     for ident, s in film.items():
-        if 'anime' in (s.get('g') or []) or ident.startswith(('ia:', 'arte:')):
+        if 'anime' in (s.get('g') or []) or ident.startswith(('ia:', 'arte:', 'lib:')):
             continue
         k = chiave(s['t'])
         noti = dizionario.get(k) or []
@@ -510,6 +511,7 @@ def scansiona(cartella):
     leggi('Mediaset Infinity', 'mds', lambda: mediaset(dizionario))
     leggi('ARTE', 'arte', arte)
     leggi('Internet Archive', 'ia', muti)
+    leggi('Film liberi', 'lib', lambda: liberi.leggi(scarica, insieme, AGENTE))
     leggi('Rakuten TV', 'rak', lambda: recenti.rakuten(dati, insieme, pulito, MINIMO))
     for ident, s in tutti.items():
         if ident.startswith(('rai:', 'rak:')) and s.get('a'):
@@ -567,7 +569,7 @@ def componi(tutti, raccolte, problemi, vecchio, dizionario):
     usati = {s.get('f') for s in film.values()}
     canali = {codice: dati[0] for codice, dati in riconosci.CANALI.items() if codice in usati}
     elenco = {'formato': FORMATO, 'creato': ORA, 'conto': dict(conto), 'canali': canali, 'raccolte': pulite[:16], 'film': film}
-    interi = sum('anime' not in (s.get('g') or ()) for s in film.values())  # gli episodi dei cartoni non sono film
+    interi = sum(not {'anime', 'corto'} & set(s.get('g') or ()) for s in film.values())  # episodi dei cartoni e cortometraggi non sono film
     return elenco, {'formato': FORMATO, 'creato': ORA, 'film': interi, 'conto': dict(conto), 'nuovi': len(nuovi),
                     'titoli_nuovi': [film[i]['t'] for i in sorted(nuovi, key=lambda i: -(film[i].get('a') or 0)) if not film[i].get('x') and 'documentario' not in (film[i].get('g') or ())][:12],
                     'problemi': problemi}
