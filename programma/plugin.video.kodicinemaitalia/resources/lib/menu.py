@@ -170,8 +170,12 @@ def impostazioni():
     tolti = len(base.leggi(catalogo.TOLTI, {}))
     scelte = [('Aggiorna l\'elenco adesso', 'elenco'), ('Controllo funzionamento', 'controllo'), ('Opzioni', 'opzioni'),
               ('Aggiorna il programma (hai la %s)' % base.VERSIONE, 'versione')]
+    if base.su_android():
+        from resources.lib import app, esterno
+        assenti = len(app.mancano(esterno.installate()))
+        scelte.insert(1, ('App gratuite per i film' + (' (%s)' % ('ne manca una' if assenti == 1 else 'ne mancano %d' % assenti) if assenti else ''), 'app'))
     if componenti.mancanti():
-        scelte.append(('Installa il componente per LA7', 'componenti'))
+        scelte.append(('Installa il componente ' + ' e '.join(componenti.NOMI[c] for c in componenti.mancanti()), 'componenti'))
     if tolti:
         scelte.append(('Rimetti i film nascosti (%d)' % tolti, 'rimetti'))
     scelte += [('Svuota i visti di recente', 'svuota'), ('Come funziona', 'guida'), ('Registro errori', 'registro')]
@@ -222,6 +226,9 @@ def comando(azione, parametri):
         controllo.esegui()
     elif azione == 'versione':
         aggiorna_programma()
+    elif azione == 'app':
+        from resources.lib import app
+        app.pagina()
     elif azione == 'opzioni':
         xbmcaddon.Addon(base.ID).openSettings()
     elif azione == 'componenti':

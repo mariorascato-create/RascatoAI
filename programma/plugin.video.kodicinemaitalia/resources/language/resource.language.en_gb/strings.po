@@ -78,7 +78,7 @@ msgid "Show Pluto TV"
 msgstr ""
 
 msgctxt "#30018"
-msgid "Its films open in the Pluto TV app or website."
+msgid "Its films play inside Kodi, free, with Pluto TV adverts."
 msgstr ""
 
 msgctxt "#30019"
@@ -114,11 +114,11 @@ msgid "YouTube films open"
 msgstr ""
 
 msgctxt "#30027"
-msgid "Automatic: in the YouTube app on Fire Stick, TV and phone; inside Kodi on a PC."
+msgid "Inside Kodi it needs the free YouTube add-on: the program installs it with the first film."
 msgstr ""
 
 msgctxt "#30028"
-msgid "Automatic"
+msgid "Inside Kodi"
 msgstr ""
 
 msgctxt "#30029"
@@ -126,61 +126,57 @@ msgid "In the YouTube app"
 msgstr ""
 
 msgctxt "#30030"
-msgid "Inside Kodi"
-msgstr ""
-
-msgctxt "#30031"
 msgid "RaiPlay subtitles"
 msgstr ""
 
-msgctxt "#30032"
+msgctxt "#30031"
 msgid "Shown when the film has them."
 msgstr ""
 
-msgctxt "#30033"
+msgctxt "#30032"
 msgid "Updates"
 msgstr ""
 
-msgctxt "#30034"
+msgctxt "#30033"
 msgid "Tell me when new films arrive"
 msgstr ""
 
-msgctxt "#30035"
+msgctxt "#30034"
 msgid "A short message in the corner with the titles found."
 msgstr ""
 
-msgctxt "#30036"
+msgctxt "#30035"
 msgid "Update the program by itself"
 msgstr ""
 
-msgctxt "#30037"
+msgctxt "#30036"
 msgid "Looks for a new version twice a day and installs it."
 msgstr ""
 
-msgctxt "#30038"
+msgctxt "#30037"
 msgid "Platforms"
 msgstr ""
 
-msgctxt "#30039"
+msgctxt "#30038"
 msgid "Netflix"
 msgstr ""
 
-msgctxt "#30040"
+msgctxt "#30039"
 msgid "Paid service. Switch it on to search there too."
 msgstr ""
 
-msgctxt "#30041"
+msgctxt "#30040"
 msgid "Prime Video"
 msgstr ""
 
-msgctxt "#30042"
+msgctxt "#30041"
 msgid "Disney+"
 msgstr ""
 
-msgctxt "#30043"
+msgctxt "#30042"
 msgid "Mediaset Infinity"
 msgstr ""
 
-msgctxt "#30044"
+msgctxt "#30043"
 msgid "Free with your account. Shown at the top of the search."
 msgstr ""

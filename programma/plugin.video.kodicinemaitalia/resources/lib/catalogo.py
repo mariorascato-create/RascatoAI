@@ -18,7 +18,8 @@ FONTI = {'rai': 'RaiPlay', 'la7': 'LA7', 'mds': 'Mediaset Infinity', 'arte': 'AR
          'lib': 'Film liberi'}
 # A parità di film si parte dalla fonte più affidabile.
 _PRECEDENZA = {codice: posto for posto, codice in enumerate(FONTI)}
-FUORI = ('yt', 'pluto', 'rak', 'wedo')     # si aprono nella loro app
+FUORI = ('rak', 'wedo')     # si aprono nella loro app; YouTube solo se chi guarda lo chiede
+MINORI = ('yt', 'pluto', 'rak', 'wedo')     # negli elenchi vengono dopo i film delle reti
 _SPEGNIBILI = {'pluto': 'pluto', 'rak': 'rakuten', 'wedo': 'wedotv'}     # fonte: la sua opzione
 _dati = {}
 
@@ -139,7 +140,15 @@ def per_titolo(voci):
 
 
 def dentro_kodi(ident):
-    return tipo(ident) not in FUORI
+    """Vero se il film si vede qui, senza altre app."""
+    if 'youtube_fuori' not in _dati:  # si legge una volta sola: questa domanda si fa per migliaia di film
+        _dati['youtube_fuori'] = base.scelta('apri_youtube') == 1
+    return tipo(ident) not in FUORI and not (tipo(ident) == 'yt' and _dati['youtube_fuori'])
+
+
+def principale(ident):
+    """Vero per i film delle reti e dei portali, che negli elenchi stanno davanti."""
+    return tipo(ident) not in MINORI
 
 
 def eta(scheda):
@@ -165,7 +174,7 @@ def ordina(voci):
 
 def _d_epoca(voci):
     """Western e classici: prima quelli che si vedono qui dentro, poi i più visti su YouTube."""
-    return sorted(voci, key=lambda v: (not dentro_kodi(v[0]), -(v[1].get('a') or 0) if dentro_kodi(v[0]) else -(v[1].get('w') or 0), v[1].get('t') or ''))
+    return sorted(voci, key=lambda v: (not principale(v[0]), -(v[1].get('a') or 0) if principale(v[0]) else -(v[1].get('w') or 0), v[1].get('t') or ''))
 
 
 def _di_natale():
@@ -215,8 +224,8 @@ def nuovo(scheda):
 def novita(film, quanti=120):
     """Gli ultimi aggiunti dalle fonti: prima quelli scoperti dalla scansione. I film vecchi restano nelle loro sezioni."""
     da = time.localtime().tm_year - 12
-    buono = lambda v: not {'anime', 'documentario', 'corto'} & set(v[1].get('g') or ()) and ((v[1].get('a') or 0) >= da or not v[1].get('a') and dentro_kodi(v[0]))
-    scoperti = sorted((v for v in film.items() if nuovo(v[1]) and buono(v)), key=lambda v: (not dentro_kodi(v[0]), -v[1]['n'], -(v[1].get('a') or 0)))
+    buono = lambda v: not {'anime', 'documentario', 'corto'} & set(v[1].get('g') or ()) and ((v[1].get('a') or 0) >= da or not v[1].get('a') and principale(v[0]))
+    scoperti = sorted((v for v in film.items() if nuovo(v[1]) and buono(v)), key=lambda v: (not principale(v[0]), -v[1]['n'], -(v[1].get('a') or 0)))
     arrivi = lambda codice: sorted((v for v in film.items() if tipo(v[0]) == codice and v[1].get('p') and buono(v)), key=lambda v: -v[1]['p'])
     gruppi = [[v for nome, voci in raccolte(film) if nome.lower().startswith('novit') for v in voci if buono(v)], arrivi('mds')[:40], arrivi('la7')]
     insieme = scoperti[:60]
@@ -238,7 +247,7 @@ def _assaggio(film, codice, quanti=28):
         return voci[:quanti]
     dado = random.Random('%s %s' % (codice, time.strftime('%Y%m%d')))
     nuovi = [v for v in voci if eta(v[1]) <= 1]
-    qui, altrove = [v for v in nuovi if dentro_kodi(v[0])], [v for v in nuovi if not dentro_kodi(v[0])][:120]
+    qui, altrove = [v for v in nuovi if principale(v[0])], [v for v in nuovi if not principale(v[0])][:120]
     scelti = dado.sample(qui, min(len(qui), quanti * 2 // 3))
     scelti += dado.sample(altrove, min(len(altrove), quanti - len(scelti)))
     if len(scelti) < quanti:
@@ -271,7 +280,7 @@ def file_casa(film, massimo=24, d_epoca=False):
 
     def fonte(codice, nome, quanti=30):
         voci = [v for v in della_fonte(film, codice) if codice == 'lib' or not {'documentario', 'anime'} & set(v[1].get('g') or ())]
-        if codice in FUORI:  # dalle app solo i recenti: gli altri sono nelle loro pagine
+        if codice in MINORI:  # di questi solo i recenti: gli altri sono nelle loro pagine
             noto = lambda v: (v[1].get('k') or 0) >= 20
             voci = [v for v in voci if (eta(v[1]) <= 1 or codice == 'wedo' and noto(v)) and 'natale' not in (v[1].get('g') or ())]
             if codice == 'wedo':  # ha tanti film per la TV: davanti quelli che tutti conoscono
@@ -345,7 +354,7 @@ def simili(film, ident, scheda, quanti=16):
         if not comuni and not volti:
             continue
         vicini = 1.5 if anno and s.get('a') and abs(s['a'] - anno) <= 8 else 0
-        voti.append((volti * 4 + comuni + vicini + (1.2 if dentro_kodi(i) else 0) + random.random(), i, s))
+        voti.append((volti * 4 + comuni + vicini + (1.2 if principale(i) else 0) + random.random(), i, s))
     voti.sort(key=lambda v: -v[0])
     return senza_doppioni([(i, s) for _, i, s in voti[:quanti * 2]])[:quanti]
 
@@ -412,7 +421,7 @@ def cerca(film, testo):
                 voto = 4
             else:
                 continue
-        trovati.append((voto, eta(s), not dentro_kodi(ident), -(s.get('a') or 0), titolo, ident, s))
+        trovati.append((voto, eta(s), not principale(ident), -(s.get('a') or 0), titolo, ident, s))
     trovati.sort(key=lambda v: v[:6])
     return senza_doppioni([(v[5], v[6]) for v in trovati])
 

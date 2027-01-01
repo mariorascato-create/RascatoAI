@@ -52,6 +52,11 @@ def appunto(nome, valore=None):
     return valore
 
 
+def subito_si():
+    """Nelle domande mette il fuoco sul sì, dove Kodi lo permette."""
+    return {'defaultbutton': xbmcgui.DLG_YESNO_YES_BTN} if versione_kodi() >= 20 else {}
+
+
 def avvisa(testo, titolo=NOME, immagine='', durata=8000):
     """Avviso che compare in un angolo e sparisce da solo."""
     xbmcgui.Dialog().notification(titolo, testo, immagine or ICONA, durata, False)

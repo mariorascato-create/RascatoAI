@@ -12,13 +12,13 @@ CATEGORIE = [
         ('cinema', True, ('Grafica cinema', 'Cinema look'), ('Locandine, file di film e scheda completa. Se la spegni resta l\'elenco normale di Kodi.', 'Posters, rows of films and full details. Switch it off for the normal Kodi lists.')),
         ('aspetto', [('Locandine', 'Pictures'), ('Elenco con la trama', 'List with plot'), ('Lascia decidere a Kodi', 'Let Kodi decide')], ('Aspetto dell\'elenco normale', 'Look of the normal lists'), ('Vale solo con la grafica cinema spenta.', 'Only used when the cinema look is off.')),
         ('film_dal', [('Di ogni anno', 'From any year'), ('Dal 1980', 'From 1980'), ('Dal 1990', 'From 1990'), ('Dal 2000', 'From 2000'), ('Dal 2010', 'From 2010'), ('Dal 2020', 'From 2020')], ('Mostra i film', 'Show films'), ('Toglie dagli elenchi i film più vecchi e quelli senza anno. La ricerca li trova sempre tutti.', 'Leaves older films and those with no year out of the lists. Search always finds them all.')),
-        ('pluto', True, ('Mostra Pluto TV', 'Show Pluto TV'), ('I suoi film si aprono nella app o nel sito di Pluto TV.', 'Its films open in the Pluto TV app or website.')),
+        ('pluto', True, ('Mostra Pluto TV', 'Show Pluto TV'), ('I suoi film si vedono dentro Kodi, gratis, con la pubblicità di Pluto TV.', 'Its films play inside Kodi, free, with Pluto TV adverts.')),
         ('rakuten', True, ('Mostra Rakuten TV', 'Show Rakuten TV'), ('Film gratis con la pubblicità: si aprono nella app o nel sito di Rakuten TV.', 'Free films with adverts: they open in the Rakuten TV app or website.')),
         ('wedotv', True, ('Mostra wedotv', 'Show wedotv'), ('Film gratis con la pubblicità, senza registrazione: si aprono nella app o nel sito di wedotv.', 'Free films with adverts, no sign-up: they open in the wedotv app or website.')),
         ('nascondi_adulti', True, ('Nascondi i film erotici', 'Hide erotic films'), ('Tiene i titoli erotici fuori dagli elenchi e dalla ricerca.', 'Leaves erotic titles out of lists and search.')),
     ]),
     ('visione', ('Visione', 'Playback'), [
-        ('apri_youtube', [('Automatico', 'Automatic'), ('Nella app YouTube', 'In the YouTube app'), ('Dentro Kodi', 'Inside Kodi')], ('I film di YouTube si aprono', 'YouTube films open'), ('Automatico: nella app YouTube su Fire Stick, TV e telefono; dentro Kodi sul PC.', 'Automatic: in the YouTube app on Fire Stick, TV and phone; inside Kodi on a PC.')),
+        ('apri_youtube', [('Dentro Kodi', 'Inside Kodi'), ('Nella app YouTube', 'In the YouTube app')], ('I film di YouTube si aprono', 'YouTube films open'), ('Dentro Kodi serve il componente gratuito YouTube: il programma lo installa al primo film.', 'Inside Kodi it needs the free YouTube add-on: the program installs it with the first film.')),
         ('sottotitoli', False, ('Sottotitoli di RaiPlay', 'RaiPlay subtitles'), ('Compaiono se il film li ha.', 'Shown when the film has them.')),
     ]),
     ('aggiornamenti', ('Aggiornamenti', 'Updates'), [

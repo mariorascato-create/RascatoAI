@@ -272,7 +272,7 @@ def icone():
 
     for nome in ('cerca', 'casa', 'generi', 'preferiti', 'visti', 'impostazioni', 'film', 'tv'):
         salva(centrato(glifi[nome], 60, Image.new('RGBA', (72, 72), (255, 255, 255, 0)), (255, 255, 255)), 'i_%s.png' % nome)
-    usati = ['film', 'tv', 'cerca', 'novita', 'visti', 'preferiti', 'portali', 'tutti', 'impostazioni', 'avanti', 'info'] + [n for n in TESSERE if n != 'tutti']
+    usati = ['film', 'tv', 'cerca', 'novita', 'visti', 'preferiti', 'portali', 'tutti', 'impostazioni', 'avanti', 'info', 'app_si', 'app_no'] + [n for n in TESSERE if n != 'tutti']
     for vecchia in glob.glob(os.path.join(ELENCO, '*.png')):
         if os.path.basename(vecchia)[:-4] not in usati:
             os.unlink(vecchia)

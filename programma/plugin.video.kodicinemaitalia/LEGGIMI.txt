@@ -19,13 +19,12 @@ Sulle tessere di Rai e Mediaset si legge che cosa va in onda in quel momento.
 Una TV locale può essere spenta o cambiare indirizzo: ogni notte la scansione prova quali rispondono.
 
 DOVE SI APRONO I FILM
-Dentro Kodi: RaiPlay, LA7, ARTE, Internet Archive, i film liberi e i film di Mediaset senza protezione.
-Nella app YouTube: i film dei canali ufficiali su YouTube. Sul PC si vedono dentro Kodi. Si cambia in Impostazioni, Opzioni, Visione.
-Nella app Mediaset Infinity: i film di Mediaset protetti. Serve il tuo account gratuito.
-Nella app Rakuten TV: i film gratis con la pubblicità di Rakuten TV.
-Nella app wedotv: i film gratis con la pubblicità di wedotv. Non serve registrarsi.
-Nella app Pluto TV: i film di Pluto TV.
-Se un'app manca, il programma apre la sua pagina nel negozio della Fire Stick, così la installi. Per non vedere i film di Rakuten TV, wedotv o Pluto TV spegni la loro voce in Impostazioni, Opzioni, Film.
+Dentro Kodi: RaiPlay, LA7, YouTube, Pluto TV, ARTE, Internet Archive, i film liberi e i film di Mediaset senza protezione.
+Per YouTube serve il componente gratuito «YouTube» del catalogo ufficiale di Kodi: il programma lo installa al primo film, dopo il tuo OK. Se preferisci la app YouTube, cambia in Impostazioni, Opzioni, Visione.
+Nella loro app: Rakuten TV, wedotv e i film protetti di Mediaset Infinity, perché Kodi non può aprirli. Sono app gratuite; per Mediaset Infinity serve il tuo account gratuito.
+Se la app manca, il pulsante del film dice «Installa»: premi, si apre la sua pagina nel negozio, la scarichi e riapri Kodi. Basta una volta. Le trovi tutte in Impostazioni, App gratuite per i film.
+Se un film di YouTube o di Pluto TV non parte dentro Kodi, dopo qualche secondo il programma ti propone di aprirlo nella sua app.
+Per non vedere i film di Rakuten TV, wedotv o Pluto TV spegni la loro voce in Impostazioni, Opzioni, Film.
 
 I TORRENT LEGALI
 La fila «Film liberi, dai torrent autorizzati» raccoglie opere che gli stessi autori lasciano diffondere con una licenza libera (Creative Commons). Sono poche, scelte a mano, con i sottotitoli in italiano oppure senza dialoghi.
@@ -46,10 +45,11 @@ Due volte al giorno, con Kodi aperto, controlla se c'è una versione nuova e la 
 Se non vuoi, spegni «Aggiorna il programma da solo» in Impostazioni, Opzioni. Per controllare subito usa Impostazioni, Aggiorna il programma.
 
 CHE COSA SERVE
-Per i film di LA7 serve il componente gratuito «LA7 Play» del catalogo ufficiale di Kodi. Il programma lo installa per te, chiedendo conferma, al primo film di LA7.
+Per i film di YouTube serve il componente gratuito «YouTube», per quelli di LA7 il componente gratuito «LA7 Play». Sono nel catalogo ufficiale di Kodi: il programma li installa per te, chiedendo conferma, al primo film.
 Alcuni film si vedono solo dall'Italia: se usi una VPN, spegnila.
 
 SE QUALCOSA NON VA
+Se un film dice «Installa» serve la sua app: premi, installala e riapri Kodi. Se la app c'è ma non si apre, aprila tu una volta dalla Fire Stick e accetta quello che chiede.
 Apri Impostazioni, poi Controllo funzionamento: prova le fonti dei film e alcune dirette e dice quale risponde e quale no.
 Se la grafica cinema non ti piace, spegnila in Impostazioni, Opzioni, Film: resta l'elenco normale di Kodi.
 

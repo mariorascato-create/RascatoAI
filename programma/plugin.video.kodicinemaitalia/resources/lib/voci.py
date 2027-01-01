@@ -75,7 +75,9 @@ def testo_film(ident, scheda):
         parti.append('Regia: ' + scheda['r'])
     if scheda.get('c'):
         parti.append('Con: ' + scheda['c'])
-    if ident.startswith(('pluto:', 'rak:', 'wedo:')):
+    if ident.startswith('pluto:'):
+        parti.append('Gratis, con la pubblicità di Pluto TV.')
+    if ident.startswith(('rak:', 'wedo:')):
         parti.append('Gratis, con la pubblicità: si apre nella app o nel sito di %s.' % catalogo.FONTI[catalogo.tipo(ident)])
     if scheda.get('li'):
         parti.append('Opera libera, licenza %s, dal torrent ufficiale.' % scheda['li'])
@@ -110,8 +112,9 @@ def canale(c):
 
 def riga(ident, scheda, preferito=False, segna_fonte=False):
     """(indirizzo, voce, cartella) di un film, con il menu che si apre tenendo premuto."""
+    from resources.lib import riproduci
     voce = film(ident, scheda, segna_fonte, True)
-    voce.setProperty('IsPlayable', 'true')
+    voce.setProperty('IsPlayable', 'false' if riproduci.in_app(ident) else 'true')     # quelli che si aprono in un'app non li riproduce Kodi
     voce.addContextMenuItems([
         ('Togli dai preferiti' if preferito else 'Aggiungi ai preferiti', 'RunPlugin(%s)' % indirizzo(azione='scorda' if preferito else 'preferito', id=ident)),
         ('Apri fuori da Kodi', 'RunPlugin(%s)' % indirizzo(azione='apri', id=ident)),

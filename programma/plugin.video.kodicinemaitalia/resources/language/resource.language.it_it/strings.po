@@ -78,8 +78,8 @@ msgid "Show Pluto TV"
 msgstr "Mostra Pluto TV"
 
 msgctxt "#30018"
-msgid "Its films open in the Pluto TV app or website."
-msgstr "I suoi film si aprono nella app o nel sito di Pluto TV."
+msgid "Its films play inside Kodi, free, with Pluto TV adverts."
+msgstr "I suoi film si vedono dentro Kodi, gratis, con la pubblicità di Pluto TV."
 
 msgctxt "#30019"
 msgid "Show Rakuten TV"
@@ -114,73 +114,69 @@ msgid "YouTube films open"
 msgstr "I film di YouTube si aprono"
 
 msgctxt "#30027"
-msgid "Automatic: in the YouTube app on Fire Stick, TV and phone; inside Kodi on a PC."
-msgstr "Automatico: nella app YouTube su Fire Stick, TV e telefono; dentro Kodi sul PC."
+msgid "Inside Kodi it needs the free YouTube add-on: the program installs it with the first film."
+msgstr "Dentro Kodi serve il componente gratuito YouTube: il programma lo installa al primo film."
 
 msgctxt "#30028"
-msgid "Automatic"
-msgstr "Automatico"
+msgid "Inside Kodi"
+msgstr "Dentro Kodi"
 
 msgctxt "#30029"
 msgid "In the YouTube app"
 msgstr "Nella app YouTube"
 
 msgctxt "#30030"
-msgid "Inside Kodi"
-msgstr "Dentro Kodi"
-
-msgctxt "#30031"
 msgid "RaiPlay subtitles"
 msgstr "Sottotitoli di RaiPlay"
 
-msgctxt "#30032"
+msgctxt "#30031"
 msgid "Shown when the film has them."
 msgstr "Compaiono se il film li ha."
 
-msgctxt "#30033"
+msgctxt "#30032"
 msgid "Updates"
 msgstr "Aggiornamenti"
 
-msgctxt "#30034"
+msgctxt "#30033"
 msgid "Tell me when new films arrive"
 msgstr "Avvisami quando arrivano film nuovi"
 
-msgctxt "#30035"
+msgctxt "#30034"
 msgid "A short message in the corner with the titles found."
 msgstr "Un breve messaggio in un angolo con i titoli trovati."
 
-msgctxt "#30036"
+msgctxt "#30035"
 msgid "Update the program by itself"
 msgstr "Aggiorna il programma da solo"
 
-msgctxt "#30037"
+msgctxt "#30036"
 msgid "Looks for a new version twice a day and installs it."
 msgstr "Controlla due volte al giorno se c'è una versione nuova e la installa."
 
-msgctxt "#30038"
+msgctxt "#30037"
 msgid "Platforms"
 msgstr "Piattaforme"
 
-msgctxt "#30039"
+msgctxt "#30038"
 msgid "Netflix"
 msgstr "Netflix"
 
-msgctxt "#30040"
+msgctxt "#30039"
 msgid "Paid service. Switch it on to search there too."
 msgstr "A pagamento. Accendila per cercare un film anche lì."
 
-msgctxt "#30041"
+msgctxt "#30040"
 msgid "Prime Video"
 msgstr "Prime Video"
 
-msgctxt "#30042"
+msgctxt "#30041"
 msgid "Disney+"
 msgstr "Disney+"
 
-msgctxt "#30043"
+msgctxt "#30042"
 msgid "Mediaset Infinity"
 msgstr "Mediaset Infinity"
 
-msgctxt "#30044"
+msgctxt "#30043"
 msgid "Free with your account. Shown at the top of the search."
 msgstr "Gratis, con il tuo account. La mostra in cima alla ricerca."

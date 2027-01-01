@@ -16,8 +16,10 @@ NOMI = {YOUTUBE: 'YouTube', LA7: 'LA7 Play', RAI: 'Rai Play'}
 # Data dalla quale il componente YouTube considera già fatta la sua configurazione guidata.
 _GUIDA_YOUTUBE = 1767970800
 # Fino a questa versione, da agosto 2026, i film in MPEG-DASH partono e poi si bloccano: i server di YouTube rifiutano i dati.
-_YOUTUBE_SI_BLOCCA = (7, 4, 4)
+# Succede ancora con le prove della 8 (dicembre 2026). In HLS invece vanno, ma l'audio c'è solo con InputStream Adaptive.
+_YOUTUBE_SI_BLOCCA = (8, 99, 99)
 _MODO_YOUTUBE = base.percorso('youtube.json')
+_AVANZAMENTO = 10101     # la finestra di Kodi con la barra che avanza
 
 
 class ErroreComponente(Exception):
@@ -68,6 +70,8 @@ def configura_youtube():
     try:
         altro = xbmcaddon.Addon(YOUTUBE)
         _evita_blocco(altro)
+        if base.presente('inputstream.adaptive') and altro.getSetting('kodion.video.quality.isa') != 'true':
+            altro.setSetting('kodion.video.quality.isa', 'true')
         gia_fatto = int(altro.getSetting('kodion.setup_wizard.forced_runs') or 0) >= _GUIDA_YOUTUBE
         if gia_fatto and altro.getSetting('kodion.setup_wizard') != 'true':
             return
@@ -105,6 +109,18 @@ def _leggi_catalogo(addon_id, attesa=90):
     return False
 
 
+def _finestra_chiusa(massimo=20):
+    """Aspetta che Kodi abbia chiuso del tutto la finestra di avanzamento.
+
+    Se un film parte mentre la finestra sta ancora sparendo, Kodi aspetta lei invece del film e si blocca per sempre.
+    """
+    controllo = xbmc.Monitor()
+    for _ in range(massimo * 10):
+        if xbmcgui.getCurrentWindowDialogId() != _AVANZAMENTO or controllo.waitForAbort(0.1):
+            break
+    controllo.waitForAbort(0.7)
+
+
 def installa(addon_id):
     """Installa un componente dal catalogo di Kodi (Kodi chiede conferma). Vero se alla fine c'è."""
     if base.presente(addon_id):
@@ -122,6 +138,7 @@ def installa(addon_id):
             base.registra('Componenti', 'installato ' + addon_id)
             if addon_id == YOUTUBE:
                 configura_youtube()
+            _finestra_chiusa()
             return True
         if controllo.waitForAbort(0.5):
             break
@@ -130,19 +147,18 @@ def installa(addon_id):
 
 
 def mancanti():
-    """I componenti che servono per vedere i film e non ci sono ancora. Su TV e telefono YouTube si apre nella sua app."""
-    return [c for c in ((LA7,) if base.su_android() else (LA7, YOUTUBE)) if not base.presente(c)]
+    """I componenti che servono per vedere i film e non ci sono ancora."""
+    return [c for c in ((LA7,) if base.scelta('apri_youtube') == 1 else (YOUTUBE, LA7)) if not base.presente(c)]
 
 
 def chiedi_e_installa(elenco, motivo):
-    """Una sola domanda, poi l'installazione. Vero se alla fine ci sono tutti."""
+    """Una sola domanda, poi l'installazione. Vero se alla fine ci sono tutti, None se chi guarda non vuole."""
     nomi = ' e '.join(NOMI[c] for c in elenco)
     uno = len(elenco) == 1
-    domanda = '%s[CR][CR]%s %s, gratis e dal catalogo ufficiale di Kodi. %s adesso?' % (
-        motivo, 'Serve il componente' if uno else 'Servono due componenti:', nomi, 'Lo installo' if uno else 'Li installo')
-    altro = {'defaultbutton': xbmcgui.DLG_YESNO_YES_BTN} if base.versione_kodi() >= 20 else {}
-    if not xbmcgui.Dialog().yesno(base.NOME, domanda, nolabel='Non ora', yeslabel='Installa', **altro):
-        return False
+    domanda = '%s[CR]%s %s, gratis e dal catalogo ufficiale di Kodi.[CR]Premi Installa; poi Kodi chiede conferma: rispondi [B]Sì[/B].' % (
+        motivo, 'Serve il componente' if uno else 'Servono due componenti:', nomi)
+    if not xbmcgui.Dialog().yesno(base.NOME, domanda, nolabel='Non ora', yeslabel='Installa', **base.subito_si()):
+        return None
     riusciti = [installa(c) for c in elenco]
     if not all(riusciti):
         falliti = ' e '.join(NOMI[c] for c, ok in zip(elenco, riusciti) if not ok)

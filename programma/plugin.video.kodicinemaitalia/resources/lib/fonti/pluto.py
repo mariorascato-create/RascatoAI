@@ -1,15 +1,50 @@
-"""Pluto TV: solo l'elenco dei film. La visione avviene nella sua app o nel suo sito."""
+"""Pluto TV: l'elenco dei film e il flusso che il suo sito manda a chi guarda, con la sua pubblicità."""
 import re
+import urllib.parse
+import uuid
 
-from resources.lib import generi, rete
+from resources.lib import base, generi, rete
 
-APP = ('tv.pluto.android',)
+APP = ('tv.pluto.android', 'tv.pluto.*')
+AVVIO = 'https://boot.pluto.tv/v4/start?'
+_DISPOSITIVO = base.percorso('pluto.json')
 API = 'https://api.pluto.tv/v3/vod/categories'
 PER_PAGINA = 100
 
 
+class Protetto(Exception):
+    """Il film ha una protezione: si vede solo nell'app o nel sito di Pluto TV."""
+
+
 def pagina(ident):
     return 'https://pluto.tv/it/on-demand/movies/' + ident
+
+
+def _dispositivo():
+    """Il nome casuale con cui questo Kodi si presenta a Pluto TV: sempre lo stesso, come fa un browser."""
+    nome = base.leggi(_DISPOSITIVO, {}).get('id')
+    if not nome:
+        nome = str(uuid.uuid4())
+        base.salva(_DISPOSITIVO, {'id': nome})
+    return nome
+
+
+def flusso(codice):
+    """Chiede il film come fa il sito di Pluto TV. La pubblicità è dentro il flusso e resta. Alza Protetto se serve la sua app."""
+    sessione = rete.dati(AVVIO + urllib.parse.urlencode({
+        'appName': 'web', 'appVersion': '9.2.0', 'deviceVersion': '131.0.0', 'deviceModel': 'web', 'deviceMake': 'chrome', 'deviceType': 'web',
+        'clientID': _dispositivo(), 'clientModelNumber': '1.0.0', 'serverSideAds': 'false', 'drmCapabilities': ''}))
+    try:
+        url = '%s/v2/stitch/hls/episode/%s/master.m3u8?%s&jwt=%s&masterJWTPassthrough=true' % (
+            sessione['servers']['stitcher'], urllib.parse.quote(codice), sessione['stitcherParams'], sessione['sessionToken'])
+    except (KeyError, TypeError):
+        raise rete.ErroreRete('risposta di Pluto TV non leggibile')
+    elenco = rete.testo(url)
+    if '#EXTM3U' not in elenco:
+        raise rete.ErroreRete('flusso di Pluto TV non leggibile')
+    if re.search(r'SAMPLE-AES|streamingkeydelivery|widevine|playready', elenco, re.I):
+        raise Protetto('film protetto')
+    return {'url': url, 'sottotitoli': [], 'tipo': 'hls'}
 
 
 def _locandina(voce):

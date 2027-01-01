@@ -4,6 +4,7 @@ import urllib.parse
 import xbmcgui
 
 from resources.lib import base, esterno
+from resources.lib.fonti import mediaset
 
 # Netflix sulle TV apre la scheda richiesta solo se sa da dove arriva la chiamata.
 _ORIGINE_NETFLIX = '[{"key":"source","value":"30","type":"string"}]'
@@ -14,7 +15,7 @@ SERVIZI = {
     'prime': ('Prime Video', ('com.amazon.firebat', 'com.amazon.avod.thirdpartyclient', 'com.amazon.amazonvideo.livingroom', 'com.amazon.avod'),
               'https://www.primevideo.com/', ('https://www.primevideo.com/search/?phrase=%s', 'https://www.amazon.com/gp/video/search/?phrase=%s')),
     'disney': ('Disney+', ('com.disney.disneyplus',), 'https://www.disneyplus.com/', ('https://www.disneyplus.com/browse/search?q=%s',)),
-    'infinity': ('Mediaset Infinity', ('it.fabbricadigitale.android.videomediaset',), 'https://mediasetinfinity.mediaset.it/film', ()),
+    'infinity': ('Mediaset Infinity', mediaset.APP, 'https://mediasetinfinity.mediaset.it/film', ()),
 }
 
 

@@ -8,7 +8,7 @@ from resources.lib import rete
 _FLUSSO = 'https://link.theplatform.eu/s/PR1GhC/media/guid/2702976343/%s?'
 _TIPI = ('MPEG4', 'M3U', 'MPEG-DASH')
 _QUALITA = 'geoNo:HD,browser,geoIT|geoNo:HD,geoIT|geoNo:SD,browser,geoIT|geoNo:SD,geoIT|geoNo|HD|SD'
-APP = ('it.fabbricadigitale.android.videomediaset',)
+APP = ('it.mediaset.infinitytv', 'it.fabbricadigitale.android.videomediaset', '*mediaset*infinity*')
 
 
 class Protetto(Exception):

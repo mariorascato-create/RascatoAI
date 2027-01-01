@@ -66,50 +66,49 @@
                         <options>
                             <option label="30028">0</option>
                             <option label="30029">1</option>
-                            <option label="30030">2</option>
                         </options>
                     </constraints>
                     <control type="spinner" format="string"/>
                 </setting>
-                <setting id="sottotitoli" type="boolean" label="30031" help="30032">
+                <setting id="sottotitoli" type="boolean" label="30030" help="30031">
                     <level>0</level>
                     <default>false</default>
                     <control type="toggle"/>
                 </setting>
             </group>
         </category>
-        <category id="aggiornamenti" label="30033">
+        <category id="aggiornamenti" label="30032">
             <group id="1">
-                <setting id="avvisi" type="boolean" label="30034" help="30035">
+                <setting id="avvisi" type="boolean" label="30033" help="30034">
                     <level>0</level>
                     <default>true</default>
                     <control type="toggle"/>
                 </setting>
-                <setting id="aggiorna_programma" type="boolean" label="30036" help="30037">
+                <setting id="aggiorna_programma" type="boolean" label="30035" help="30036">
                     <level>0</level>
                     <default>true</default>
                     <control type="toggle"/>
                 </setting>
             </group>
         </category>
-        <category id="piattaforme" label="30038">
+        <category id="piattaforme" label="30037">
             <group id="1">
-                <setting id="piattaforma_netflix" type="boolean" label="30039" help="30040">
+                <setting id="piattaforma_netflix" type="boolean" label="30038" help="30039">
                     <level>0</level>
                     <default>false</default>
                     <control type="toggle"/>
                 </setting>
-                <setting id="piattaforma_prime" type="boolean" label="30041" help="30040">
+                <setting id="piattaforma_prime" type="boolean" label="30040" help="30039">
                     <level>0</level>
                     <default>false</default>
                     <control type="toggle"/>
                 </setting>
-                <setting id="piattaforma_disney" type="boolean" label="30042" help="30040">
+                <setting id="piattaforma_disney" type="boolean" label="30041" help="30039">
                     <level>0</level>
                     <default>false</default>
                     <control type="toggle"/>
                 </setting>
-                <setting id="piattaforma_infinity" type="boolean" label="30043" help="30044">
+                <setting id="piattaforma_infinity" type="boolean" label="30042" help="30043">
                     <level>0</level>
                     <default>true</default>
                     <control type="toggle"/>

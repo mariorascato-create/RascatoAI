@@ -4,6 +4,7 @@ import time
 import urllib.parse
 
 import xbmc
+import xbmcaddon
 import xbmcgui
 import xbmcplugin
 
@@ -23,12 +24,16 @@ class NonDisponibile(Exception):
         self.finito = finito
 
 
-class Annullato(Exception):
-    pass
-
-
 class Altrove(Exception):
     """Il film si apre fuori da Kodi, nella sua app."""
+
+
+class Serve(Exception):
+    """Manca il componente di Kodi che fa vedere il film."""
+
+    def __init__(self, componente, motivo):
+        super().__init__(motivo)
+        self.componente, self.motivo = componente, motivo
 
 
 def _spiega(errore, fonte):
@@ -45,20 +50,48 @@ def _spiega(errore, fonte):
 
 def pagina(ident, scheda=None):
     tipo, codice = ident.split(':', 1)
-    return mediaset.pagina(codice, scheda) if tipo == 'mds' else _PAGINE[tipo].pagina(codice)
-
-
-def apri_fuori(ident, scheda=None):
-    """Apre il film nella sua app (Android, Fire TV) o nel sito (PC)."""
-    tipo = ident.split(':', 1)[0]
     if tipo == 'mds':
-        esterno.apri([pagina(ident, scheda or catalogo.carica(con_tolti=True).get(ident))], mediaset.APP, 'Mediaset Infinity')
-    elif tipo == 'yt':
-        esterno.apri([pagina(ident)], esterno.YOUTUBE, 'YouTube')
-    elif tipo in ('rak', 'wedo', 'pluto'):
-        esterno.apri([pagina(ident)], _PAGINE[tipo].APP, catalogo.FONTI[tipo])
-    else:
-        esterno.apri([pagina(ident)])
+        return mediaset.pagina(codice, scheda)
+    return (scheda or {}).get('u') or '' if tipo == 'lib' else _PAGINE[tipo].pagina(codice)
+
+
+def app(ident):
+    """(pacchetti, nome) dell'app che fa vedere questo film fuori da Kodi; vuoti se non ne ha una."""
+    tipo = catalogo.tipo(ident)
+    pacchetti = {'yt': esterno.YOUTUBE, 'mds': mediaset.APP, 'rai': RAIPLAY_APP}.get(tipo) or getattr(_PAGINE.get(tipo), 'APP', ())
+    return pacchetti, catalogo.FONTI[tipo] if pacchetti else ''
+
+
+def manca_app(ident, adesso=True):
+    """Vero se questo film si apre in un'app che sul dispositivo non c'è."""
+    return in_app(ident) and esterno.manca(app(ident)[0], esterno.installate(adesso))
+
+
+def apri_fuori(ident, scheda=None, qui=True):
+    """Apre il film nella sua app (Android, Fire TV) o nel sito (PC). Vero se si è aperto.
+
+    qui: a chi ha scelto la app YouTube, se manca, si può proporre anche la visione dentro Kodi.
+    """
+    scheda = scheda or catalogo.carica(con_tolti=True).get(ident) or catalogo.preferiti().get(ident) or catalogo.visti().get(ident) or {}
+    pacchetti, nome = app(ident)
+    esito = esterno.apri([pagina(ident, scheda)], pacchetti, nome, qui=qui and catalogo.tipo(ident) == 'yt' and base.scelta('apri_youtube') == 1)
+    if esito == esterno.QUI:
+        xbmcaddon.Addon(base.ID).setSetting('apri_youtube', '0')
+        base.appunto('scelto', json.dumps({ident: scheda}))
+        xbmc.executebuiltin('PlayMedia("%s")' % voci.indirizzo(azione='guarda', id=ident))
+    return esito == esterno.APERTA
+
+
+def proponi_app(ident, motivo):
+    """Il film qui dentro non va: propone di aprirlo nella sua app, o di installarla se manca."""
+    pacchetti, nome = app(ident)
+    if base.su_android() and esterno.manca(pacchetti):
+        if xbmcgui.Dialog().yesno(base.NOME, '%s[CR][CR]Si vede nella app %s, gratuita, che qui manca. La installo?' % (motivo, nome), nolabel='No', yeslabel='Installa', autoclose=90000, **base.subito_si()):
+            xbmc.executebuiltin('PlayerControl(Stop)')
+            esterno.negozio(pacchetti, nome)
+    elif xbmcgui.Dialog().yesno(base.NOME, '%s[CR][CR]Lo apro %s?' % (motivo, 'nella app ' + nome if base.su_android() else 'nel sito di ' + nome), nolabel='No', yeslabel='Apri', autoclose=90000, **base.subito_si()):
+        xbmc.executebuiltin('PlayerControl(Stop)')
+        apri_fuori(ident, qui=False)
 
 
 def _adattivo():
@@ -100,9 +133,9 @@ def _prepara(voce, flusso, agente):
 
 
 def _delegato(scheda, ident, addon_id, indirizzo, motivo):
-    """Affida il film a un altro componente di Kodi, installandolo se manca."""
-    if not base.presente(addon_id) and not componenti.chiedi_e_installa([addon_id], motivo):
-        raise Annullato()
+    """Affida il film a un altro componente di Kodi."""
+    if not base.presente(addon_id):
+        raise Serve(addon_id, motivo)
     voce = voci.film(ident, scheda)
     voce.setPath(indirizzo)
     return voce
@@ -154,15 +187,28 @@ def _da_youtube(ident, scheda):
         raise NonDisponibile('YouTube non ha più il film', True)
     if in_app(ident):
         raise Altrove()
-    componenti.configura_youtube()
-    return _delegato(scheda, ident, componenti.YOUTUBE, youtube.riproduci_con_kodi(ident[3:]), 'Questo film è su YouTube.')
+    _adattivo()     # senza, i film di YouTube si vedono ma non si sentono
+    if base.presente(componenti.YOUTUBE):
+        componenti.configura_youtube()
+    voce = _delegato(scheda, ident, componenti.YOUTUBE, youtube.riproduci_con_kodi(ident[3:]), 'I film di YouTube si vedono dentro Kodi.')
+    base.appunto('partenza', time.time())     # il servizio controlla che parta davvero
+    return voce
 
 
 def _da_pluto(ident, scheda):
+    try:
+        voce = _diretto(scheda, ident, pluto.flusso(ident[6:]))
+    except pluto.Protetto:
+        raise Altrove()
+    base.appunto('partenza', time.time())     # il servizio controlla che parta davvero
+    return voce
+
+
+def _solo_app(ident, scheda):
     raise Altrove()
 
 
-_FONTI = {'rai': _da_raiplay, 'la7': _da_la7, 'mds': _da_mediaset, 'arte': _da_arte, 'ia': _da_archivio, 'yt': _da_youtube, 'pluto': _da_pluto, 'rak': _da_pluto, 'wedo': _da_pluto,
+_FONTI = {'rai': _da_raiplay, 'la7': _da_la7, 'mds': _da_mediaset, 'arte': _da_arte, 'ia': _da_archivio, 'yt': _da_youtube, 'pluto': _da_pluto, 'rak': _solo_app, 'wedo': _solo_app,
           'lib': _da_libero}
 
 
@@ -175,11 +221,12 @@ def guarda_canale(maniglia, ident):
         return
     base.appunto('avvio', int(time.time()))
     base.appunto('in_visione', '')
+    base.appunto('partenza', '')
     voce = voci.canale(canale)
     try:
         if canale['u'].startswith('la7:'):
-            if not base.presente(componenti.LA7) and not componenti.chiedi_e_installa([componenti.LA7], 'Per vedere %s in diretta.' % canale['n']):
-                raise Annullato()
+            if not base.presente(componenti.LA7):
+                raise Serve(componenti.LA7, 'Per vedere %s in diretta.' % canale['n'])
             voce.setPath('plugin://%s/?mode=diretta_%s' % (componenti.LA7, canale['u'][4:]))
         else:
             flusso, agente = tv.flusso(canale), 'User-Agent=' + urllib.parse.quote(rete.AGENTE)
@@ -187,8 +234,8 @@ def guarda_canale(maniglia, ident):
             if 'skycdn' in flusso['url'] and '?' in flusso['url']:  # il lasciapassare serve anche per i pezzi del flusso
                 voce.setProperty(ADATTIVO + '.stream_params', flusso['url'].split('?', 1)[1])
             voce.setPath(flusso['url'] + '|' + agente)
-    except Annullato:
-        _rispondi(maniglia)
+    except Serve as e:
+        _installa_e_riparti(maniglia, e, azione='canale', id=ident)
         return
     except raiplay.Protetto as e:
         _rispondi(maniglia)
@@ -207,18 +254,26 @@ def guarda_canale(maniglia, ident):
 
 
 def in_app(ident):
-    """Vero se questo film si apre fuori da Kodi. YouTube: sulla TV e sul telefono nella sua app, sul PC qui dentro."""
-    if ident.startswith(('pluto:', 'rak:', 'wedo:')):
-        return True
-    if not ident.startswith('yt:'):
-        return False
-    scelta = base.scelta('apri_youtube')
-    return scelta == 1 or scelta == 0 and base.su_android()
+    """Vero se questo film si apre fuori da Kodi. YouTube si vede qui dentro, se chi guarda non preferisce la sua app."""
+    return ident.startswith(('rak:', 'wedo:')) or ident.startswith('yt:') and base.scelta('apri_youtube') == 1
 
 
 def _rispondi(maniglia, voce=None):
     if maniglia >= 0:
         xbmcplugin.setResolvedUrl(maniglia, voce is not None, voce or xbmcgui.ListItem())
+
+
+def _installa_e_riparti(maniglia, manca, **di_nuovo):
+    """Installa il componente che manca e fa ripartire la richiesta. Falso se non si è riusciti a installarlo.
+
+    Prima si risponde a Kodi: se resta in attesa del film mentre installa, si blocca.
+    """
+    _rispondi(maniglia)
+    xbmc.sleep(400)
+    esito = componenti.chiedi_e_installa([manca.componente], manca.motivo)
+    if esito:
+        xbmc.executebuiltin('PlayMedia("%s")' % voci.indirizzo(**di_nuovo))
+    return esito is not False
 
 
 def guarda(maniglia, ident):
@@ -232,6 +287,7 @@ def guarda(maniglia, ident):
         base.avvisa('Questo film non è più in elenco.')
         return
     base.appunto('scelto', '')
+    base.appunto('partenza', '')
     # Da qui la rete serve tutta al film: gli aggiornamenti si fermano.
     base.appunto('avvio', int(time.time()))
     motivi, tolto = [], False
@@ -241,16 +297,18 @@ def guarda(maniglia, ident):
         nome = catalogo.FONTI.get(catalogo.tipo(candidato), 'La fonte')
         try:
             voce = _FONTI[catalogo.tipo(candidato)](candidato, dati)
-        except Annullato:
-            _rispondi(maniglia)
+        except Serve as e:
+            base.appunto('scelto', json.dumps({candidato: dati}))
+            if not _installa_e_riparti(maniglia, e, azione='guarda', id=candidato) and e.componente == componenti.YOUTUBE:
+                apri_fuori(candidato, dati)
             return
         except Altrove:
             _rispondi(maniglia)
             if candidato != ident and not xbmcgui.Dialog().yesno(
                     base.NOME, '%s[CR][CR]Lo stesso film è su %s: lo apro lì?' % ('[CR]'.join(motivi[:2]), nome), nolabel='No', yeslabel='Apri'):
                 return
-            catalogo.segna_visto(ident, scheda)
-            apri_fuori(candidato, dati)
+            if apri_fuori(candidato, dati):
+                catalogo.segna_visto(ident, scheda)
             return
         except (NonDisponibile, rete.ErroreRete, componenti.ErroreComponente, OSError, ValueError, KeyError, RuntimeError, TypeError, AttributeError) as e:
             base.registra('Riproduzione', '%s da %s' % (dati.get('t'), nome), e)
@@ -259,13 +317,17 @@ def guarda(maniglia, ident):
                 catalogo.togli(candidato, 'finito')
                 tolto = tolto or candidato == ident
             continue
+        if maniglia < 0:  # si cercava un'app, ma la copia buona si vede qui: la fa partire Kodi
+            base.appunto('scelto', json.dumps({candidato: dati}))
+            xbmc.executebuiltin('PlayMedia("%s")' % voci.indirizzo(azione='guarda', id=candidato))
+            return
         catalogo.segna_visto(ident, scheda)
         base.appunto('in_visione', candidato)
         _rispondi(maniglia, voce)
         return
     _rispondi(maniglia)
     messaggio = '«%s» non parte.[CR]%s%s' % (scheda.get('t'), '[CR]'.join(motivi[:3]), '[CR][CR]L\'ho tolto dall\'elenco.' if tolto else '')
-    if not tolto and catalogo.tipo(ident) in ('rai', 'la7', 'mds', 'arte'):
+    if not tolto and catalogo.tipo(ident) in ('rai', 'la7', 'mds', 'arte', 'pluto'):
         if xbmcgui.Dialog().yesno(base.NOME, messaggio + '[CR][CR]Provo ad aprirlo fuori da Kodi?', nolabel='No', yeslabel='Apri'):
             apri_fuori(ident, scheda)
     else:

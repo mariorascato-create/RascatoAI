@@ -10,7 +10,7 @@ import time
 import xbmc
 import xbmcgui
 
-from resources.lib import base, catalogo, elenco, generi, immagini, menu, misure, voci
+from resources.lib import base, catalogo, elenco, esterno, generi, immagini, menu, misure, voci
 from resources.lib.fonti import piattaforme, tv
 
 FIGURE = os.path.join(base.RADICE, 'resources', 'skins', 'Default', 'media')
@@ -297,7 +297,7 @@ class Pagina(xbmcgui.WindowXML):
             base.avvisa(('Tolto dai preferiti: ' if nei_preferiti else 'Aggiunto ai preferiti: ') + (scheda.get('t') or ''), durata=2500)
         elif scelta == 2:
             from resources.lib import riproduci
-            riproduci.apri_fuori(ident, scheda)
+            _una_alla_volta(riproduci.apri_fuori, ident, scheda)
         elif scelta == 3:
             catalogo.togli(ident, 'mano')
             base.avvisa('Nascosto: ' + (scheda.get('t') or ''), durata=2500)
@@ -333,15 +333,36 @@ class Pagina(xbmcgui.WindowXML):
         self.chiudi()
 
 
+_apertura = threading.Lock()
+
+
+def _una_alla_volta(lavoro, *dati):
+    """Apre un'altra app senza fermare la pagina. Se si preme più volte vale la prima."""
+    def fai():
+        if _apertura.acquire(False):
+            try:
+                lavoro(*dati)
+            except Exception as e:  # chi ha premuto deve sapere che cosa è successo
+                base.registra('Apertura', 'non riuscita', e)
+                xbmcgui.Dialog().ok(base.NOME, 'Il film non si apre.[CR][CR]%s: %s' % (type(e).__name__, e))
+            finally:
+                _apertura.release()
+    threading.Thread(target=fai).start()
+
+
 def avvia_film(ident, film):
     """Passa a chi riproduce la scheda e le altre copie: così non deve rileggere tutto l'elenco."""
+    from resources.lib import riproduci
     scheda = film.get(ident)
     if scheda:
         copie = [i for i in catalogo.altre_copie(film, ident, scheda) if i != ident][:4]
         scelti = {ident: dict(scheda, alt=copie)}
         scelti.update((i, film[i]) for i in copie if i in film)
         base.appunto('scelto', json.dumps(scelti))
-    xbmc.executebuiltin('PlayMedia("%s")' % voci.indirizzo(azione='guarda', id=ident))
+    if riproduci.in_app(ident):  # non è Kodi a riprodurlo: se glielo si chiede dice che la riproduzione non è riuscita
+        _una_alla_volta(riproduci.guarda, -1, ident)
+    else:
+        xbmc.executebuiltin('PlayMedia("%s")' % voci.indirizzo(azione='guarda', id=ident))
 
 
 class Casa(Pagina):
@@ -374,6 +395,7 @@ class Casa(Pagina):
                 self.getControl(PRIMA_FILA + posto).reset()
             if len(self.file) < 2:
                 self._mostra()
+            esterno.installate()     # la prima lettura è lenta: farla adesso rende subito pronte le schede dei film
         except Exception as e:  # la pagina deve aprirsi comunque
             base.registra('Grafica', 'prima pagina incompleta', e)
             self.setProperty('attesa', '')
@@ -817,6 +839,7 @@ class Film(Pagina):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.ident, self.film, self.passati = kwargs['ident'], kwargs['film'], []
+        self.manca, self.riletto = False, 0
 
     def _fianco(self):
         pass  # qui il fianco non c'è
@@ -834,9 +857,8 @@ class Film(Pagina):
         self.racconta(ident)
         self.setProperty('dati', _dati(scheda, 5))
         self.setProperty('regia', 'Regia di ' + scheda['r'] if scheda.get('r') else '')
-        nome, fuori = catalogo.FONTI.get(catalogo.tipo(ident), ''), riproduci.in_app(ident)
-        self.setProperty('guarda', 'Apri in %s' % nome if fuori else 'Guarda')
-        self.setProperty('nota', self._nota(ident, scheda, nome, fuori))
+        self.manca, self.riletto = riproduci.manca_app(ident, adesso=False), 0
+        self._guarda_o_installa(scheda)
         copie = [i for i in catalogo.altre_copie(self.film, ident, scheda) if i != ident]
         self.copia = next((i for i in copie if catalogo.tipo(i) != catalogo.tipo(ident)), copie[0] if copie else '')
         self.setProperty('copia', 'Copia su ' + catalogo.FONTI.get(catalogo.tipo(self.copia), '') if self.copia else '')
@@ -849,6 +871,31 @@ class Film(Pagina):
             lista.addItems([_voce(i, s) for i, s in vicini])
         self.setFocusId(GUARDA)
 
+    def _guarda_o_installa(self, scheda):
+        """Il pulsante dice che cosa succede davvero: il film parte, si apre la sua app, oppure l'app va installata."""
+        from resources.lib import riproduci
+        ident = self.ident
+        nome, fuori = catalogo.FONTI.get(catalogo.tipo(ident), ''), riproduci.in_app(ident)
+        if fuori and self.manca:
+            youtube = catalogo.tipo(ident) == 'yt'
+            self.setProperty('guarda', 'Guarda' if youtube else 'Installa ' + nome)
+            self.setProperty('nota', 'La app YouTube qui manca: premi e scegli se installarla o vedere il film dentro Kodi.' if youtube else
+                             'Si vede gratis nella app %s, che qui manca. Premi per installarla, poi riapri Kodi.' % nome)
+            return
+        self.setProperty('guarda', 'Apri in %s' % nome if fuori else 'Guarda')
+        self.setProperty('nota', self._nota(ident, scheda, nome, fuori))
+
+    def battito(self):
+        """Chi torna dal negozio trova il pulsante già cambiato."""
+        if time.time() - self.riletto < 4:
+            return
+        from resources.lib import riproduci
+        ident, self.riletto = self.ident, time.time()
+        adesso = riproduci.manca_app(ident)
+        if adesso != self.manca and ident == self.ident:
+            self.manca = adesso
+            self._guarda_o_installa(self.film.get(ident) or {})
+
     @staticmethod
     def _nota(ident, scheda, nome, fuori):
         if fuori and catalogo.tipo(ident) in ('rak', 'wedo'):
@@ -857,6 +904,10 @@ class Film(Pagina):
         if fuori:
             return 'Il film si apre nella app %s. Per tornare qui premi il tasto Home e riapri Kodi.' % nome if base.su_android() else 'Il film si apre nel sito di %s.' % nome
         tipo = catalogo.tipo(ident)
+        if tipo == 'yt':
+            return 'Si vede dentro Kodi, con il componente gratuito YouTube.'
+        if tipo == 'pluto':
+            return 'Si vede dentro Kodi, gratis, con la pubblicità di Pluto TV.'
         if tipo == 'lib':
             return 'Opera libera, licenza %s. Viene dal torrent ufficiale e si vede dentro Kodi.' % (scheda.get('li') or 'Creative Commons')
         if tipo == 'mds':
@@ -880,7 +931,10 @@ class Film(Pagina):
         pass
 
     def onClick(self, codice):
-        if codice == GUARDA:
+        if codice == GUARDA and self.manca and catalogo.tipo(self.ident) != 'yt':
+            from resources.lib import riproduci
+            _una_alla_volta(esterno.negozio, *riproduci.app(self.ident))     # il pulsante dice già «Installa»: niente altre domande
+        elif codice == GUARDA:
             avvia_film(self.ident, self.film)
         elif codice == TRAMA:
             scheda = self.film.get(self.ident) or {}

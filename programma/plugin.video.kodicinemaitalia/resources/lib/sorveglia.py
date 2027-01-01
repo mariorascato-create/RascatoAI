@@ -2,13 +2,13 @@
 import time
 
 import xbmc
-import xbmcgui
 
 from resources.lib import base
 
 RESPIRO = 60              # secondi tra un controllo e l'altro
 AVVIO_FILM = 45           # secondi lasciati liberi a un film appena scelto
 BLOCCO = 25               # secondi fermi prima di dire che un film di YouTube è bloccato
+PARTENZA = 15             # secondi concessi a un film di YouTube o di Pluto TV per partire
 
 
 class Sorvegliante(xbmc.Monitor):
@@ -49,11 +49,31 @@ class Sorvegliante(xbmc.Monitor):
         base.registra('YouTube', '%s si è bloccato a %d secondi' % (ident, self.punto))
         self.punto = None
         base.appunto('in_visione', '')  # una sola domanda per film
-        if xbmcgui.Dialog().yesno(base.NOME, 'YouTube ha smesso di mandare il film.[CR][CR]Lo apro %s?' % (
-                'nella app YouTube' if base.su_android() else 'nel sito di YouTube'), nolabel='Aspetto', yeslabel='Apri', autoclose=60000):
-            xbmc.executebuiltin('PlayerControl(Stop)')
-            from resources.lib import riproduci
-            riproduci.apri_fuori(ident)
+        from resources.lib import riproduci
+        riproduci.proponi_app(ident, 'YouTube ha smesso di mandare il film dentro Kodi.')
+
+    def guarda_partenze(self):
+        """Se un film di YouTube o di Pluto TV chiesto qui dentro non parte nemmeno, propone la sua app."""
+        ident, quando = base.appunto('in_visione'), base.appunto('partenza')
+        if not quando:
+            return
+        try:
+            if self.lettore.isPlayingVideo() and self.lettore.getTime() > 0:
+                base.appunto('partenza', '')  # è partito
+                return
+        except RuntimeError:
+            pass
+        passati = time.time() - float(quando)
+        aspetta = self.lettore.isPlaying() or xbmc.getCondVisibility('Window.IsActive(busydialog) | Window.IsActive(busydialognocancel)')
+        if passati < PARTENZA or aspetta and passati < 4 * PARTENZA:
+            return
+        base.appunto('partenza', '')
+        if aspetta or xbmc.getGlobalIdleTime() < passati - 2:  # sta ancora caricando, oppure chi guarda ha premuto un tasto: avrà cambiato idea
+            return
+        base.registra('Riproduzione', '%s non è partito dentro Kodi' % ident)
+        base.appunto('in_visione', '')
+        from resources.lib import riproduci
+        riproduci.proponi_app(ident, 'Questo film non parte dentro Kodi.')
 
 
 def _versione_nuova(guardia):
@@ -89,6 +109,7 @@ def avvia():
             if guardia.waitForAbort(2):
                 return False
             guardia.guarda_blocchi()
+            guardia.guarda_partenze()
             if base.appunto('riparti'):
                 break
         attesa = RESPIRO

@@ -5,8 +5,8 @@ import xbmc
 import xbmcaddon
 import xbmcgui
 
-from resources.lib import aggiorna, base, catalogo, componenti, elenco, esterno, rete, versione
-from resources.lib.fonti import archivio_libero, arte, la7, mediaset, piattaforme, pluto, raiplay, rakuten, tv, wedotv
+from resources.lib import aggiorna, app, base, catalogo, componenti, elenco, esterno, rete, versione
+from resources.lib.fonti import archivio_libero, arte, la7, mediaset, piattaforme, pluto, raiplay, tv
 
 PROVATI = 4     # film provati per ogni fonte prima di dire che non va
 
@@ -76,11 +76,16 @@ def _versione(addon_id):
 
 
 def _youtube():
-    if base.su_android() and base.scelta('apri_youtube') != 2:
-        app = esterno.trova(esterno.YOUTUBE, 'YouTube')
+    if base.su_android() and base.scelta('apri_youtube') == 1:
+        presenti = esterno.installate()
+        if not presenti:
+            raise componenti.ErroreComponente('non riesco a leggere quali app ci sono')
+        app = esterno.trova(esterno.YOUTUBE, presenti)
         if not app:
-            raise componenti.ErroreComponente('non trovo la app YouTube: installala dal negozio delle app')
-        return 'si apre nella sua app'
+            raise componenti.ErroreComponente('manca la app YouTube: installala da Impostazioni, App gratuite per i film')
+        return 'si apre nella sua app (%s)' % app
+    if not base.presente(componenti.YOUTUBE):
+        raise componenti.ErroreComponente('manca il componente YouTube: si installa al primo film di YouTube, o da Impostazioni')
     return 'dentro Kodi, ' + _versione(componenti.YOUTUBE)
 
 
@@ -97,17 +102,21 @@ def _liberi():
 
 
 def _pluto():
-    categorie = rete.dati(pluto.API + '?includeItems=false&deviceType=web&offset=400&page=1').get('categories') or []
-    return '%d sezioni' % len(categorie)
+    if not any(i.startswith('pluto:') for i in catalogo.carica()):
+        categorie = rete.dati(pluto.API + '?includeItems=false&deviceType=web&offset=400&page=1').get('categories') or []
+        return 'risponde con %d sezioni; i suoi film arrivano in elenco entro qualche minuto' % len(categorie)
+    return _prova('pluto', pluto.flusso, pluto.Protetto)
 
 
 def _app():
     if not base.su_android():
         return 'sul PC si aprono i siti'
     presenti = esterno.installate()
-    servono = [('Mediaset Infinity', mediaset.APP), ('Rakuten TV', rakuten.APP), ('wedotv', wedotv.APP), ('Pluto TV', pluto.APP)]
+    if not presenti:
+        raise componenti.ErroreComponente('non riesco a leggere quali app ci sono')
+    servono = [(nome, pacchetti) for codice, nome, pacchetti in app.servono() if codice != 'yt']
     servono += [(piattaforme.nome(c), piattaforme.SERVIZI[c][1]) for c in piattaforme.attive() if c != 'infinity']
-    return ', '.join('%s %s' % (nome, 'c\'è' if esterno.trova(app, nome, presenti) else 'manca') for nome, app in servono)
+    return '%s. Ne leggo %d in tutto' % (', '.join('%s %s' % (nome, 'c\'è' if esterno.trova(pacchetti, presenti) else 'manca') for nome, pacchetti in servono), len(presenti))
 
 
 def _programma():
