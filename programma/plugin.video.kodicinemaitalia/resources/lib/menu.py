@@ -64,7 +64,7 @@ class Pagine:
             righe.append(voci.voce_menu('Avanti (pagina %d di %d)' % (numero + 1, pagine), 'avanti', pagina='film', k=chiave, n=numero + 1))
         if chiave.startswith('cerca:'):
             testo = chiave.partition(':')[2]
-            righe += [voci.voce_menu('Cerca «%s» su %s' % (testo, piattaforme.nome(c)), 'portali', cartella=False, azione='piattaforma', s=c, q=testo) for c in piattaforme.attive()]
+            righe += [voci.voce_menu('Cerca «%s» su %s' % (testo, piattaforme.nome(c)), 'portali', cartella=False, azione='piattaforma', s=c, q=testo) for c in piattaforme.da_cercare()]
         if not righe:
             righe = [voci.voce_menu('Qui non c\'è ancora nessun film.', 'info', cartella=False, azione='niente')]
         self.chiudi(righe, titolo, 'videos', {0: 54, 1: 55}.get(base.scelta('aspetto'), 0), memoria=False)
@@ -86,7 +86,7 @@ class Pagine:
         self.chiudi(righe, dict(tv.GRUPPI).get(gruppo, 'TV in diretta'), 'videos')
 
     def piattaforme(self):
-        self.chiudi([voci.voce_menu('Apri ' + piattaforme.nome(c), 'portali', cartella=False, azione='piattaforma', s=c) for c in piattaforme.attive()],
+        self.chiudi([voci.voce_menu('Apri ' + piattaforme.nome(c), 'portali', cartella=False, azione='piattaforma', s=c) for c in piattaforme.da_cercare()],
                     piattaforme.nomi())
 
 
@@ -111,6 +111,7 @@ def prima_volta():
         if not prima.startswith('4.'):
             migrazione.esegui()
         migrazione.canali_preferiti()
+        migrazione.infinity_plus(prima)
     except OSError as e:  # un file bloccato non deve impedire di aprire il programma
         base.registra('Versione', 'pulizia incompleta', e)
     base.salva(AVVIO, {'versione': base.VERSIONE, 'quando': int(time.time())})

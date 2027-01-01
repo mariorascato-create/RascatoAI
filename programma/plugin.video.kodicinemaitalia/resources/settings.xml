@@ -108,7 +108,12 @@
                     <default>false</default>
                     <control type="toggle"/>
                 </setting>
-                <setting id="piattaforma_infinity" type="boolean" label="30042" help="30043">
+                <setting id="piattaforma_infinityplus" type="boolean" label="30042" help="30043">
+                    <level>0</level>
+                    <default>false</default>
+                    <control type="toggle"/>
+                </setting>
+                <setting id="piattaforma_infinity" type="boolean" label="30044" help="30045">
                     <level>0</level>
                     <default>true</default>
                     <control type="toggle"/>

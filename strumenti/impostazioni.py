@@ -29,7 +29,8 @@ CATEGORIE = [
         ('piattaforma_netflix', False, ('Netflix', 'Netflix'), ('Accesa: i suoi film compaiono nella ricerca e nella prima pagina, e si aprono nella sua app. Spegnila se l\'abbonamento scade.', 'On: its films appear in the search and on the first page, and open in its app. Switch it off when the subscription ends.')),
         ('piattaforma_prime', False, ('Prime Video', 'Prime Video'), ('Accesa: i suoi film compaiono nella ricerca e nella prima pagina, e si aprono nella sua app. Spegnila se l\'abbonamento scade.', 'On: its films appear in the search and on the first page, and open in its app. Switch it off when the subscription ends.')),
         ('piattaforma_disney', False, ('Disney+', 'Disney+'), ('Accesa: i suoi film compaiono nella ricerca e nella prima pagina, e si aprono nella sua app. Spegnila se l\'abbonamento scade.', 'On: its films appear in the search and on the first page, and open in its app. Switch it off when the subscription ends.')),
-        ('piattaforma_infinity', True, ('Mediaset Infinity', 'Mediaset Infinity'), ('Gratis, con il tuo account. Spegnila per non vedere i suoi film.', 'Free with your account. Switch it off to hide its films.')),
+        ('piattaforma_infinityplus', False, ('Infinity+ (in abbonamento)', 'Infinity+ (subscription)'), ('Accesa: i suoi film compaiono nella ricerca e nella prima pagina, e si aprono nella app Mediaset Infinity. Spegnila se l\'abbonamento scade: i film gratuiti restano.', 'On: its films appear in the search and on the first page, and open in the Mediaset Infinity app. Switch it off when the subscription ends: the free films stay.')),
+        ('piattaforma_infinity', True, ('Mediaset Infinity (gratis)', 'Mediaset Infinity (free)'), ('Gratis, con il tuo account. Spegnila per non vedere i suoi film.', 'Free with your account. Switch it off to hide its films.')),
     ]),
 ]
 TESTA = '''# Kodi Media Center language file

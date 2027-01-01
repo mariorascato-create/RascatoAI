@@ -1,4 +1,4 @@
-"""Netflix, Prime Video, Disney+ e Mediaset Infinity: i film si vedono nelle loro app, con l'account di chi guarda."""
+"""Netflix, Prime Video, Disney+, Mediaset Infinity e Infinity+: i film si vedono nelle loro app, con l'account di chi guarda."""
 import urllib.parse
 
 import xbmcgui
@@ -16,6 +16,7 @@ SERVIZI = {
               'https://www.primevideo.com/', ('https://www.primevideo.com/search/?phrase=%s', 'https://www.amazon.com/gp/video/search/?phrase=%s')),
     'disney': ('Disney+', ('com.disney.disneyplus',), 'https://www.disneyplus.com/', ('https://www.disneyplus.com/browse/search?q=%s',)),
     'infinity': ('Mediaset Infinity', mediaset.APP, 'https://mediasetinfinity.mediaset.it/film', ()),
+    'infinityplus': ('Infinity+', mediaset.APP, 'https://mediasetinfinity.mediaset.it/film', ()),
 }
 
 
@@ -26,6 +27,16 @@ def nome(codice):
 def attive():
     """Le piattaforme che chi guarda vuole vedere nel programma."""
     return [c for c in SERVIZI if base.opzione('piattaforma_' + c)]
+
+
+def app_di(codice):
+    """Come si chiama la sua app: Infinity+ sta dentro quella di Mediaset Infinity."""
+    return nome('infinity' if codice == 'infinityplus' else codice)
+
+
+def da_cercare():
+    """Le piattaforme in cui cercare un titolo, una volta sola per app."""
+    return [c for c in attive() if c != 'infinityplus' or 'infinity' not in attive()]
 
 
 def nomi():
@@ -56,7 +67,9 @@ def _scheda(codice, numero):
 
 def apri_film(codice, scheda):
     """Apre il film nell'app della piattaforma; se non se ne conosce il codice, la apre sulla ricerca del titolo."""
+    chi, pacchetti, _, _ = SERVIZI[codice]
+    if scheda.get('web'):     # Infinity+: l'indirizzo della scheda lo dà Mediaset
+        return esterno.apri([mediaset.pagina('', scheda)], pacchetti, app_di(codice)) == esterno.APERTA
     if not scheda.get('cod'):
         return apri(codice, scheda.get('t') or '')
-    chi, pacchetti, _, _ = SERVIZI[codice]
     return esterno.apri([_scheda(codice, scheda['cod'])], pacchetti, chi, _ORIGINE_NETFLIX if codice == 'netflix' else '') == esterno.APERTA

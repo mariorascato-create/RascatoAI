@@ -488,7 +488,7 @@ class Casa(Pagina):
             except elenco.ErroreElenco:
                 pass  # si parte con quello dentro il programma
             catalogo.dimentica()
-        if elenco.piattaforme_da_scaricare():
+        if elenco.piattaforme_da_scaricare() or elenco.appena_aggiornato() and piattaforme.attive():
             self.setProperty('attesa', 'Scarico i film delle tue piattaforme')
             elenco.aggiorna_piattaforme()
 
@@ -702,7 +702,7 @@ class Griglia(Pagina):
         if len(decenni) > 1:
             filtri += [(catalogo.nome_periodo(p), 'anni:' + p) for p, n in decenni]
         if self.chiave.startswith('cerca:'):
-            filtri += [('Cerca su %s ›' % piattaforme.nome(c).replace('Mediaset ', ''), 'fuori:' + c) for c in piattaforme.attive()]
+            filtri += [('Cerca su %s ›' % piattaforme.nome(c).replace('Mediaset ', ''), 'fuori:' + c) for c in piattaforme.da_cercare()]
         righe = []
         for nome, chiave in filtri:
             voce = xbmcgui.ListItem(nome, offscreen=True)
@@ -973,7 +973,8 @@ class Film(Pagina):
     def _guarda_o_installa(self, scheda):
         """Il pulsante dice che cosa succede davvero: il film parte, si apre la sua app, oppure l'app va installata."""
         ident = self.ident
-        nome, fuori = catalogo.FONTI.get(catalogo.tipo(ident), ''), self.fuori
+        codice = catalogo.ABBONAMENTI.get(catalogo.tipo(ident))
+        nome, fuori = piattaforme.app_di(codice) if codice else catalogo.FONTI.get(catalogo.tipo(ident), ''), self.fuori
         if fuori and self.manca:
             youtube = catalogo.tipo(ident) == 'yt'
             self.setProperty('guarda', 'Guarda' if youtube else 'Installa ' + nome)

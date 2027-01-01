@@ -3,6 +3,7 @@
 Con la chiave gratuita di TMDB (il segreto TMDB_KEY su GitHub) l'elenco è quello di oggi in Italia: la disponibilità la dà JustWatch, tramite TMDB.
 Senza chiave ci sono i film prodotti dalle piattaforme, che restano sempre nel loro catalogo, presi da Wikidata.
 Da Wikidata arrivano anche i codici per aprire il film giusto nella sua app.
+I film di Infinity+ li dice Mediaset stessa, nel suo elenco pubblico, con l'indirizzo della loro scheda.
 """
 import hashlib
 import json
@@ -22,7 +23,8 @@ PIATTAFORME = {'netflix': ('nfx', r'^Netflix\b(?!.*Channel)', 'P1874', 'wd:Q9073
                'disney': ('dsn', r'^Disney Plus\b(?!.*Channel)', 'P7595', '')}
 OGNI = 2.5 * 86400          # il catalogo cambia piano: due o tre volte a settimana basta
 MINIMO = {'netflix': 300, 'prime': 100, 'disney': 100}
-PAGINE = 400                # venti film a pagina
+METODO = 2                  # si aumenta quando cambia il modo di leggere: gli elenchi fatti prima si rifanno subito
+PAGINE = 500                # venti film a pagina; di più TMDB non ne dà
 TIPI = 'VALUES ?cl {wd:Q11424 wd:Q24869 wd:Q202866 wd:Q29168811 wd:Q93204 wd:Q506240 wd:Q24862}'
 _GENERI_TMDB = {28: 'azione', 12: 'azione', 16: 'famiglia', 10751: 'famiglia', 35: 'commedia', 80: 'thriller', 53: 'thriller', 9648: 'thriller', 99: 'documentario', 18: 'drammatico',
                 14: 'fantascienza', 878: 'fantascienza', 36: 'storico', 10752: 'storico', 27: 'horror', 10749: 'romantico', 37: 'western'}
@@ -109,12 +111,29 @@ def _dai_suoi_film(codice, generi, pulito):
     return dict(sorted(fuori.items(), key=lambda v: (-v[1]['a'], v[1]['t'])))
 
 
-def raccogli(cartella, prima, generi, pulito, problemi, adesso=None):
-    """Scrive un file per piattaforma e restituisce la loro scheda. prima: la scheda pubblicata l'ultima volta."""
+def _scrivi(cartella, codice, sigla, film, completo, ora, prima):
+    """Scrive l'elenco di una piattaforma e ne restituisce la scheda. Se i film sono gli stessi il file resta com'è, così nessuno lo riscarica per nulla."""
+    file, film = os.path.join(cartella, 'abbonamento-%s.json' % codice), {'%s:%s' % (sigla, i): s for i, s in film.items()}
+    try:
+        with open(file, encoding='utf-8') as f:
+            uguale = list(json.load(f)['film'].items()) == list(film.items()) and prima.get('film') == len(film)
+    except (OSError, ValueError, KeyError):
+        uguale = False
+    if uguale:
+        return dict(prima, creato=ora, completo=completo, metodo=METODO)
+    grezzo = json.dumps({'formato': 1, 'creato': ora, 'completo': completo, 'film': film}, ensure_ascii=False, separators=(',', ':')).encode()
+    with open(file, 'wb') as f:
+        f.write(grezzo)
+    print('%s: %d film%s, %d da aprire sulla loro scheda, %d KB' % (codice, len(film), '' if completo else ' prodotti da lei (manca la chiave TMDB)', sum(1 for s in film.values() if s.get('cod') or s.get('web')), len(grezzo) // 1024))
+    return {'film': len(film), 'completo': completo, 'metodo': METODO, 'creato': ora, 'byte': len(grezzo), 'sha256': hashlib.sha256(grezzo).hexdigest()}
+
+
+def raccogli(cartella, prima, generi, pulito, problemi, infinity=None, adesso=None):
+    """Scrive un file per piattaforma e restituisce la loro scheda. prima: la scheda pubblicata l'ultima volta; infinity: i film di Infinity+ già letti da Mediaset."""
     chiave, ora, fuori = (os.environ.get('TMDB_KEY') or '').strip(), int(adesso or time.time()), dict(prima or {})
     for codice, (sigla, _, _, _) in PIATTAFORME.items():
         file, vecchia = os.path.join(cartella, 'abbonamento-%s.json' % codice), fuori.get(codice) or {}
-        if os.path.exists(file) and bool(vecchia.get('completo')) >= bool(chiave) and 0 <= ora - (vecchia.get('creato') or 0) < OGNI:
+        if os.path.exists(file) and vecchia.get('metodo') == METODO and bool(vecchia.get('completo')) >= bool(chiave) and 0 <= ora - (vecchia.get('creato') or 0) < OGNI:
             continue
         try:
             film = _dal_catalogo(chiave, codice, pulito) if chiave else _dai_suoi_film(codice, generi, pulito)
@@ -123,9 +142,8 @@ def raccogli(cartella, prima, generi, pulito, problemi, adesso=None):
         except Exception as e:  # restano i film dell'altra volta
             problemi.append('%s: %s' % (codice, e))
             continue
-        grezzo = json.dumps({'formato': 1, 'creato': ora, 'completo': bool(chiave), 'film': {'%s:%s' % (sigla, i): s for i, s in film.items()}}, ensure_ascii=False, separators=(',', ':')).encode()
-        with open(file, 'wb') as f:
-            f.write(grezzo)
-        fuori[codice] = {'film': len(film), 'completo': bool(chiave), 'creato': ora, 'byte': len(grezzo), 'sha256': hashlib.sha256(grezzo).hexdigest()}
-        print('%s: %d film%s, %d con il codice per aprirli, %d KB' % (codice, len(film), '' if chiave else ' prodotti da lei (manca la chiave TMDB)', sum(1 for s in film.values() if s.get('cod')), len(grezzo) // 1024))
+        fuori[codice] = _scrivi(cartella, codice, sigla, film, bool(chiave), ora, vecchia)
+    if len(infinity or {}) >= 100:
+        ordinati = dict(sorted(infinity.items(), key=lambda v: (-(v[1].get('a') or 0), -(v[1].get('p') or 0), v[1]['t'])))
+        fuori['infinityplus'] = _scrivi(cartella, 'infinityplus', 'ifp', ordinati, True, ora, fuori.get('infinityplus') or {})
     return fuori

@@ -232,10 +232,11 @@ def la7():
 
 MEDIASET = 'https://feed.entertainment.tv.theplatform.eu/f/PR1GhC/mediaset-prod-all-programs-v2?'
 _P = 'mediasetprogram$'
+INFINITY = {}      # i film compresi in Infinity+: li riempie mediaset(), li scrive abbonamenti.py
 
 
 def mediaset(dizionario):
-    """I film che Mediaset Infinity offre gratis. Gli altri titoli servono solo a riconoscere anni e generi."""
+    """I film che Mediaset Infinity offre gratis; a parte, in INFINITY, quelli compresi in Infinity+. Gli altri titoli servono solo a riconoscere anni e generi."""
     voci, da = [], 1
     while da < 20000:
         pagina = dati(MEDIASET + urllib.parse.urlencode({'byProgramType': 'movie', 'range': '%d-%d' % (da, da + 499)}), attesa=90).get('entries') or []
@@ -253,15 +254,21 @@ def mediaset(dizionario):
         if titolo and base.get('a'):
             dizionario[chiave(titolo)].append(base)
         media = next((x for x in m.get('media') or [] if (x.get('availableDate') or 0) <= ORA * 1000 < (x.get('expirationDate') or 9e15)), None)
-        if 'MediasetPlay_AVOD' not in (m.get(_P + 'channelsRights') or []) or m.get(_P + 'editorialType') == 'Trailer' or durata < MINIMO or not media:
+        diritti = m.get(_P + 'channelsRights') or []
+        gratis = 'MediasetPlay_AVOD' in diritti
+        if not gratis and 'Infinity_SVOD' not in diritti or m.get(_P + 'editorialType') == 'Trailer' or durata < MINIMO or not media:
             continue
         figure = {k: v.get('url') for k, v in (m.get('thumbnails') or {}).items() if isinstance(v, dict)}
         prima = lambda *nomi: next((figure[n] for n in nomi if figure.get(n)), '')
-        film['mds:' + m['guid']] = snella(dict(base, **{
+        scheda = snella(dict(base, **{
             'd': durata, 'tr': pulito(m.get('longDescription') or m.get('description'), 700), 'pid': media.get('pid'),
             'img': prima('image_horizontal_cover-704x396', 'image_keyframe_poster-652x367'), 'loc': prima('image_vertical-264x396', 'image_vertical-192x288'),
             'sf': prima('image_keyframe_poster-1280x720', 'img_s_stb_hero_hd-1920x1080'), 'web': m.get(_P + 'videoPageUrl'),
             'p': int((m.get(_P + 'publishInfo_lastPublished') or 0) // 1000), 'fin': int((media.get('expirationDate') or 0) // 1000)}))
+        if gratis:
+            film['mds:' + m['guid']] = scheda
+        else:
+            INFINITY[m['guid']] = {k: x for k, x in scheda.items() if k not in ('pid', 'fin')}
     return film
 
 
@@ -552,7 +559,7 @@ def scansiona(cartella):
         elenco['mondo'] = vecchio.get('mondo') or []
     stato['mondo'] = len(elenco['mondo'])
     try:
-        stato['piattaforme'] = abbonamenti.raccogli(cartella, _piattaforme_di_prima(cartella), recenti._GENERI_WIKI, pulito, problemi)
+        stato['piattaforme'] = abbonamenti.raccogli(cartella, _piattaforme_di_prima(cartella), recenti._GENERI_WIKI, pulito, problemi, INFINITY)
     except Exception as e:  # senza le piattaforme l'elenco vale lo stesso
         problemi.append('Piattaforme: %s' % e)
     try:

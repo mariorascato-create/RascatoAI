@@ -12,7 +12,7 @@ FORMATO = 3
 MINIMO = 500               # un elenco più corto è di sicuro sbagliato
 FILE = base.percorso('elenco.json')
 STATO = base.percorso('elenco-stato.json')
-PIATTAFORME = ('netflix', 'prime', 'disney')        # in abbonamento: un file per ognuna
+PIATTAFORME = ('netflix', 'prime', 'disney', 'infinityplus')        # in abbonamento: un file per ognuna
 ABBONAMENTI = base.percorso('abbonamenti.json')     # che cosa se ne è scaricato, con i primi film di ognuna per la prima pagina
 OGNI = 3 * 3600
 DOPO_ERRORE = 20 * 60
@@ -27,9 +27,14 @@ def stato():
     return base.leggi(STATO, {})
 
 
+def appena_aggiornato():
+    """Vero finché non si è controllato l'elenco con questa versione del programma: dopo un aggiornamento si guarda subito."""
+    return stato().get('versione') != base.VERSIONE
+
+
 def da_controllare():
     passato = time.time() - (stato().get('prossimo') or 0)
-    return passato >= 0 or passato < -2 * OGNI
+    return passato >= 0 or passato < -2 * OGNI or appena_aggiornato()
 
 
 def fermo():
@@ -113,7 +118,7 @@ def aggiorna():
         sito, scheda = _pubblicato()
         _piattaforme(scheda)
         if scheda['sha256'] == prima.get('sha256') and os.path.exists(FILE):
-            base.salva(STATO, dict(prima, prossimo=ora + OGNI, controllato=ora))
+            base.salva(STATO, dict(prima, prossimo=ora + OGNI, controllato=ora, versione=base.VERSIONE))
             return None
         grezzo = None
         for posto in (sito,) + tuple(s for s in SITI if s != sito):
@@ -135,9 +140,9 @@ def aggiorna():
         os.replace(FILE + '.nuovo', FILE)
     except (ErroreElenco, ValueError, OSError) as e:
         base.registra('Elenco', 'aggiornamento rimandato', e)
-        base.salva(STATO, dict(prima, prossimo=ora + DOPO_ERRORE, errore=str(e)))
+        base.salva(STATO, dict(prima, prossimo=ora + DOPO_ERRORE, errore=str(e), versione=base.VERSIONE))
         raise ErroreElenco(str(e))
-    base.salva(STATO, {'prossimo': ora + OGNI, 'controllato': ora, 'creato': scheda.get('creato'), 'sha256': scheda['sha256'],
+    base.salva(STATO, {'prossimo': ora + OGNI, 'controllato': ora, 'versione': base.VERSIONE, 'creato': scheda.get('creato'), 'sha256': scheda['sha256'],
                        'film': scheda.get('film'), 'conto': scheda.get('conto'), 'problemi': scheda.get('problemi')})
     base.registra('Elenco', 'scaricato: %s film, %s nuovi' % (scheda.get('film'), scheda.get('nuovi')))
     return scheda.get('titoli_nuovi') or [] if prima.get('sha256') else []

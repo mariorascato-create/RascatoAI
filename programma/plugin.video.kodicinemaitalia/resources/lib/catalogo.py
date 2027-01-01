@@ -17,10 +17,10 @@ VISTI_MASSIMI = 60
 NUOVO_PER = 7 * 86400
 
 FONTI = {'rai': 'RaiPlay', 'la7': 'LA7', 'mds': 'Mediaset Infinity', 'arte': 'ARTE', 'yt': 'YouTube', 'ia': 'Internet Archive', 'pluto': 'Pluto TV', 'rak': 'Rakuten TV', 'wedo': 'wedotv',
-         'lib': 'Film liberi', 'nfx': 'Netflix', 'prv': 'Prime Video', 'dsn': 'Disney+'}
+         'lib': 'Film liberi', 'nfx': 'Netflix', 'prv': 'Prime Video', 'dsn': 'Disney+', 'ifp': 'Infinity+'}
 # A parità di film si parte dalla fonte più affidabile.
 _PRECEDENZA = {codice: posto for posto, codice in enumerate(FONTI)}
-ABBONAMENTI = {'nfx': 'netflix', 'prv': 'prime', 'dsn': 'disney'}     # fonte: la sua piattaforma, che si accende e si spegne in Impostazioni
+ABBONAMENTI = {'nfx': 'netflix', 'prv': 'prime', 'dsn': 'disney', 'ifp': 'infinityplus'}     # fonte: la sua piattaforma, che si accende e si spegne in Impostazioni
 FUORI = ('rak',) + tuple(ABBONAMENTI)     # si aprono nella loro app; YouTube solo se chi guarda lo chiede, Mediaset se il film è protetto
 MINORI = ('yt', 'pluto', 'rak', 'wedo')     # negli elenchi vengono dopo i film delle reti
 _SPEGNIBILI = {'pluto': 'pluto', 'rak': 'rakuten', 'wedo': 'wedotv', 'mds': 'piattaforma_infinity'}     # fonte: la sua opzione

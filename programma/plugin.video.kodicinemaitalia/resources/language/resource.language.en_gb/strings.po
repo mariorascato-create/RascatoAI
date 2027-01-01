@@ -174,9 +174,17 @@ msgid "Disney+"
 msgstr ""
 
 msgctxt "#30042"
-msgid "Mediaset Infinity"
+msgid "Infinity+ (subscription)"
 msgstr ""
 
 msgctxt "#30043"
+msgid "On: its films appear in the search and on the first page, and open in the Mediaset Infinity app. Switch it off when the subscription ends: the free films stay."
+msgstr ""
+
+msgctxt "#30044"
+msgid "Mediaset Infinity (free)"
+msgstr ""
+
+msgctxt "#30045"
 msgid "Free with your account. Switch it off to hide its films."
 msgstr ""

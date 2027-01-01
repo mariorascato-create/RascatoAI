@@ -62,7 +62,7 @@ def app(ident):
     """(pacchetti, nome) dell'app che fa vedere questo film fuori da Kodi; vuoti se non ne ha una."""
     tipo = catalogo.tipo(ident)
     if tipo in catalogo.ABBONAMENTI:
-        return piattaforme.SERVIZI[catalogo.ABBONAMENTI[tipo]][1], catalogo.FONTI[tipo]
+        return piattaforme.SERVIZI[catalogo.ABBONAMENTI[tipo]][1], piattaforme.app_di(catalogo.ABBONAMENTI[tipo])
     pacchetti = {'yt': esterno.YOUTUBE, 'mds': mediaset.APP, 'rai': RAIPLAY_APP}.get(tipo) or getattr(_PAGINE.get(tipo), 'APP', ())
     return pacchetti, catalogo.FONTI[tipo] if pacchetti else ''
 
