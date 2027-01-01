@@ -69,6 +69,7 @@ def leggi(scarica, insieme, agente):
         o = opere[nome]
         try:
             impronta, copie, file = contenuto(scarica(o['torrent']))
+            copie = [o['copia']] * bool(o.get('copia')) + copie  # il sito ufficiale può averla spostata dopo aver fatto il torrent
             trova = lambda quale: next((v for v in file if v[0].endswith(quale)), None)
             video = trova(o['video'])
             if not video or not copie:
