@@ -1,11 +1,12 @@
 {
   "id": "plugin.video.kodicinemaitalia",
-  "versione": "4.7.1",
-  "file": "versioni/Kodi-Cinema-Italia-4.7.1.zip",
-  "sha256": "6775a4c811e224762aded6898ea2ffa28fd7caf938e2263fdbb4b06dbb1bddb5",
-  "byte": 3475774,
+  "versione": "4.8.0",
+  "file": "versioni/Kodi-Cinema-Italia-4.8.0.zip",
+  "sha256": "120113acec31336d47190fd8b2827c62c3a64b56e58a561bf73a0edc59debee9",
+  "byte": 3549590,
   "kodi": 19,
   "novita": [
-    "«Film stasera in TV»: davanti ci sono i film che puoi vedere quando vuoi, gratis e dall'inizio. Gli altri compaiono solo se cominciano prima delle 22"
+    "Netflix, Prime Video e Disney+: accendi le tue in Impostazioni, Opzioni, Piattaforme. I loro film entrano nella ricerca e nella fila «Le tue piattaforme» della prima pagina, e si aprono nella loro app. Se spegni una piattaforma, i suoi film spariscono",
+    "Film di YouTube bloccati in Italia: il programma se ne accorge subito, li toglie e fa partire da solo l'altra copia, se c'è"
   ]
 }
