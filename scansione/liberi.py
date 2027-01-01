@@ -87,7 +87,9 @@ def leggi(scarica, insieme, agente):
             return None
         scheda = {k: o[k] for k in ('t', 'a', 'd', 'r', 'g', 's', 'tr', 'li') if o.get(k)}
         scheda.update(u=url, bt=impronta, img=_indirizzo(copia, trova(o['foto'])[0]) if o.get('foto') and trova(o['foto']) else o.get('img', ''))
-        if o.get('sub') and trova(o['sub']):
+        if str(o.get('sub')).startswith('https://'):
+            scheda['sub'] = o['sub']
+        elif o.get('sub') and trova(o['sub']):
             scheda['sub'] = _indirizzo(copia, trova(o['sub'])[0])
         return 'lib:' + nome, scheda
 
