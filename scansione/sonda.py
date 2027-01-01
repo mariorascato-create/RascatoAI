@@ -1,46 +1,28 @@
-# sonda provvisoria: nuove uscite di Rakuten TV e identificativi delle piattaforme su Wikidata
-import json, re, sys, time, urllib.parse, urllib.request, collections
+# sonda provvisoria: le liste a pagamento di Rakuten TV, i campi di una scheda, i film gratis aggiunti di recente
+import collections, json, sys, urllib.request
 sys.path.insert(0, 'scansione')
 import recenti
-def prendi(u, testa=None, att=60):
-    r = urllib.request.Request(u, headers=testa or recenti._TESTA)
-    with urllib.request.urlopen(r, timeout=att) as x: return json.loads(x.read())
-def prova(nome, f):
-    try: f()
-    except Exception as e: print('!!', nome, type(e).__name__, str(e)[:200])
 R, C = recenti.RAKUTEN, recenti._CHI
-def giardini():
-    for g in ('home', 'store', 'movies', 'cinema', 'premium', 'new', 'subscription'):
-        try:
-            d = prendi('%sgardens/%s?%s' % (R, g, C))['data']
-            print('== giardino', g, d.get('name'), len(d.get('lists') or {}))
-            for l in ((d.get('lists') or {}).get('data') if isinstance(d.get('lists'), dict) else d.get('lists')) or []:
-                print('   ', l.get('id'), '|', l.get('name'), '|', l.get('category'), '|', ((((l.get('contents') or {}).get('meta') or {}).get('pagination')) or {}).get('count'))
-        except Exception as e: print('== giardino', g, type(e).__name__, str(e)[:120])
-prova('giardini', giardini)
-def nuove():
-    d = prendi('%slists/cinema-le-migliori-nuove-uscite/contents?%s&page=1&per_page=100' % (R, C))
-    print(d.get('meta')); v = d['data']
-    for s in v[:100]:
-        pt = [(p.get('kind'), p.get('label')) for p in (s.get('labels') or {}).get('purchase_types') or []]
-        print('  ', s['id'], '|', s['title'], s.get('year'), s.get('duration'), '|', s.get('label'), '|', pt, '|', (s.get('highlighted_score') or {}).get('amount_of_votes'), [g['id'] for g in s.get('genres') or []], [r.get('name') for r in (s.get('labels') or {}).get('ribbons') or []])
-    a = dict(v[0]); a.pop('genres', None); print(json.dumps(a, ensure_ascii=False)[:3500])
-prova('nuove', nuove)
-def scheda():
-    d = prendi('%smovies/spider-man-brand-new-day?%s' % (R, C))['data']
-    print(sorted(d)); print(json.dumps({k: d[k] for k in d if 'order' in k or 'price' in k or 'offer' in k or 'purchase' in k}, ensure_ascii=False)[:2500])
-prova('scheda', scheda)
-W = {'User-Agent': recenti._CONTATTO['User-Agent'], 'Accept': 'application/sparql-results+json'}
-def wiki():
-    q = '''SELECT ?f ?t ?n (MIN(?d) AS ?dal) (SAMPLE(?nf) AS ?netflix) (SAMPLE(?pv) AS ?prime) (SAMPLE(?di) AS ?disney) (SAMPLE(?im) AS ?imdb) (SAMPLE(?tm) AS ?tmdb) (GROUP_CONCAT(DISTINCT ?dl; separator=",") AS ?distr) WHERE {
- ?f wdt:P577 ?d . hint:Prior hint:rangeSafe true . FILTER(?d >= "2026-03-01T00:00:00Z"^^xsd:dateTime && ?d <= "2027-01-31T00:00:00Z"^^xsd:dateTime)
- ?f wdt:P31/wdt:P279* wd:Q11424 ; wikibase:sitelinks ?n . FILTER(?n >= 7)
- OPTIONAL { ?f rdfs:label ?t . FILTER(LANG(?t)="it") }
- OPTIONAL { ?f wdt:P1874 ?nf } OPTIONAL { ?f wdt:P8055 ?pv } OPTIONAL { ?f wdt:P7595 ?di } OPTIONAL { ?f wdt:P345 ?im } OPTIONAL { ?f wdt:P4947 ?tm }
- OPTIONAL { ?f wdt:P750 ?di2 . ?di2 rdfs:label ?dl . FILTER(LANG(?dl)="en") FILTER(?di2 IN (wd:Q907311, wd:Q82345560, wd:Q54958752, wd:Q16954203, wd:Q115371)) }
-} GROUP BY ?f ?t ?n ORDER BY DESC(?n) LIMIT 400'''
-    t = time.time(); d = prendi('https://query.wikidata.org/sparql?format=json&query=' + urllib.parse.quote(q), W, 70)['results']['bindings']
-    print('wikidata', len(d), 'film in %.1f s' % (time.time() - t)); g = lambda r, k: (r.get(k) or {}).get('value', '')
-    print(collections.Counter((bool(g(r, 'netflix')), bool(g(r, 'prime')), bool(g(r, 'disney')), g(r, 'distr')) for r in d).most_common(20))
-    for r in d[:120]: print('  ', g(r, 'n'), g(r, 't'), g(r, 'dal')[:10], '| nf', g(r, 'netflix'), '| pv', g(r, 'prime'), '| d+', g(r, 'disney'), '|', g(r, 'distr'), '|', g(r, 'tmdb'))
-prova('wiki', wiki)
+def prendi(u):
+    with urllib.request.urlopen(urllib.request.Request(u, headers=recenti._TESTA), timeout=60) as x: return json.loads(x.read())
+d = prendi('%sgardens/store?%s' % (R, C))['data']['lists']
+liste = [l for l in (d.get('data') if isinstance(d, dict) else d) if l]
+tutti, dove = {}, collections.defaultdict(list)
+for l in liste:
+    n = 0
+    try:
+        pagine = 1; p = 1
+        while p <= pagine and p <= 6:
+            r = prendi('%slists/%s/contents?%s&page=%d&per_page=50' % (R, l['id'], C, p)); m = r['meta']['pagination']; pagine = m['total_pages']; n = m['count']; p += 1
+            for s in r['data']:
+                if s and s.get('type') == 'movies': tutti[s['id']] = s; dove[s['id']].append(l['id'])
+    except Exception as e: print('   errore', l['id'], type(e).__name__, str(e)[:100])
+    print('  ', l['id'], '|', l.get('name'), '|', l.get('category'), '|', n)
+print('titoli diversi', len(tutti), collections.Counter(s.get('year') for s in tutti.values() if (s.get('year') or 0) >= 2018))
+print('etichette', collections.Counter(s.get('label') for s in tutti.values()).most_common(25))
+print('modi', collections.Counter(tuple(p.get('kind') for p in (s.get('labels') or {}).get('purchase_types') or []) for s in tutti.values()))
+n = [s for s in tutti.values() if (s.get('year') or 0) >= 2025]
+print(len(n), 'dal 2025:', '; '.join('%s (%s, %s)' % (s['title'], s['year'], s.get('label')) for s in sorted(n, key=lambda s: -((s.get('highlighted_score') or {}).get('amount_of_votes') or 0))))
+s = prendi('%smovies/odissea?%s' % (R, C))['data']
+print(json.dumps({k: s[k] for k in ('plot', 'actors', 'directors', 'original_title', 'order_options', 'images') if k in s}, ensure_ascii=False)[:5200])
+r = prendi('%slists/free-recently-added/contents?%s&page=1&per_page=50' % (R, C)); print('gratis aggiunti di recente', r['meta'], '; '.join('%s (%s)' % (x['title'], x.get('year')) for x in r['data']))
