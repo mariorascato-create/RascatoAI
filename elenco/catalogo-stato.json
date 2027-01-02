@@ -1,35 +1,30 @@
 {
  "formato": 3,
- "creato": 1798881751,
- "film": 7682,
+ "creato": 1798911210,
+ "film": 7684,
  "conto": {
-  "rai": 758,
-  "yt": 5748,
+  "rai": 755,
+  "yt": 5751,
   "rak": 932,
   "ia": 40,
-  "la7": 42,
-  "mds": 449,
-  "arte": 37,
+  "la7": 43,
+  "mds": 451,
+  "arte": 36,
   "lib": 13,
   "wedo": 124
  },
- "nuovi": 13,
+ "nuovi": 8,
  "titoli_nuovi": [
-  "L'orchestra stonata",
-  "Scordato",
-  "Kanun - La legge del sangue",
-  "La Befana vien di notte 2 - Le Origini",
-  "Una famiglia mostruosa",
-  "Walter",
-  "Il cardellino",
-  "The Walk",
-  "Il ritorno della scatenata dozzina",
-  "Una scatenata dozzina",
-  "Forrest Gump",
-  "Harry, ti presento Sally..."
+  "Ella enchanted - Il magico mondo di Ella",
+  "Agents secrets",
+  "Splendor",
+  "Fermata d'autobus",
+  "Flight of Fury - Black Thunder",
+  "Ho Sposato Mia Madre",
+  "Sophie Marceau - JAILBIRDS"
  ],
  "problemi": [],
- "tv": 329,
+ "tv": 332,
  "mondo": 102,
  "piattaforme": {
   "netflix": {
@@ -57,14 +52,14 @@
    "sha256": "d62aa48d9bb5a52d8f4e2cd716f74efae023ed0449561447281b1598b2a62671"
   },
   "infinityplus": {
-   "film": 671,
+   "film": 670,
    "completo": true,
    "metodo": 3,
-   "creato": 1798882213,
-   "byte": 846448,
-   "sha256": "e4d948243a6fe296adcf3d76e8acaaf1c410a218f8627435848a47923deb7ff0"
+   "creato": 1798911718,
+   "byte": 845116,
+   "sha256": "f7af58cb31b7ab229b6f7e55507b211ab7ed8f016dfd6ec054d442207f55a94b"
   }
  },
- "byte": 2994855,
- "sha256": "e4c979199408cfc78d8dfb23492840c1b25e05dc012ca26d83023dd1fd85cd61"
+ "byte": 2995152,
+ "sha256": "c1bce93681cda0db893e89252c3a09dfeb85b13840ef62a912bb78704a808a40"
 }
