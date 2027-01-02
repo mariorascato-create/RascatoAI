@@ -1,24 +1,35 @@
 {
  "formato": 3,
- "creato": 1798840780,
- "film": 7680,
+ "creato": 1798881751,
+ "film": 7682,
  "conto": {
-  "rai": 751,
+  "rai": 758,
   "yt": 5748,
-  "rak": 933,
+  "rak": 932,
   "ia": 40,
   "la7": 42,
-  "mds": 453,
+  "mds": 449,
   "arte": 37,
   "lib": 13,
   "wedo": 124
  },
- "nuovi": 1,
+ "nuovi": 13,
  "titoli_nuovi": [
-  "White Raid - Colpo nella tormenta"
+  "L'orchestra stonata",
+  "Scordato",
+  "Kanun - La legge del sangue",
+  "La Befana vien di notte 2 - Le Origini",
+  "Una famiglia mostruosa",
+  "Walter",
+  "Il cardellino",
+  "The Walk",
+  "Il ritorno della scatenata dozzina",
+  "Una scatenata dozzina",
+  "Forrest Gump",
+  "Harry, ti presento Sally..."
  ],
  "problemi": [],
- "tv": 322,
+ "tv": 329,
  "mondo": 102,
  "piattaforme": {
   "netflix": {
@@ -48,12 +59,12 @@
   "infinityplus": {
    "film": 671,
    "completo": true,
-   "metodo": 2,
-   "creato": 1798841217,
-   "byte": 846539,
-   "sha256": "8bcd00c28bd2bfd601facebdd8fe200cbb26e86dd365d5cfda0709e381d17341"
+   "metodo": 3,
+   "creato": 1798882213,
+   "byte": 846448,
+   "sha256": "e4d948243a6fe296adcf3d76e8acaaf1c410a218f8627435848a47923deb7ff0"
   }
  },
- "byte": 2995398,
- "sha256": "b8ae6907988bd0aca6f1d264caf31002a98926dc4c7f615cedae8db40366e007"
+ "byte": 2994855,
+ "sha256": "e4c979199408cfc78d8dfb23492840c1b25e05dc012ca26d83023dd1fd85cd61"
 }
