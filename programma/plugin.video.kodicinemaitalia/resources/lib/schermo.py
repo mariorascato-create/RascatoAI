@@ -34,6 +34,8 @@ def _dati(scheda, quanti_generi=3):
     nomi = [generi.NOMI[g] for g in scheda.get('g') or [] if g in generi.NOMI]
     if nomi:
         parti.append(', '.join(nomi[:quanti_generi]))
+    if scheda.get('ln') not in (None, '', 'italiano', 'muto'):
+        parti.append('In ' + scheda['ln'])
     return '  ·  '.join(parti)
 
 
@@ -669,7 +671,7 @@ class Griglia(Pagina):
         accese = [s for s, c in catalogo.ABBONAMENTI.items() if c in piattaforme.attive()]
         for codice, nome in [(s, catalogo.FONTI[s]) for s in accese] + list(catalogo.FONTI.items()):
             if codice in accese and not any(r.getProperty('pagina') == 'fonte:' + codice for r in righe) or codice in presenti and codice not in accese:
-                voce = xbmcgui.ListItem({'mds': 'Mediaset', 'ia': 'Muti'}.get(codice, nome), offscreen=True)
+                voce = xbmcgui.ListItem({'mds': 'Mediaset'}.get(codice, nome), offscreen=True)
                 voce.setProperty('pagina', 'fonte:' + codice)
                 righe.append(voce)
         self.getControl(FILTRI).reset()
@@ -1016,6 +1018,9 @@ class Film(Pagina):
             return 'Si vede dentro Kodi, gratis e senza registrazione.'
         if tipo == 'lib':
             return 'Opera libera, licenza %s. Viene dal torrent ufficiale e si vede dentro Kodi.' % (scheda.get('li') or 'Creative Commons')
+        if tipo == 'ia':
+            lingua = scheda.get('ln') or 'muto'
+            return 'Film %sdi pubblico dominio%s, da Internet Archive. Si vede dentro Kodi.' % ('muto ' if lingua == 'muto' else '', '' if lingua == 'muto' else ', in ' + lingua)
         if tipo == 'mds':
             return 'Si vede dentro Kodi.' if ident in catalogo.protezioni() else 'Se Mediaset lo protegge, si apre nella app Mediaset Infinity con il tuo account gratuito.'
         if scheda.get('fin') and 0 < scheda['fin'] - time.time() < 10 * 86400:

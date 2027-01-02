@@ -36,6 +36,8 @@ def carta(ident, scheda):
         return _tmdb(figura, 'w500')
     if tipo == 'wedo':
         return _wedotv(figura, '480/3')
+    if tipo == 'ia':
+        return figura.replace('/w1280/', '/w500/')
     return _rai(figura, '480x270') if tipo == 'rai' else _rakuten(figura, 480) if tipo == 'rak' else figura
 
 
@@ -46,7 +48,7 @@ def sfondo(ident, scheda):
         return _YOUTUBE % (codice, 'maxresdefault')
     if tipo in _ABBONAMENTI:
         return _tmdb(scheda.get('img'), 'w1280')
-    if tipo in ('pluto', 'ia'):
+    if tipo == 'pluto':
         return ''  # figure piccole o in piedi: ingrandite starebbero male
     figura = scheda.get('sf') or scheda.get('img') or ''
     if 'archive.org/services/img' in figura:

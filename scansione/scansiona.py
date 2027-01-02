@@ -531,7 +531,7 @@ def scansiona(cartella):
     leggi('LA7', 'la7', la7)
     leggi('Mediaset Infinity', 'mds', lambda: mediaset(dizionario))
     leggi('ARTE', 'arte', arte)
-    leggi('Internet Archive', 'ia', muti)
+    leggi('Internet Archive', 'ia', archivio)
     leggi('Film liberi', 'lib', lambda: liberi.leggi(scarica, insieme, AGENTE))
     leggi('Rakuten TV', 'rak', lambda: recenti.rakuten(dati, insieme, pulito, MINIMO))
     for ident, s in tutti.items():
@@ -569,9 +569,13 @@ def scansiona(cartella):
     return elenco, stato
 
 
-def muti():
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'muti.json'), encoding='utf-8') as f:
-        return json.load(f)
+def archivio():
+    """Internet Archive: i film di pubblico dominio preparati da strumenti/archivio.py e i muti scelti a mano."""
+    film = {}
+    for nome in ('archivio.json', 'muti.json'):
+        with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), nome), encoding='utf-8') as f:
+            film.update(json.load(f))
+    return film
 
 
 def componi(tutti, raccolte, problemi, vecchio, dizionario):
@@ -589,7 +593,7 @@ def componi(tutti, raccolte, problemi, vecchio, dizionario):
         vecchia = prima.get(ident) or next((prima[a] for a in s.get('alt') or [] if a in prima), None)
         if vecchia is not None or ident in conosciuti:
             s['n'] = (vecchia or {}).get('n', 0)
-        elif ident.split(':')[0] in fonti_di_ieri:  # una fonte appena aggiunta non riempie tutto di «Nuovo»
+        elif ident.split(':')[0] in fonti_di_ieri - {'ia', 'lib'}:  # una fonte appena aggiunta non riempie tutto di «Nuovo»
             s['n'] = ORA
             nuovi.append(ident)
         if not s.get('n'):

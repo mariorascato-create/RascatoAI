@@ -233,7 +233,14 @@ def _da_arte(ident, scheda):
 
 
 def _da_archivio(ident, scheda):
-    return _diretto(scheda, ident, archivio_libero.flusso(ident[3:]))
+    """Si apre la copia diretta ricavata dal torrent; se l'Archivio l'ha spostata si cerca quella di oggi."""
+    url = scheda.get('u') or ''
+    try:
+        if url:
+            rete.scarica(url, attesa=6, tentativi=1, solo_testa=True)
+    except rete.ErroreRete:
+        url = ''
+    return _diretto(scheda, ident, {'url': url, 'tipo': 'file'} if url else archivio_libero.flusso(ident[3:]))
 
 
 def _da_libero(ident, scheda):
